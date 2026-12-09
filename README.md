@@ -14,6 +14,7 @@ A lightweight, browser-based 3D digital twin of the **G.B. Pant University of Ag
 
 - The link opens the campus twin. Press **Try an idea** to use the Sandbox. Fly around with `W A S D` or the arrow keys, and walk the streets in street view the same way. The whole-area twin is at [/area](https://teerthasrirathod.github.io/gbpuat-pantnagar-digital-twin/area/).
 - It works in Chrome, Edge, Firefox and Brave, on laptops and phones. The first load is about 3 MB compressed.
+- If the browser cannot draw 3D (WebGL switched off, the graphics chip blocked, or a very old phone), the page opens a **simple map** instead of stopping: the satellite map with every building coloured by type, roads, water, place names, search and a card for any building, plus steps to turn 3D on. Add `#flat` to the address to open it on purpose.
 
 To use it offline:
 
