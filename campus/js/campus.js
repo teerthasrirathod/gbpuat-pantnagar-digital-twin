@@ -17,7 +17,21 @@
     // MessageChannel yields a task without the timer throttling some embedded/background views apply.
     return new Promise((res) => { const ch = new MessageChannel(); ch.port1.onmessage = () => res(); ch.port2.postMessage(0); });
   };
-  window.addEventListener("error", (e) => { loadText.textContent = "Error: " + (e.message || e); });
+  // Any failure while the page is still loading is shown on the loading screen with a way out, instead of
+  // leaving the bar where it stopped. The loader runs in this async function, so its errors arrive as rejections.
+  const loadFailed = (msg) => {
+    const ld = $("loading");
+    if (!ld || ld.classList.contains("done")) return;
+    loadText.innerHTML = "";
+    loadText.append("The map could not open: " + msg, document.createElement("br"));
+    const again = document.createElement("button");
+    again.textContent = "Try again";
+    again.style.cssText = "margin-top:10px;min-height:42px;padding:0 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer";
+    again.onclick = () => location.reload();
+    loadText.append(again);
+  };
+  window.addEventListener("error", (e) => loadFailed(e.message || String(e)));
+  window.addEventListener("unhandledrejection", (e) => loadFailed((e.reason && e.reason.message) || String(e.reason)));
 
   const D = window.CAMPUS, IMG = window.CAMPUS_IMG;
   if (!D || !window.THREE) { loadText.textContent = "Data or Three.js missing"; return; }
@@ -70,7 +84,27 @@
   // Renderer, scene, camera
   await step(5, "Starting the renderer");
   const canvas = $("view");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
+  // No 3D in this browser (WebGL switched off, the graphics chip blocked, or not supported), or #flat in the
+  // address: open the simple map (js/map2d.js) instead of stopping here.
+  const makeRenderer = () => {
+    if (/(^#|&)flat\b/.test(location.hash)) return "asked";
+    try {
+      const probe = document.createElement("canvas"), gl = probe.getContext("webgl2") || probe.getContext("webgl");
+      if (!gl) return "this browser has 3D graphics (WebGL) switched off or unavailable";
+      const lose = gl.getExtension("WEBGL_lose_context");
+      if (lose) lose.loseContext();
+      return new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
+    } catch (e) {
+      return "the 3D renderer could not start (" + ((e && e.message) || e) + ")";
+    }
+  };
+  const renderer = makeRenderer();
+  if (typeof renderer === "string") {
+    if (!window.__map2d) { loadFailed(renderer); return; }
+    $("loading").classList.add("done");
+    window.__map2d.start({ D, IMG, TYPE_COLOUR, TYPE_LABEL, shownType, unproj, fmt, reason: renderer });
+    return;
+  }
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Linear tone mapping at exposure 1 changes nothing by day; night view lowers the exposure.
