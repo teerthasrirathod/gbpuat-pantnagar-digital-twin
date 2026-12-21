@@ -129,7 +129,8 @@
     TT.loadConfig(configUrl).then((c) => sync.configure(c));
     function channels() {
       const vis = S.open && !hiddenLong;
-      sync.join(sync.CH_TUK, S.role === "driver" ? S.duty : vis);
+      // A position sent before the channel is ready is lost, so a driver speaks again as soon as it connects (and reconnects).
+      sync.join(sync.CH_TUK, S.role === "driver" ? S.duty : vis, S.role === "driver" ? () => ping(true) : undefined);
       sync.join(sync.CH_WAIT, S.role === "driver" ? S.open : !!S.wait, S.role === "driver" ? () => sync.send(sync.CH_WAIT, "hello", {}) : () => S.wait && sendWait());
     }
     function showStatus() {
