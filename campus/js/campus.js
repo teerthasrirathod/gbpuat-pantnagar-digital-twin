@@ -24,6 +24,9 @@
   let dirty = true;
   // Plan mode (js/plan.js) registers hooks here; planDrag is true while it owns a pointer drag.
   let PLAN = null, planDrag = false, streetFrom = "aerial";
+  // Tuk-tuk radar (tuktuk/twinLayer.js): while it is open, dragging moves the map and taps go to it.
+  let RADAR = null;
+  const radarOn = () => !!RADAR && RADAR.on && mode === "aerial";
   // High-quality rendering (js/gfx.js) registers here: real-time sunlight and shadows, a physical sky,
   // filmic post-processing. LIT is true while buildings are built for it. Standard mode stays unlit and light.
   let GFX = null, LIT = false;
@@ -1389,7 +1392,7 @@
     if (mode === "plan" && PLAN && e.button === 0 && !e.shiftKey && touches.size < 2 && PLAN.down(e)) { planDrag = true; canvas.setPointerCapture(e.pointerId); return; }
     // Planning works like a map: dragging moves it, right-drag (or Shift-drag) turns it. Elsewhere it is the other way round.
     const alt = e.button === 2 || e.shiftKey;
-    dragging = true; dragBtn = (mode === "plan" ? !alt : alt) ? 2 : 0;
+    dragging = true; dragBtn = (mode === "plan" || radarOn() ? !alt : alt) ? 2 : 0;
     lastX = downX = e.clientX; lastY = downY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add("dragging");
@@ -1530,6 +1533,7 @@
     return { b: blds[owners[lo][1]], point: hit.point, dist: hit.distance };
   }
   function onClick(e) {
+    if (radarOn()) { RADAR.tap(e); return; }
     if (mode === "plan") { if (PLAN) PLAN.click(e); return; }
     if (mode === "pick") { const hit = groundHit(e.clientX, e.clientY); if (hit) enterStreet(hit.x, hit.z); return; }
     if (mode === "street") {
@@ -2276,6 +2280,7 @@
       makeBuilding, makeRoad, makeTree, makeLamp, setHiddenBuildings, setHiddenTrees, applyPlanGraph, setNight, setXray, setPlanLabels,
       toast, setPanel, flyTo, markDirty: () => { dirty = true; }, TYPE_LABEL, TYPE_COLOUR, unproj, inCB, CB, canvas, view, goal, enterStreet, snapshot,
     },
+    radar: { setHooks(h) { RADAR = h; } },
     // Test hook: milliseconds per frame over n frames (waits for the GPU to finish).
     bench(n = 20) { renderFrame(BASE_SCALE); const gl = renderer.getContext(), px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); for (let i = 0; i < n; i++) { renderFrame(BASE_SCALE); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t) / n; },
     settle() { Object.assign(view, goal); mode === "street" ? applyStreet() : applyAerial(); for (let i = 0; i < 40; i++) updateLods(); renderFrame(BASE_SCALE); updateLabels(); if (mode === "street") drawMinimap(); },

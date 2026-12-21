@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Pantnagar Tuk-tuk</title>
+  <meta name="description" content="See electric tuk-tuks around the Pantnagar campus, or tell drivers where you are waiting. No login.">
+  <meta name="theme-color" content="#17703c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #eef0e6; }
+    #map { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    @media (prefers-color-scheme: dark) { html, body { background: #161d19; } }
+  </style>
+</head>
+<body>
+  <canvas id="map" aria-label="Map of the Pantnagar campus"></canvas>
+  <!-- tools/tuktuk_site.mjs inlines these scripts and writes campus-lite.js -->
+  <script src="campus-lite.js"></script>
+  <script src="../../vendor/supabase-realtime.min.js"></script>
+  <script src="radarGeo.js"></script>
+  <script src="radarSync.js"></script>
+  <script src="lightMap.js"></script>
+  <script src="uiOverlay.js"></script>
+  <script>
+    (() => {
+      const TT = window.TukTuk, ui = TT.createUI({ map: TT.createLightMap(document.getElementById("map"), window.CAMPUS), configUrl: "config.json" });
+      let last = "student";
+      try { last = JSON.parse(localStorage.getItem("tuktuk-role")) || last; } catch { /* first visit */ }
+      const go = () => { const h = TT.parseHash(location.hash) || { role: last === "driver" ? "driver" : "student" }; ui.open(h.role, h); };
+      addEventListener("hashchange", go);
+      go();
+      window.__tuktuk = ui;
+    })();
+  </script>
+</body>
+</html>

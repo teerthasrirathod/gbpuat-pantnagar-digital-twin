@@ -8,6 +8,8 @@ on:
       - "GBPUAT-Campus-3D.html"
       - "GBPUAT-Pantnagar-Digital-Twin.html"
       - "tools/make_site.mjs"
+      - "tools/tuktuk_site.mjs"
+      - "campus/tuktuk/**"
       - "apps/web/**"
       - "package-lock.json"
       - ".github/workflows/pages.yml"
@@ -33,7 +35,13 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Check the tuk-tuk radar
+        run: node --test tools/tuktuk.test.mjs
       - name: Build the site
+        # Optional: these win over campus/tuktuk/config.json. Use the publishable (anon) key, never a secret one.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
         run: node tools/make_site.mjs
       - name: Publish to gh-pages
         env:

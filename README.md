@@ -22,6 +22,14 @@ To use it offline:
 
 The site updates by itself: the `pages` workflow republishes both files whenever they change on `main`.
 
+## Tuk-tuk radar (new)
+
+Students see electric tuk-tuks moving on the campus map (direction, seats, distance, minutes away) and can tell drivers "I'm waiting here" in one tap. Drivers share their position and see who is waiting. No login.
+
+- Light map for phones: [/tuktuk/](https://teerthasrirathod.github.io/gbpuat-pantnagar-digital-twin/tuktuk/) (add `#driver` for drivers). In the 3D twin: the **Tuk-tuk** button, or `#student` / `#driver`.
+- QR stickers to print: [/tuktuk/qr.html](https://teerthasrirathod.github.io/gbpuat-pantnagar-digital-twin/tuktuk/qr.html).
+- Phones see each other only after a Supabase project is connected. Setup, limits and how it works: [docs/tuktuk.md](docs/tuktuk.md).
+
 ## Pantnagar Sandbox: try changes before spending (new in v2.0)
 
 Press **Try an idea** in the campus twin to change Pantnagar on its digital twin, see what works and what does not, and only then put a budget on it. It is written for people who are not technical: four steps (**Goal, Changes, Results, Share**), one-click quick starts such as *Place Wi-Fi in all the hostels for me*, results as plain sentences with a word and a symbol as well as a colour, Undo instead of confirmation boxes, a short tour, a word list, and text size, contrast and less-movement settings. Why it looks this way, and what is not yet proven with real users: [docs/plan-ux-design.md](docs/plan-ux-design.md).

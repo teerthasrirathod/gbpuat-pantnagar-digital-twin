@@ -495,6 +495,8 @@
       .tile b { font-size: 1.15em; }
       #panel { top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-height: 46vh; border-radius: var(--r-lg) var(--r-lg) 0 0; }
       #modes { top: calc(64px + env(safe-area-inset-top, 0px)); }
+      #modes button { padding: 8px clamp(5px, 2.2vw, 12px); font-size: 13px; }
+      #modes button svg { display: none; }
       #info { right: 12px; left: 12px; width: auto; top: auto; bottom: 12px; max-height: 50vh; }
       #minimap { width: 128px; height: 128px; top: calc(110px + env(safe-area-inset-top, 0px)); }
       #readout { display: none; }
@@ -517,6 +519,7 @@
     <button id="mode-aerial" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Aerial</button>
     <button id="mode-street" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v6m0 0l-3 7m3-7l3 7M8 11h8"/></svg>Street view</button>
     <button id="mode-plan" aria-pressed="false" title="Try an idea: change the campus map and see what it achieves and costs (P)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3M4 20h16"/></svg>Try an idea</button>
+    <button id="mode-tuktuk" aria-pressed="false" title="Live tuk-tuks: see them coming, or say where you are waiting"><svg class="i" viewBox="0 0 24 24"><path d="M3 16.5V9.6C3 7 5 5.5 7.6 5.5h6.9c1 0 1.8.5 2.3 1.3l2.9 5.2c.8.3 1.3 1 1.3 1.9v2.6M3.4 11.8h15.8M12.4 5.8v6M9.6 17.4h5.3"/><circle cx="7.3" cy="17.4" r="2.1"/><circle cx="17.2" cy="17.4" r="2.1"/></svg>Tuk-tuk</button>
   </nav>
 
   <aside id="panel" class="chrome" aria-label="Campus panel">
@@ -756,6 +759,9 @@ window.CAMPUS_IMG = {"lc":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA74AAAM
   let dirty = true;
   // Plan mode (js/plan.js) registers hooks here; planDrag is true while it owns a pointer drag.
   let PLAN = null, planDrag = false, streetFrom = "aerial";
+  // Tuk-tuk radar (tuktuk/twinLayer.js): while it is open, dragging moves the map and taps go to it.
+  let RADAR = null;
+  const radarOn = () => !!RADAR && RADAR.on && mode === "aerial";
   // High-quality rendering (js/gfx.js) registers here: real-time sunlight and shadows, a physical sky,
   // filmic post-processing. LIT is true while buildings are built for it. Standard mode stays unlit and light.
   let GFX = null, LIT = false;
@@ -2121,7 +2127,7 @@ window.CAMPUS_IMG = {"lc":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA74AAAM
     if (mode === "plan" && PLAN && e.button === 0 && !e.shiftKey && touches.size < 2 && PLAN.down(e)) { planDrag = true; canvas.setPointerCapture(e.pointerId); return; }
     // Planning works like a map: dragging moves it, right-drag (or Shift-drag) turns it. Elsewhere it is the other way round.
     const alt = e.button === 2 || e.shiftKey;
-    dragging = true; dragBtn = (mode === "plan" ? !alt : alt) ? 2 : 0;
+    dragging = true; dragBtn = (mode === "plan" || radarOn() ? !alt : alt) ? 2 : 0;
     lastX = downX = e.clientX; lastY = downY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add("dragging");
@@ -2262,6 +2268,7 @@ window.CAMPUS_IMG = {"lc":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA74AAAM
     return { b: blds[owners[lo][1]], point: hit.point, dist: hit.distance };
   }
   function onClick(e) {
+    if (radarOn()) { RADAR.tap(e); return; }
     if (mode === "plan") { if (PLAN) PLAN.click(e); return; }
     if (mode === "pick") { const hit = groundHit(e.clientX, e.clientY); if (hit) enterStreet(hit.x, hit.z); return; }
     if (mode === "street") {
@@ -3008,6 +3015,7 @@ window.CAMPUS_IMG = {"lc":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA74AAAM
       makeBuilding, makeRoad, makeTree, makeLamp, setHiddenBuildings, setHiddenTrees, applyPlanGraph, setNight, setXray, setPlanLabels,
       toast, setPanel, flyTo, markDirty: () => { dirty = true; }, TYPE_LABEL, TYPE_COLOUR, unproj, inCB, CB, canvas, view, goal, enterStreet, snapshot,
     },
+    radar: { setHooks(h) { RADAR = h; } },
     // Test hook: milliseconds per frame over n frames (waits for the GPU to finish).
     bench(n = 20) { renderFrame(BASE_SCALE); const gl = renderer.getContext(), px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); for (let i = 0; i < n; i++) { renderFrame(BASE_SCALE); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t) / n; },
     settle() { Object.assign(view, goal); mode === "street" ? applyStreet() : applyAerial(); for (let i = 0; i < 40; i++) updateLods(); renderFrame(BASE_SCALE); updateLabels(); if (mode === "street") drawMinimap(); },
@@ -7766,6 +7774,982 @@ ${(B.extra || []).length ? `<tr class="cat"><td colspan="3">Other costs</td><td 
     $("t-next").focus();
   }
   $("tour").addEventListener("keydown", (e) => { if (e.key === "Escape") { endTour(); e.stopPropagation(); } });
+})();
+
+</script>
+  <script>
+/*! @supabase/realtime-js 2.121.0 with @supabase/phoenix 0.4.5 and tslib 2.8.1 (MIT / 0BSD), bundled with esbuild; see TUKTUK-LICENSES.txt */
+(()=>{var q=class{constructor(){}static detectEnvironment(){var e;if(typeof WebSocket<"u")return{type:"native",wsConstructor:WebSocket};let n=globalThis;if(typeof globalThis<"u"&&typeof n.WebSocket<"u")return{type:"native",wsConstructor:n.WebSocket};let s=typeof global<"u"?global:void 0;if(s&&typeof s.WebSocket<"u")return{type:"native",wsConstructor:s.WebSocket};if(typeof globalThis<"u"&&typeof n.WebSocketPair<"u"&&typeof globalThis.WebSocket>"u")return{type:"cloudflare",error:"Cloudflare Workers detected. WebSocket clients are not supported in Cloudflare Workers.",workaround:"Use Cloudflare Workers WebSocket API for server-side WebSocket handling, or deploy to a different runtime."};if(typeof globalThis<"u"&&n.EdgeRuntime||typeof navigator<"u"&&(!((e=navigator.userAgent)===null||e===void 0)&&e.includes("Vercel-Edge")))return{type:"unsupported",error:"Edge runtime detected (Vercel Edge/Netlify Edge). WebSockets are not supported in edge functions.",workaround:"Use serverless functions or a different deployment target for WebSocket functionality."};let i=globalThis.process;if(i){let r=i.versions;if(r&&r.node)return{type:"unsupported",error:"Node.js detected but native WebSocket not found.",workaround:"Ensure you are running Node.js 22+ or provide a WebSocket implementation via the transport option."}}return{type:"unsupported",error:"Unknown JavaScript runtime without WebSocket support.",workaround:"Ensure you're running in a supported environment (browser, Node.js, Deno) or provide a custom WebSocket implementation."}}static getWebSocketConstructor(){let e=this.detectEnvironment();if(e.wsConstructor)return e.wsConstructor;let n=e.error||"WebSocket not supported in this environment.";throw e.workaround&&(n+=`
+
+Suggested solution: ${e.workaround}`),new Error(n)}static isWebSocketSupported(){try{return this.detectEnvironment().type==="native"}catch{return!1}}},K=q;var se="2.121.0";var ie=`realtime-js/${se}`,M="1.0.0",X="2.0.0",re=X;var oe=1e4,ae=15e3,ce=1e4;var he=100;var E={closed:"closed",errored:"errored",joined:"joined",joining:"joining",leaving:"leaving"},$={close:"phx_close",error:"phx_error",join:"phx_join",reply:"phx_reply",leave:"phx_leave",access_token:"access_token"};var B={connecting:"connecting",open:"open",closing:"closing",closed:"closed"};var I=class t{constructor(e){this.HEADER_LENGTH=1,this.USER_BROADCAST_PUSH_META_LENGTH=6,this.KINDS={userBroadcastPush:3,userBroadcast:4},this.BINARY_ENCODING=0,this.JSON_ENCODING=1,this.BROADCAST_EVENT="broadcast",this.allowedMetadataKeys=t.DEFAULT_METADATA_KEYS,this.allowedMetadataKeys=e??t.DEFAULT_METADATA_KEYS}encode(e,n){if(e.event===this.BROADCAST_EVENT&&!(e.payload instanceof ArrayBuffer)&&typeof e.payload.event=="string")return n(this._binaryEncodeUserBroadcastPush(e));let s=[e.join_ref,e.ref,e.topic,e.event,e.payload];return n(JSON.stringify(s))}_binaryEncodeUserBroadcastPush(e){var n;return this._isArrayBuffer((n=e.payload)===null||n===void 0?void 0:n.payload)?this._encodeBinaryUserBroadcastPush(e):this._encodeJsonUserBroadcastPush(e)}_encodeBinaryUserBroadcastPush(e){var n,s;let i=(s=(n=e.payload)===null||n===void 0?void 0:n.payload)!==null&&s!==void 0?s:new ArrayBuffer(0);return this._encodeUserBroadcastPush(e,this.BINARY_ENCODING,i)}_encodeJsonUserBroadcastPush(e){var n,s;let i=(s=(n=e.payload)===null||n===void 0?void 0:n.payload)!==null&&s!==void 0?s:{},o=new TextEncoder().encode(JSON.stringify(i)).buffer;return this._encodeUserBroadcastPush(e,this.JSON_ENCODING,o)}_encodeUserBroadcastPush(e,n,s){var i,r;let o=new TextEncoder,a=o.encode(e.topic),c=o.encode((i=e.ref)!==null&&i!==void 0?i:""),h=o.encode((r=e.join_ref)!==null&&r!==void 0?r:""),l=o.encode(e.payload.event),d=this.allowedMetadataKeys?this._pick(e.payload,this.allowedMetadataKeys):{},f=o.encode(Object.keys(d).length===0?"":JSON.stringify(d));if(h.length>255)throw new Error(`joinRef length ${h.length} exceeds maximum of 255`);if(c.length>255)throw new Error(`ref length ${c.length} exceeds maximum of 255`);if(a.length>255)throw new Error(`topic length ${a.length} exceeds maximum of 255`);if(l.length>255)throw new Error(`userEvent length ${l.length} exceeds maximum of 255`);if(f.length>255)throw new Error(`metadata length ${f.length} exceeds maximum of 255`);let p=this.USER_BROADCAST_PUSH_META_LENGTH+h.length+c.length+a.length+l.length+f.length,u=new ArrayBuffer(this.HEADER_LENGTH+p),g=new DataView(u),v=new Uint8Array(u),b=0;g.setUint8(b++,this.KINDS.userBroadcastPush),g.setUint8(b++,h.length),g.setUint8(b++,c.length),g.setUint8(b++,a.length),g.setUint8(b++,l.length),g.setUint8(b++,f.length),g.setUint8(b++,n),v.set(h,b),b+=h.length,v.set(c,b),b+=c.length,v.set(a,b),b+=a.length,v.set(l,b),b+=l.length,v.set(f,b),b+=f.length;var S=new Uint8Array(u.byteLength+s.byteLength);return S.set(new Uint8Array(u),0),S.set(new Uint8Array(s),u.byteLength),S.buffer}decode(e,n){if(this._isArrayBuffer(e)){let s=this._binaryDecode(e);return n(s)}if(typeof e=="string"){let s=JSON.parse(e),[i,r,o,a,c]=s;return n({join_ref:i,ref:r,topic:o,event:a,payload:c})}return n({})}_binaryDecode(e){let n=new DataView(e),s=n.getUint8(0),i=new TextDecoder;if(s===this.KINDS.userBroadcast)return this._decodeUserBroadcast(e,n,i)}_decodeUserBroadcast(e,n,s){let i=n.getUint8(1),r=n.getUint8(2),o=n.getUint8(3),a=n.getUint8(4),c=this.HEADER_LENGTH+4,h=s.decode(e.slice(c,c+i));c=c+i;let l=s.decode(e.slice(c,c+r));c=c+r;let d=s.decode(e.slice(c,c+o));c=c+o;let f=e.slice(c,e.byteLength),p=a===this.JSON_ENCODING?JSON.parse(s.decode(f)):f,u={type:this.BROADCAST_EVENT,event:l,payload:p};return o>0&&(u.meta=JSON.parse(d)),{join_ref:null,ref:null,topic:h,event:this.BROADCAST_EVENT,payload:u}}_isArrayBuffer(e){var n;return e instanceof ArrayBuffer||((n=e?.constructor)===null||n===void 0?void 0:n.name)==="ArrayBuffer"}_pick(e,n){return!e||typeof e!="object"?{}:Object.fromEntries(Object.entries(e).filter(([s])=>n.includes(s)))}};I.DEFAULT_METADATA_KEYS=["persist"];var le=I;var m;(function(t){t.abstime="abstime",t.bool="bool",t.date="date",t.daterange="daterange",t.float4="float4",t.float8="float8",t.int2="int2",t.int4="int4",t.int4range="int4range",t.int8="int8",t.int8range="int8range",t.json="json",t.jsonb="jsonb",t.money="money",t.numeric="numeric",t.oid="oid",t.reltime="reltime",t.text="text",t.time="time",t.timestamp="timestamp",t.timestamptz="timestamptz",t.timetz="timetz",t.tsrange="tsrange",t.tstzrange="tstzrange"})(m||(m={}));var Z=(t,e,n={})=>{var s;let i=(s=n.skipTypes)!==null&&s!==void 0?s:[];return e?Object.keys(e).reduce((r,o)=>(r[o]=ke(o,t,e,i),r),{}):{}},ke=(t,e,n,s)=>{let i=e.find(a=>a.name===t),r=i?.type,o=n[t];return r&&!s.includes(r)?de(r,o):Y(o)},de=(t,e)=>{if(t.charAt(0)==="_"){let n=t.slice(1,t.length);return ye(e,n)}switch(t){case m.bool:return Ee(e);case m.float4:case m.float8:case m.int2:case m.int4:case m.int8:case m.numeric:case m.oid:return _e(e);case m.json:case m.jsonb:return Te(e);case m.timestamp:return Se(e);case m.abstime:case m.date:case m.daterange:case m.int4range:case m.int8range:case m.money:case m.reltime:case m.text:case m.time:case m.timestamptz:case m.timetz:case m.tsrange:case m.tstzrange:return Y(e);default:return Y(e)}},Y=t=>t,Ee=t=>{switch(t){case"t":return!0;case"f":return!1;default:return t}},_e=t=>{if(typeof t=="string"){let e=parseFloat(t);if(!Number.isNaN(e))return e}return t},Te=t=>{if(typeof t=="string")try{return JSON.parse(t)}catch{return t}return t},ye=(t,e)=>{if(typeof t!="string")return t;let n=t.length-1,s=t[n];if(t[0]==="{"&&s==="}"){let r,o=t.slice(1,n);try{r=JSON.parse("["+o+"]")}catch{r=o?o.split(","):[]}return r.map(a=>de(e,a))}return t},Se=t=>typeof t=="string"?t.replace(" ","T"):t,F=t=>{let e=new URL(t);return e.protocol=e.protocol.replace(/^ws/i,"http"),e.pathname=e.pathname.replace(/\/+$/,"").replace(/\/socket\/websocket$/i,"").replace(/\/socket$/i,"").replace(/\/websocket$/i,""),e.pathname===""||e.pathname==="/"?e.pathname="/api/broadcast":e.pathname=e.pathname+"/api/broadcast",e.href};var j=t=>typeof t=="function"?t:function(){return t},Ce=typeof self<"u"?self:null,R=typeof window<"u"?window:null,_=Ce||R||globalThis,we="2.0.0",Re=1e4,je=1e3,Oe=100,T={connecting:0,open:1,closing:2,closed:3},k={closed:"closed",errored:"errored",joined:"joined",joining:"joining",leaving:"leaving"},A={close:"phx_close",error:"phx_error",join:"phx_join",reply:"phx_reply",leave:"phx_leave"},Q={longpoll:"longpoll",websocket:"websocket"},Le={complete:4},ee="base64url.bearer.phx.",W=class{constructor(t,e,n,s){this.channel=t,this.event=e,this.payload=n||function(){return{}},this.receivedResp=null,this.timeout=s,this.timeoutTimer=null,this.recHooks=[],this.sent=!1,this.ref=void 0}resend(t){this.timeout=t,this.reset(),this.send()}send(){this.hasReceived("timeout")||(this.startTimeout(),this.sent=!0,this.channel.socket.push({topic:this.channel.topic,event:this.event,payload:this.payload(),ref:this.ref,join_ref:this.channel.joinRef()}))}receive(t,e){return this.hasReceived(t)&&e(this.receivedResp.response),this.recHooks.push({status:t,callback:e}),this}reset(){this.cancelRefEvent(),this.ref=null,this.refEvent=null,this.receivedResp=null,this.sent=!1}destroy(){this.cancelRefEvent(),this.cancelTimeout()}matchReceive({status:t,response:e,_ref:n}){this.recHooks.filter(s=>s.status===t).forEach(s=>s.callback(e))}cancelRefEvent(){this.refEvent&&this.channel.off(this.refEvent)}cancelTimeout(){clearTimeout(this.timeoutTimer),this.timeoutTimer=null}startTimeout(){this.timeoutTimer&&this.cancelTimeout(),this.ref=this.channel.socket.makeRef(),this.refEvent=this.channel.replyEventName(this.ref),this.channel.on(this.refEvent,t=>{this.cancelRefEvent(),this.cancelTimeout(),this.receivedResp=t,this.matchReceive(t)}),this.timeoutTimer=setTimeout(()=>{this.trigger("timeout",{})},this.timeout)}hasReceived(t){return this.receivedResp&&this.receivedResp.status===t}trigger(t,e){this.channel.trigger(this.refEvent,{status:t,response:e})}},ue=class{constructor(t,e){this.callback=t,this.timerCalc=e,this.timer=void 0,this.tries=0}reset(){this.tries=0,clearTimeout(this.timer)}scheduleTimeout(){clearTimeout(this.timer),this.timer=setTimeout(()=>{this.tries=this.tries+1,this.callback()},this.timerCalc(this.tries+1))}},Ne=class{constructor(t,e,n){this.state=k.closed,this.topic=t,this.params=j(e||{}),this.socket=n,this.bindings=[],this.bindingRef=0,this.timeout=this.socket.timeout,this.joinedOnce=!1,this.joinPush=new W(this,A.join,this.params,this.timeout),this.pushBuffer=[],this.stateChangeRefs=[],this.rejoinTimer=new ue(()=>{this.socket.isConnected()&&this.rejoin()},this.socket.rejoinAfterMs),this.stateChangeRefs.push(this.socket.onError(()=>this.rejoinTimer.reset())),this.stateChangeRefs.push(this.socket.onOpen(()=>{this.rejoinTimer.reset(),this.isErrored()&&this.rejoin()})),this.joinPush.receive("ok",()=>{this.state=k.joined,this.rejoinTimer.reset(),this.pushBuffer.forEach(s=>s.send()),this.pushBuffer=[]}),this.joinPush.receive("error",s=>{this.state=k.errored,this.socket.hasLogger()&&this.socket.log("channel",`error ${this.topic}`,s),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.onClose(()=>{this.rejoinTimer.reset(),this.socket.hasLogger()&&this.socket.log("channel",`close ${this.topic}`),this.state=k.closed,this.socket.remove(this)}),this.onError(s=>{this.socket.hasLogger()&&this.socket.log("channel",`error ${this.topic}`,s),this.isJoining()&&this.joinPush.reset(),this.state=k.errored,this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.joinPush.receive("timeout",()=>{this.socket.hasLogger()&&this.socket.log("channel",`timeout ${this.topic}`,this.joinPush.timeout),new W(this,A.leave,j({}),this.timeout).send(),this.state=k.errored,this.joinPush.reset(),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.on(A.reply,(s,i)=>{this.trigger(this.replyEventName(i),s)})}join(t=this.timeout){if(this.joinedOnce)throw new Error("tried to join multiple times. 'join' can only be called a single time per channel instance");return this.timeout=t,this.joinedOnce=!0,this.rejoin(),this.joinPush}teardown(){this.pushBuffer.forEach(t=>t.destroy()),this.pushBuffer=[],this.rejoinTimer.reset(),this.joinPush.destroy(),this.state=k.closed,this.bindings=[]}onClose(t){this.on(A.close,t)}onError(t){return this.on(A.error,e=>t(e))}on(t,e){let n=this.bindingRef++;return this.bindings.push({event:t,ref:n,callback:e}),n}off(t,e){this.bindings=this.bindings.filter(n=>!(n.event===t&&(typeof e>"u"||e===n.ref)))}canPush(){return this.socket.isConnected()&&this.isJoined()}push(t,e,n=this.timeout){if(e=e||{},!this.joinedOnce)throw new Error(`tried to push '${t}' to '${this.topic}' before joining. Use channel.join() before pushing events`);let s=new W(this,t,function(){return e},n);return this.canPush()?s.send():(s.startTimeout(),this.pushBuffer.push(s)),s}leave(t=this.timeout){this.rejoinTimer.reset(),this.joinPush.cancelTimeout(),this.state=k.leaving;let e=()=>{this.socket.hasLogger()&&this.socket.log("channel",`leave ${this.topic}`),this.trigger(A.close,"leave")},n=new W(this,A.leave,j({}),t);return n.receive("ok",()=>e()).receive("timeout",()=>e()),n.send(),this.canPush()||n.trigger("ok",{}),n}onMessage(t,e,n){return e}filterBindings(t,e,n){return!0}isMember(t,e,n,s){return this.topic!==t?!1:s&&s!==this.joinRef()?(this.socket.hasLogger()&&this.socket.log("channel","dropping outdated message",{topic:t,event:e,payload:n,joinRef:s}),!1):!0}joinRef(){return this.joinPush.ref}rejoin(t=this.timeout){this.isLeaving()||(this.socket.leaveOpenTopic(this.topic),this.state=k.joining,this.joinPush.resend(t))}trigger(t,e,n,s){let i=this.onMessage(t,e,n,s);if(e&&!i)throw new Error("channel onMessage callbacks must return the payload, modified or unmodified");let r=this.bindings.filter(o=>o.event===t&&this.filterBindings(o,e,n));for(let o=0;o<r.length;o++)r[o].callback(i,n,s||this.joinRef())}replyEventName(t){return`chan_reply_${t}`}isClosed(){return this.state===k.closed}isErrored(){return this.state===k.errored}isJoined(){return this.state===k.joined}isJoining(){return this.state===k.joining}isLeaving(){return this.state===k.leaving}},z=class{static request(t,e,n,s,i,r,o){if(_.XDomainRequest){let a=new _.XDomainRequest;return this.xdomainRequest(a,t,e,s,i,r,o)}else if(_.XMLHttpRequest){let a=new _.XMLHttpRequest;return this.xhrRequest(a,t,e,n,s,i,r,o)}else{if(_.fetch&&_.AbortController)return this.fetchRequest(t,e,n,s,i,r,o);throw new Error("No suitable XMLHttpRequest implementation found")}}static fetchRequest(t,e,n,s,i,r,o){let a={method:t,headers:n,body:s},c=null;if(i){c=new AbortController;let h=setTimeout(()=>c.abort(),i);a.signal=c.signal}return _.fetch(e,a).then(h=>h.text()).then(h=>this.parseJSON(h)).then(h=>o&&o(h)).catch(h=>{h.name==="AbortError"&&r?r():o&&o(null)}),c}static xdomainRequest(t,e,n,s,i,r,o){return t.timeout=i,t.open(e,n),t.onload=()=>{let a=this.parseJSON(t.responseText);o&&o(a)},r&&(t.ontimeout=r),t.onprogress=()=>{},t.send(s),t}static xhrRequest(t,e,n,s,i,r,o,a){t.open(e,n,!0),t.timeout=r;for(let[c,h]of Object.entries(s))t.setRequestHeader(c,h);return t.onerror=()=>a&&a(null),t.onreadystatechange=()=>{if(t.readyState===Le.complete&&a){let c=this.parseJSON(t.responseText);a(c)}},o&&(t.ontimeout=o),t.send(i),t}static parseJSON(t){if(!t||t==="")return null;try{return JSON.parse(t)}catch{return console&&console.log("failed to parse JSON response",t),null}}static serialize(t,e){let n=[];for(var s in t){if(!Object.prototype.hasOwnProperty.call(t,s))continue;let i=e?`${e}[${s}]`:s,r=t[s];typeof r=="object"?n.push(this.serialize(r,i)):n.push(encodeURIComponent(i)+"="+encodeURIComponent(r))}return n.join("&")}static appendParams(t,e){if(Object.keys(e).length===0)return t;let n=t.match(/\?/)?"&":"?";return`${t}${n}${this.serialize(e)}`}},Pe=t=>{let e="",n=new Uint8Array(t),s=n.byteLength;for(let i=0;i<s;i++)e+=String.fromCharCode(n[i]);return btoa(e)},w=class{constructor(t,e){e&&e.length===2&&e[1].startsWith(ee)&&(this.authToken=atob(e[1].slice(ee.length))),this.endPoint=null,this.token=null,this.skipHeartbeat=!0,this.reqs=new Set,this.awaitingBatchAck=!1,this.currentBatch=null,this.currentBatchTimer=null,this.batchBuffer=[],this.onopen=function(){},this.onerror=function(){},this.onmessage=function(){},this.onclose=function(){},this.pollEndpoint=this.normalizeEndpoint(t),this.readyState=T.connecting,setTimeout(()=>this.poll(),0)}normalizeEndpoint(t){return t.replace("ws://","http://").replace("wss://","https://").replace(new RegExp("(.*)/"+Q.websocket),"$1/"+Q.longpoll)}endpointURL(){return z.appendParams(this.pollEndpoint,{token:this.token})}closeAndRetry(t,e,n){this.close(t,e,n),this.readyState=T.connecting}ontimeout(){this.onerror("timeout"),this.closeAndRetry(1005,"timeout",!1)}isActive(){return this.readyState===T.open||this.readyState===T.connecting}poll(){let t={Accept:"application/json"};this.authToken&&(t["X-Phoenix-AuthToken"]=this.authToken),this.ajax("GET",t,null,()=>this.ontimeout(),e=>{if(e){var{status:n,token:s,messages:i}=e;if(n===410&&this.token!==null){this.onerror(410),this.closeAndRetry(3410,"session_gone",!1);return}this.token=s}else n=0;switch(n){case 200:i.forEach(r=>{setTimeout(()=>this.onmessage({data:r}),0)}),this.poll();break;case 204:this.poll();break;case 410:this.readyState=T.open,this.onopen({}),this.poll();break;case 403:this.onerror(403),this.close(1008,"forbidden",!1);break;case 0:case 500:this.onerror(500),this.closeAndRetry(1011,"internal server error",500);break;default:throw new Error(`unhandled poll status ${n}`)}})}send(t){typeof t!="string"&&(t=Pe(t)),this.currentBatch?this.currentBatch.push(t):this.awaitingBatchAck?this.batchBuffer.push(t):(this.currentBatch=[t],this.currentBatchTimer=setTimeout(()=>{this.batchSend(this.currentBatch),this.currentBatch=null},0))}batchSend(t,e=0){this.awaitingBatchAck=!0;let n=e+Oe,s=t.slice(e,n);this.ajax("POST",{"Content-Type":"application/x-ndjson"},s.join(`
+`),()=>this.onerror("timeout"),i=>{!i||i.status!==200?(this.awaitingBatchAck=!1,this.onerror(i&&i.status),this.closeAndRetry(1011,"internal server error",!1)):n<t.length?this.batchSend(t,n):this.batchBuffer.length>0?(this.batchSend(this.batchBuffer),this.batchBuffer=[]):this.awaitingBatchAck=!1})}close(t,e,n){for(let i of this.reqs)i.abort();this.readyState=T.closed;let s=Object.assign({code:1e3,reason:void 0,wasClean:!0},{code:t,reason:e,wasClean:n});this.batchBuffer=[],clearTimeout(this.currentBatchTimer),this.currentBatchTimer=null,typeof CloseEvent<"u"?this.onclose(new CloseEvent("close",s)):this.onclose(s)}ajax(t,e,n,s,i){let r,o=()=>{this.reqs.delete(r),s()};r=z.request(t,this.endpointURL(),e,n,this.timeout,o,a=>{this.reqs.delete(r),this.isActive()&&i(a)}),this.reqs.add(r)}},fe=class U{constructor(e,n={}){let s=n.events||{state:"presence_state",diff:"presence_diff"};this.state=Object.create(null),this.pendingDiffs=[],this.channel=e,this.joinRef=null,this.caller={onJoin:function(){},onLeave:function(){},onSync:function(){}},this.channel.on(s.state,i=>{let{onJoin:r,onLeave:o,onSync:a}=this.caller;this.joinRef=this.channel.joinRef(),this.state=U.syncState(this.state,i,r,o),this.pendingDiffs.forEach(c=>{this.state=U.syncDiff(this.state,c,r,o)}),this.pendingDiffs=[],a()}),this.channel.on(s.diff,i=>{let{onJoin:r,onLeave:o,onSync:a}=this.caller;this.inPendingSyncState()?this.pendingDiffs.push(i):(this.state=U.syncDiff(this.state,i,r,o),a())})}onJoin(e){this.caller.onJoin=e}onLeave(e){this.caller.onLeave=e}onSync(e){this.caller.onSync=e}list(e){return U.list(this.state,e)}inPendingSyncState(){return!this.joinRef||this.joinRef!==this.channel.joinRef()}static syncState(e,n,s,i){let r=this.toNullProtoObj(this.clone(e));n=this.toNullProtoObj(n);let o=Object.create(null),a=Object.create(null);return this.map(r,(c,h)=>{n[c]||(a[c]=h)}),this.map(n,(c,h)=>{let l=r[c];if(l){let d=h.metas.map(g=>g.phx_ref),f=l.metas.map(g=>g.phx_ref),p=h.metas.filter(g=>f.indexOf(g.phx_ref)<0),u=l.metas.filter(g=>d.indexOf(g.phx_ref)<0);p.length>0&&(o[c]=h,o[c].metas=p),u.length>0&&(a[c]=this.clone(l),a[c].metas=u)}else o[c]=h}),this.syncDiff(r,{joins:o,leaves:a},s,i)}static syncDiff(e,n,s,i){e=this.toNullProtoObj(e);let{joins:r,leaves:o}=this.clone(n);return s||(s=function(){}),i||(i=function(){}),this.map(r,(a,c)=>{let h=e[a];if(e[a]=this.clone(c),h){let l=e[a].metas.map(f=>f.phx_ref),d=h.metas.filter(f=>l.indexOf(f.phx_ref)<0);e[a].metas.unshift(...d)}s(a,h,c)}),this.map(o,(a,c)=>{let h=e[a];if(!h)return;let l=c.metas.map(d=>d.phx_ref);h.metas=h.metas.filter(d=>l.indexOf(d.phx_ref)<0),i(a,h,c),h.metas.length===0&&delete e[a]}),e}static list(e,n){return n||(n=function(s,i){return i}),this.map(e,(s,i)=>n(s,i))}static map(e,n){return Object.getOwnPropertyNames(e).map(s=>n(s,e[s]))}static toNullProtoObj(e){if(Object.getPrototypeOf(e)===null)return e;let n=Object.create(null);return Object.getOwnPropertyNames(e).forEach(s=>{n[s]=e[s]}),n}static clone(e){return JSON.parse(JSON.stringify(e))}},J={HEADER_LENGTH:1,META_LENGTH:4,KINDS:{push:0,reply:1,broadcast:2},encode(t,e){if(t.payload.constructor===ArrayBuffer)return e(this.binaryEncode(t));{let n=[t.join_ref,t.ref,t.topic,t.event,t.payload];return e(JSON.stringify(n))}},decode(t,e){if(t.constructor===ArrayBuffer)return e(this.binaryDecode(t));{let[n,s,i,r,o]=JSON.parse(t);return e({join_ref:n,ref:s,topic:i,event:r,payload:o})}},binaryEncode(t){let{join_ref:e,ref:n,event:s,topic:i,payload:r}=t,o=new TextEncoder,a=o.encode(e),c=o.encode(n),h=o.encode(i),l=o.encode(s);this.assertFieldSize(a.byteLength,"join_ref"),this.assertFieldSize(c.byteLength,"ref"),this.assertFieldSize(h.byteLength,"topic"),this.assertFieldSize(l.byteLength,"event");let d=this.META_LENGTH+a.byteLength+c.byteLength+h.byteLength+l.byteLength,f=new ArrayBuffer(this.HEADER_LENGTH+d),p=new Uint8Array(f),u=new DataView(f),g=0;u.setUint8(g++,this.KINDS.push),u.setUint8(g++,a.byteLength),u.setUint8(g++,c.byteLength),u.setUint8(g++,h.byteLength),u.setUint8(g++,l.byteLength),p.set(a,g),g+=a.byteLength,p.set(c,g),g+=c.byteLength,p.set(h,g),g+=h.byteLength,p.set(l,g),g+=l.byteLength;var v=new Uint8Array(f.byteLength+r.byteLength);return v.set(p,0),v.set(new Uint8Array(r),f.byteLength),v.buffer},assertFieldSize(t,e){if(t>255)throw new Error(`unable to convert ${e} to binary: must be less than or equal to 255 bytes, but is ${t} bytes`)},binaryDecode(t){let e=new DataView(t),n=e.getUint8(0),s=new TextDecoder;switch(n){case this.KINDS.push:return this.decodePush(t,e,s);case this.KINDS.reply:return this.decodeReply(t,e,s);case this.KINDS.broadcast:return this.decodeBroadcast(t,e,s)}},decodePush(t,e,n){let s=e.getUint8(1),i=e.getUint8(2),r=e.getUint8(3),o=this.HEADER_LENGTH+this.META_LENGTH-1,a=n.decode(t.slice(o,o+s));o=o+s;let c=n.decode(t.slice(o,o+i));o=o+i;let h=n.decode(t.slice(o,o+r));o=o+r;let l=t.slice(o,t.byteLength);return{join_ref:a,ref:null,topic:c,event:h,payload:l}},decodeReply(t,e,n){let s=e.getUint8(1),i=e.getUint8(2),r=e.getUint8(3),o=e.getUint8(4),a=this.HEADER_LENGTH+this.META_LENGTH,c=n.decode(t.slice(a,a+s));a=a+s;let h=n.decode(t.slice(a,a+i));a=a+i;let l=n.decode(t.slice(a,a+r));a=a+r;let d=n.decode(t.slice(a,a+o));a=a+o;let f=t.slice(a,t.byteLength),p={status:d,response:f};return{join_ref:c,ref:h,topic:l,event:A.reply,payload:p}},decodeBroadcast(t,e,n){let s=e.getUint8(1),i=e.getUint8(2),r=this.HEADER_LENGTH+2,o=n.decode(t.slice(r,r+s));r=r+s;let a=n.decode(t.slice(r,r+i));r=r+i;let c=t.slice(r,t.byteLength);return{join_ref:null,ref:null,topic:o,event:a,payload:c}}},pe=class{constructor(t,e={}){this.stateChangeCallbacks={open:[],close:[],error:[],message:[]},this.channels=[],this.sendBuffer=[],this.ref=0,this.fallbackRef=null,this.timeout=e.timeout||Re,this.transport=e.transport||_.WebSocket||w,this.conn=void 0,this.primaryPassedHealthCheck=!1,this.longPollFallbackMs=e.longPollFallbackMs,this.fallbackTimer=null;let n=null;try{n=_&&_.sessionStorage}catch{}this.sessionStore=e.sessionStorage||n,this.establishedConnections=0,this.defaultEncoder=J.encode.bind(J),this.defaultDecoder=J.decode.bind(J),this.closeWasClean=!0,this.disconnecting=!1,this.binaryType=e.binaryType||"arraybuffer",this.connectClock=1,this.pageHidden=!1,this.encode=void 0,this.decode=void 0,this.transport!==w?(this.encode=e.encode||this.defaultEncoder,this.decode=e.decode||this.defaultDecoder):(this.encode=this.defaultEncoder,this.decode=this.defaultDecoder);let s=null;R&&R.addEventListener&&(R.addEventListener("pagehide",i=>{this.conn&&(this.disconnect(),s=this.connectClock)}),R.addEventListener("pageshow",i=>{s===this.connectClock&&(s=null,this.connect())}),R.addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"?this.pageHidden=!0:(this.pageHidden=!1,!this.isConnected()&&!this.closeWasClean&&this.teardown(()=>this.connect()))})),this.heartbeatIntervalMs=e.heartbeatIntervalMs||3e4,this.autoSendHeartbeat=e.autoSendHeartbeat??!0,this.heartbeatCallback=e.heartbeatCallback??(()=>{}),this.rejoinAfterMs=i=>e.rejoinAfterMs?e.rejoinAfterMs(i):[1e3,2e3,5e3][i-1]||1e4,this.reconnectAfterMs=i=>e.reconnectAfterMs?e.reconnectAfterMs(i):[10,50,100,150,200,250,500,1e3,2e3][i-1]||5e3,this.logger=e.logger||null,!this.logger&&e.debug&&(this.logger=(i,r,o)=>{console.log(`${i}: ${r}`,o)}),this.longpollerTimeout=e.longpollerTimeout||2e4,this.params=j(e.params||{}),this.endPoint=`${t}/${Q.websocket}`,this.vsn=e.vsn||we,this.heartbeatTimeoutTimer=null,this.heartbeatTimer=null,this.heartbeatSentAt=null,this.pendingHeartbeatRef=null,this.reconnectTimer=new ue(()=>{if(this.pageHidden){this.log("Not reconnecting as page is hidden!"),this.teardown();return}this.teardown(async()=>{e.beforeReconnect&&await e.beforeReconnect(),this.connect()})},this.reconnectAfterMs),this.authToken=e.authToken&&j(e.authToken)}getLongPollTransport(){return w}replaceTransport(t){this.connectClock++,this.closeWasClean=!0,clearTimeout(this.fallbackTimer),this.reconnectTimer.reset(),this.conn&&(this.conn.close(),this.conn=null),this.transport=t}protocol(){return location.protocol.match(/^https/)?"wss":"ws"}endPointURL(){let t=z.appendParams(z.appendParams(this.endPoint,this.params()),{vsn:this.vsn});return t.charAt(0)!=="/"?t:t.charAt(1)==="/"?`${this.protocol()}:${t}`:`${this.protocol()}://${location.host}${t}`}disconnect(t,e,n){this.connectClock++,this.disconnecting=!0,this.closeWasClean=!0,clearTimeout(this.fallbackTimer),this.reconnectTimer.reset(),this.teardown(()=>{this.disconnecting=!1,t&&t()},e,n)}connect(t){t&&(console&&console.log("passing params to connect is deprecated. Instead pass :params to the Socket constructor"),this.params=j(t)),!(this.conn&&!this.disconnecting)&&(this.longPollFallbackMs&&this.transport!==w?this.connectWithFallback(w,this.longPollFallbackMs):this.transportConnect())}log(t,e,n){this.logger&&this.logger(t,e,n)}hasLogger(){return this.logger!==null}onOpen(t){let e=this.makeRef();return this.stateChangeCallbacks.open.push([e,t]),e}onClose(t){let e=this.makeRef();return this.stateChangeCallbacks.close.push([e,t]),e}onError(t){let e=this.makeRef();return this.stateChangeCallbacks.error.push([e,t]),e}onMessage(t){let e=this.makeRef();return this.stateChangeCallbacks.message.push([e,t]),e}onHeartbeat(t){this.heartbeatCallback=t}ping(t){if(!this.isConnected())return!1;let e=this.makeRef(),n=Date.now();this.push({topic:"phoenix",event:"heartbeat",payload:{},ref:e});let s=this.onMessage(i=>{i.ref===e&&(this.off([s]),t(Date.now()-n))});return!0}transportName(t){return t===w?"LongPoll":t.name}transportConnect(){this.connectClock++,this.closeWasClean=!1;let t;this.authToken&&(t=["phoenix",`${ee}${btoa(this.authToken()).replace(/=/g,"")}`]),this.conn=new this.transport(this.endPointURL(),t),this.conn.binaryType=this.binaryType,this.conn.timeout=this.longpollerTimeout,this.conn.onopen=()=>this.onConnOpen(),this.conn.onerror=e=>this.onConnError(e),this.conn.onmessage=e=>this.onConnMessage(e),this.conn.onclose=e=>this.onConnClose(e)}getSession(t){return this.sessionStore&&this.sessionStore.getItem(t)}storeSession(t,e){this.sessionStore&&this.sessionStore.setItem(t,e)}connectWithFallback(t,e=2500){clearTimeout(this.fallbackTimer);let n=!1,s=!0,i,r,o=this.transportName(t),a=c=>{this.log("transport",`falling back to ${o}...`,c),this.off([i,r]),s=!1,this.replaceTransport(t),this.transportConnect()};if(this.getSession(`phx:fallback:${o}`))return a("memorized");this.fallbackTimer=setTimeout(a,e),r=this.onError(c=>{this.log("transport","error",c),s&&!n&&(clearTimeout(this.fallbackTimer),a(c))}),this.fallbackRef&&this.off([this.fallbackRef]),this.fallbackRef=this.onOpen(()=>{if(n=!0,!s){let c=this.transportName(t);return this.primaryPassedHealthCheck||this.storeSession(`phx:fallback:${c}`,"true"),this.log("transport",`established ${c} fallback`)}clearTimeout(this.fallbackTimer),this.fallbackTimer=setTimeout(a,e),this.ping(c=>{this.log("transport","connected to primary after",c),this.primaryPassedHealthCheck=!0,clearTimeout(this.fallbackTimer)})}),this.transportConnect()}clearHeartbeats(){clearTimeout(this.heartbeatTimer),clearTimeout(this.heartbeatTimeoutTimer)}onConnOpen(){this.hasLogger()&&this.log("transport",`connected to ${this.endPointURL()}`),this.closeWasClean=!1,this.disconnecting=!1,this.establishedConnections++,this.flushSendBuffer(),this.reconnectTimer.reset(),this.autoSendHeartbeat&&this.resetHeartbeat(),this.triggerStateCallbacks("open")}heartbeatTimeout(){if(this.pendingHeartbeatRef){this.pendingHeartbeatRef=null,this.heartbeatSentAt=null,this.hasLogger()&&this.log("transport","heartbeat timeout. Attempting to re-establish connection");try{this.heartbeatCallback("timeout")}catch(t){this.log("error","error in heartbeat callback",t)}this.triggerChanError(new Error("heartbeat timeout")),this.closeWasClean=!1,this.teardown(()=>this.reconnectTimer.scheduleTimeout(),je,"heartbeat timeout")}}resetHeartbeat(){this.conn&&this.conn.skipHeartbeat||(this.pendingHeartbeatRef=null,this.clearHeartbeats(),this.heartbeatTimer=setTimeout(()=>this.sendHeartbeat(),this.heartbeatIntervalMs))}teardown(t,e,n){if(!this.conn)return t&&t();let s=this.conn;this.waitForBufferDone(s,()=>{e?s.close(e,n||""):s.close(),this.waitForSocketClosed(s,()=>{this.conn===s&&(this.conn.onopen=function(){},this.conn.onerror=function(){},this.conn.onmessage=function(){},this.conn.onclose=function(){},this.conn=null),t&&t()})})}waitForBufferDone(t,e,n=1){if(n===5||!t.bufferedAmount){e();return}setTimeout(()=>{this.waitForBufferDone(t,e,n+1)},150*n)}waitForSocketClosed(t,e,n=1){if(n===5||t.readyState===T.closed){e();return}setTimeout(()=>{this.waitForSocketClosed(t,e,n+1)},150*n)}onConnClose(t){this.conn&&(this.conn.onclose=()=>{}),this.hasLogger()&&this.log("transport","close",t),this.triggerChanError(t),this.clearHeartbeats(),this.closeWasClean||this.reconnectTimer.scheduleTimeout(),this.triggerStateCallbacks("close",t)}onConnError(t){this.hasLogger()&&this.log("transport","error",t);let e=this.transport,n=this.establishedConnections;this.triggerStateCallbacks("error",t,e,n),(e===this.transport||n>0)&&this.triggerChanError(t)}triggerChanError(t){this.channels.forEach(e=>{e.isErrored()||e.isLeaving()||e.isClosed()||e.trigger(A.error,t)})}connectionState(){switch(this.conn&&this.conn.readyState){case T.connecting:return"connecting";case T.open:return"open";case T.closing:return"closing";default:return"closed"}}isConnected(){return this.connectionState()==="open"}remove(t){this.off(t.stateChangeRefs),this.channels=this.channels.filter(e=>e!==t)}off(t){for(let e in this.stateChangeCallbacks)this.stateChangeCallbacks[e]=this.stateChangeCallbacks[e].filter(([n])=>t.indexOf(n)===-1)}channel(t,e={}){let n=new Ne(t,e,this);return this.channels.push(n),n}push(t){if(this.hasLogger()){let{topic:e,event:n,payload:s,ref:i,join_ref:r}=t;this.log("push",`${e} ${n} (${r}, ${i})`,s)}this.isConnected()?this.encode(t,e=>this.conn.send(e)):this.sendBuffer.push(()=>this.encode(t,e=>this.conn.send(e)))}makeRef(){let t=this.ref+1;return t===this.ref?this.ref=0:this.ref=t,this.ref.toString()}sendHeartbeat(){if(!this.isConnected()){try{this.heartbeatCallback("disconnected")}catch(t){this.log("error","error in heartbeat callback",t)}return}if(this.pendingHeartbeatRef){this.heartbeatTimeout();return}this.pendingHeartbeatRef=this.makeRef(),this.heartbeatSentAt=Date.now(),this.push({topic:"phoenix",event:"heartbeat",payload:{},ref:this.pendingHeartbeatRef});try{this.heartbeatCallback("sent")}catch(t){this.log("error","error in heartbeat callback",t)}this.heartbeatTimeoutTimer=setTimeout(()=>this.heartbeatTimeout(),this.heartbeatIntervalMs)}flushSendBuffer(){this.isConnected()&&this.sendBuffer.length>0&&(this.sendBuffer.forEach(t=>t()),this.sendBuffer=[])}onConnMessage(t){this.decode(t.data,e=>{let{topic:n,event:s,payload:i,ref:r,join_ref:o}=e;if(r&&r===this.pendingHeartbeatRef){let a=this.heartbeatSentAt?Date.now()-this.heartbeatSentAt:void 0;this.clearHeartbeats();try{this.heartbeatCallback(i.status==="ok"?"ok":"error",a)}catch(c){this.log("error","error in heartbeat callback",c)}this.pendingHeartbeatRef=null,this.heartbeatSentAt=null,this.autoSendHeartbeat&&(this.heartbeatTimer=setTimeout(()=>this.sendHeartbeat(),this.heartbeatIntervalMs))}this.hasLogger()&&this.log("receive",`${i.status||""} ${n} ${s} ${r&&"("+r+")"||""}`.trim(),i);for(let a=0;a<this.channels.length;a++){let c=this.channels[a];c.isMember(n,s,i,o)&&c.trigger(s,i,r,o)}this.triggerStateCallbacks("message",e)})}triggerStateCallbacks(t,...e){try{this.stateChangeCallbacks[t].forEach(([n,s])=>{try{s(...e)}catch(i){this.log("error",`error in ${t} callback`,i)}})}catch(n){this.log("error",`error triggering ${t} callbacks`,n)}}leaveOpenTopic(t){let e=this.channels.find(n=>n.topic===t&&(n.isJoined()||n.isJoining()));e&&(this.hasLogger()&&this.log("transport",`leaving duplicate topic "${t}"`),e.leave())}};var x=class t{constructor(e,n){let s=Ue(n);this.presence=new fe(e.getChannel(),s),this.presence.onJoin((i,r,o)=>{let a=t.onJoinPayload(i,r,o);e.getChannel().trigger("presence",a)}),this.presence.onLeave((i,r,o)=>{let a=t.onLeavePayload(i,r,o);e.getChannel().trigger("presence",a)}),this.presence.onSync(()=>{e.getChannel().trigger("presence",{event:"sync"})})}get state(){return t.transformState(this.presence.state)}static transformState(e){return e=Be(e),Object.getOwnPropertyNames(e).reduce((n,s)=>{let i=e[s];return n[s]=V(i),n},{})}static onJoinPayload(e,n,s){let i=ge(n),r=V(s);return{event:"join",key:e,currentPresences:i,newPresences:r}}static onLeavePayload(e,n,s){let i=ge(n),r=V(s);return{event:"leave",key:e,currentPresences:i,leftPresences:r}}};function V(t){return t.metas.map(e=>{let n=Object.getOwnPropertyDescriptors(e),s=Object.defineProperties({},n);return s.presence_ref=s.phx_ref,delete s.phx_ref,delete s.phx_ref_prev,s})}function Be(t){return JSON.parse(JSON.stringify(t))}function Ue(t){return t?.events&&{events:t.events}}function ge(t){return t?.metas?V(t):[]}var te;(function(t){t.SYNC="sync",t.JOIN="join",t.LEAVE="leave"})(te||(te={}));var O=class{get state(){return this.presenceAdapter.state}constructor(e,n){this.channel=e,this.presenceAdapter=new x(this.channel.channelAdapter,n)}};function me(t){if(t instanceof Error)return t;if(typeof t=="string")return new Error(t);if(t&&typeof t=="object"){let e=t;if(typeof e.code=="number"){let n=typeof e.reason=="string"&&e.reason?` (${e.reason})`:"";return new Error(`socket closed: ${e.code}${n}`,{cause:t})}return new Error("channel error: transport failure",{cause:t})}return new Error("channel error: connection lost")}var H=class{constructor(e,n,s){let i=xe(s);this.channel=e.getSocket().channel(n,i),this.socket=e}get state(){return this.channel.state}set state(e){this.channel.state=e}get joinedOnce(){return this.channel.joinedOnce}get joinPush(){return this.channel.joinPush}get rejoinTimer(){return this.channel.rejoinTimer}on(e,n){return this.channel.on(e,n)}off(e,n){this.channel.off(e,n)}subscribe(e){return this.channel.join(e)}unsubscribe(e){return this.channel.leave(e)}teardown(){this.channel.teardown()}onClose(e){this.channel.onClose(e)}onError(e){return this.channel.onError(e)}push(e,n,s){let i;try{i=this.channel.push(e,n,s)}catch{throw new Error(`tried to push '${e}' to '${this.channel.topic}' before joining. Use channel.subscribe() before pushing events`)}if(this.channel.pushBuffer.length>he){let r=this.channel.pushBuffer.shift();r.cancelTimeout(),this.socket.log("channel",`discarded push due to buffer overflow: ${r.event}`,r.payload())}return i}updateJoinPayload(e){let n=this.channel.joinPush.payload();this.channel.joinPush.payload=()=>Object.assign(Object.assign({},n),e)}canPush(){return this.socket.isConnected()&&this.state===E.joined}isJoined(){return this.state===E.joined}isJoining(){return this.state===E.joining}isClosed(){return this.state===E.closed}isLeaving(){return this.state===E.leaving}updateFilterBindings(e){this.channel.filterBindings=e}updatePayloadTransform(e){this.channel.onMessage=e}getChannel(){return this.channel}};function xe(t){return{config:Object.assign({broadcast:{ack:!1,self:!1},presence:{key:"",enabled:!1},private:!1},t.config)}}var He=/[,()"\\]/,De=t=>He.test(t)||t!==t.trim(),Me=t=>`"${t.replace(/\\/g,"\\\\").replace(/"/g,'\\"')}"`,ve=t=>{let e=t===null?"null":String(t);return De(e)?Me(e):e},$e=t=>t===null?"null":String(t),Ie=(t,e)=>{if(t==="in"){let n=Array.isArray(e)?e:[e];if(n.length===0)throw new Error("Realtime `in` filter requires at least one value.");return`in.(${Array.from(new Set(n)).map(i=>ve(i)).join(",")})`}return t==="is"?`is.${$e(e)}`:`${t}.${ve(e)}`},L=class{constructor(){this.filters=[]}add(e,n,s,i=!1){let r=i?"not.":"";return this.filters.push(`${e}=${r}${Ie(n,s)}`),this}eq(e,n){return this.add(e,"eq",n)}neq(e,n){return this.add(e,"neq",n)}gt(e,n){return this.add(e,"gt",n)}gte(e,n){return this.add(e,"gte",n)}lt(e,n){return this.add(e,"lt",n)}lte(e,n){return this.add(e,"lte",n)}in(e,n){return this.add(e,"in",n)}like(e,n){return this.add(e,"like",n)}ilike(e,n){return this.add(e,"ilike",n)}match(e,n){return this.add(e,"match",n)}imatch(e,n){return this.add(e,"imatch",n)}is(e,n){return this.add(e,"is",n)}isDistinct(e,n){return this.add(e,"isdistinct",n)}not(e,n,s){return this.add(e,n,s,!0)}build(){return this.filters.join(",")}toString(){return this.build()}};var ne;(function(t){t.ALL="*",t.INSERT="INSERT",t.UPDATE="UPDATE",t.DELETE="DELETE"})(ne||(ne={}));var C;(function(t){t.BROADCAST="broadcast",t.PRESENCE="presence",t.POSTGRES_CHANGES="postgres_changes",t.SYSTEM="system"})(C||(C={}));var y;(function(t){t.SUBSCRIBED="SUBSCRIBED",t.TIMED_OUT="TIMED_OUT",t.CLOSED="CLOSED",t.CHANNEL_ERROR="CHANNEL_ERROR"})(y||(y={}));var N=class t{get state(){return this.channelAdapter.state}set state(e){this.channelAdapter.state=e}get joinedOnce(){return this.channelAdapter.joinedOnce}get timeout(){return this.socket.timeout}get joinPush(){return this.channelAdapter.joinPush}get rejoinTimer(){return this.channelAdapter.rejoinTimer}constructor(e,n={config:{}},s){var i,r;if(this.topic=e,this.params=n,this.socket=s,this.bindings={},this.subTopic=e.replace(/^realtime:/i,""),this.params.config=Object.assign({broadcast:{ack:!1,self:!1},presence:{key:"",enabled:!1},private:!1},n.config),this.channelAdapter=new H(this.socket.socketAdapter,e,this.params),this.presence=new O(this),this._onClose(()=>{this.socket._remove(this)}),this._updateFilterTransform(),this.broadcastEndpointURL=F(this.socket.socketAdapter.endPointURL()),this.private=this.params.config.private||!1,!this.private&&(!((r=(i=this.params.config)===null||i===void 0?void 0:i.broadcast)===null||r===void 0)&&r.replay))throw new Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`)}subscribe(e,n=this.timeout){var s,i,r,o;if(this.socket.isConnected()||this.socket.connect(),this.channelAdapter.isClosed()){let{config:{broadcast:a,presence:c,private:h,postgres_changes_options:l}}=this.params,d=(i=(s=this.bindings.postgres_changes)===null||s===void 0?void 0:s.map(v=>v.filter))!==null&&i!==void 0?i:[],f=!!this.bindings[C.PRESENCE]&&this.bindings[C.PRESENCE].length>0||((r=this.params.config.presence)===null||r===void 0?void 0:r.enabled)===!0,p={},u=Object.assign({broadcast:a,presence:Object.assign(Object.assign({},c),{enabled:f}),postgres_changes:d,private:h},l?{postgres_changes_options:l}:{});this.socket.accessTokenValue&&(p.access_token=this.socket.accessTokenValue),this._onError(v=>{e?.(y.CHANNEL_ERROR,me(v))}),this._onClose(()=>e?.(y.CLOSED)),this.updateJoinPayload(Object.assign({config:u},p)),this._updateFilterMessage();let g=l?.wait&&d.length>0?Math.max(n,((o=l.timeout)!==null&&o!==void 0?o:ae)+ce):n;this.channelAdapter.subscribe(g).receive("ok",async({postgres_changes:v})=>{if(this.socket._isManualToken()||this.socket.setAuth(),v===void 0){e?.(y.SUBSCRIBED);return}this._updatePostgresBindings(v,e)}).receive("error",v=>{this.state=E.errored;let b=Object.values(v).join(", ")||"error";e?.(y.CHANNEL_ERROR,new Error(b,{cause:v}))}).receive("timeout",()=>{e?.(y.TIMED_OUT)})}return this}_updatePostgresBindings(e,n){var s;let i=this.bindings.postgres_changes,r=(s=i?.length)!==null&&s!==void 0?s:0,o=[];for(let a=0;a<r;a++){let c=i[a],{filter:{event:h,schema:l,table:d,filter:f}}=c,p=e&&e[a];if(p&&p.event===h&&t.isFilterValueEqual(p.schema,l)&&t.isFilterValueEqual(p.table,d)&&t.isFilterValueEqual(p.filter,f))o.push(Object.assign(Object.assign({},c),{id:p.id}));else{this.unsubscribe(),this.state=E.errored,n?.(y.CHANNEL_ERROR,new Error("mismatch between server and client bindings for postgres changes"));return}}this.bindings.postgres_changes=o,this.state!=E.errored&&n&&n(y.SUBSCRIBED)}presenceState(){return this.presence.state}async track(e,n={}){return await this.send({type:"presence",event:"track",payload:e},n)}async untrack(e={}){return await this.send({type:"presence",event:"untrack"},e)}on(e,n,s){let i=this.channelAdapter.isJoined()||this.channelAdapter.isJoining(),r=e===C.PRESENCE||e===C.POSTGRES_CHANGES;if(i&&r)throw this.socket.log("channel",`cannot add \`${e}\` callbacks for ${this.topic} after \`subscribe()\`.`),new Error(`cannot add \`${e}\` callbacks for ${this.topic} after \`subscribe()\`.`);return this._on(e,n,s)}async httpSend(e,n,s={}){var i;if(n==null)return Promise.reject(new Error("Payload is required for httpSend()"));let r=n instanceof ArrayBuffer||ArrayBuffer.isView(n),o={apikey:this.socket.apiKey?this.socket.apiKey:"","Content-Type":r?"application/octet-stream":"application/json"};this.socket.accessTokenValue&&(o.Authorization=`Bearer ${this.socket.accessTokenValue}`);let a=new URL(this.broadcastEndpointURL);if(a.pathname+=`/${encodeURIComponent(this.subTopic)}/events/${encodeURIComponent(e)}`,this.private&&a.searchParams.set("private","true"),s.persist){if(!this.private)return Promise.reject(new Error("Realtime httpSend() cannot store a message on a public channel."));let d=typeof s.persist=="object"?s.persist.ttl:void 0;d===void 0?a.searchParams.set("persist","true"):a.searchParams.set("persist[ttl]",String(d))}let c={method:"POST",headers:o,body:r?n:JSON.stringify(n)},h=await this._fetchWithTimeout(a.toString(),c,(i=s.timeout)!==null&&i!==void 0?i:this.timeout);if(h.status===202)return{success:!0};if(h.status===404)return Promise.reject(new Error("httpSend() requires Realtime server v2.97.0 or newer; the endpoint returned 404. Update your Supabase CLI to a recent version, or upgrade the Realtime server in your self-hosted setup. See https://github.com/supabase/supabase-js/blob/master/packages/core/realtime-js/migrations/httpsend-server-version.md"));let l=h.statusText;try{let d=await h.json();l=d.error||d.message||l}catch{}return Promise.reject(new Error(l))}async send(e,n={}){var s,i;if(e.type==="broadcast"&&e.persist&&(!this.private||this.socket.vsn===M)){let r=this.private?"Realtime send() cannot store a message with protocol 1.0.0. Use httpSend() or connect with vsn 2.0.0.":"Realtime send() cannot store a message on a public channel.";return this.socket.hasLogger()?this.socket.log("channel",r):console.error(r),"error"}if(!this.channelAdapter.canPush()&&e.type==="broadcast"){let r="Realtime send() is automatically falling back to REST API. This behavior will be deprecated in the future. Please use httpSend() explicitly for REST delivery.";this.socket.hasLogger()?this.socket.log("channel",r):console.warn(r);let{event:o,payload:a}=e;if(e.persist){let l="Realtime send() fell back to REST and cannot store this message. The batch endpoint does not support persistence. Use httpSend() or send after the channel is connected and subscribed.";return this.socket.hasLogger()?this.socket.log("channel",l):console.error(l),"error"}let c={apikey:this.socket.apiKey?this.socket.apiKey:"","Content-Type":"application/json"};this.socket.accessTokenValue&&(c.Authorization=`Bearer ${this.socket.accessTokenValue}`);let h={method:"POST",headers:c,body:JSON.stringify({messages:[{topic:this.subTopic,event:o,payload:a,private:this.private}]})};try{let l=await this._fetchWithTimeout(this.broadcastEndpointURL,h,(s=n.timeout)!==null&&s!==void 0?s:this.timeout);return await((i=l.body)===null||i===void 0?void 0:i.cancel()),l.ok?"ok":"error"}catch(l){return l instanceof Error&&l.name==="AbortError"?"timed out":"error"}}else return new Promise(r=>{var o,a,c,h;let l=this.channelAdapter.push(e.type,e,(o=n.timeout)!==null&&o!==void 0?o:this.timeout);e.type==="broadcast"&&!(!((h=(c=(a=this.params)===null||a===void 0?void 0:a.config)===null||c===void 0?void 0:c.broadcast)===null||h===void 0)&&h.ack)&&r("ok"),l.receive("ok",()=>r("ok")),l.receive("error",d=>r(e.persist&&typeof d?.error=="string"?d.error:"error")),l.receive("timeout",()=>r("timed out"))})}updateJoinPayload(e){this.channelAdapter.updateJoinPayload(e)}async unsubscribe(e=this.timeout){return new Promise(n=>{this.channelAdapter.unsubscribe(e).receive("ok",()=>n("ok")).receive("timeout",()=>n("timed out")).receive("error",()=>n("error"))})}teardown(){this.channelAdapter.teardown()}async _fetchWithTimeout(e,n,s){let i=new AbortController,r=setTimeout(()=>i.abort(),s),o=await this.socket.fetch(e,Object.assign(Object.assign({},n),{signal:i.signal}));return clearTimeout(r),o}_on(e,n,s){var i;let r=e.toLocaleLowerCase(),o=n?.filter;if((o instanceof L||typeof o=="object"&&o!==null&&typeof o.build=="function")&&(n=Object.assign(Object.assign({},n),{filter:o.build()})),r===C.POSTGRES_CHANGES&&((i=this.bindings[r])===null||i===void 0?void 0:i.find(l=>t.isSamePostgresFilter(l.filter,n))))return this.socket.log("error",`duplicate \`postgres_changes\` binding for ${this.topic} ignored`,n),this;let a=this.channelAdapter.on(e,s),c={type:r,filter:n,callback:s,ref:a};return this.bindings[r]?this.bindings[r].push(c):this.bindings[r]=[c],this._updateFilterMessage(),this}_onClose(e){this.channelAdapter.onClose(e)}_onError(e){this.channelAdapter.onError(e)}_updateFilterMessage(){this.channelAdapter.updateFilterBindings((e,n,s)=>{var i,r,o,a,c,h,l;let d=e.event.toLocaleLowerCase();if(this._notThisChannelEvent(d,s))return!1;let f=(i=this.bindings[d])===null||i===void 0?void 0:i.find(p=>p.ref===e.ref);if(!f)return!0;if(["broadcast","presence","postgres_changes"].includes(d))if("id"in f){let p=f.id,u=(r=f.filter)===null||r===void 0?void 0:r.event;return p&&((o=n.ids)===null||o===void 0?void 0:o.includes(p))&&(u==="*"||u?.toLocaleLowerCase()===((a=n.data)===null||a===void 0?void 0:a.type.toLocaleLowerCase()))}else{let p=(h=(c=f?.filter)===null||c===void 0?void 0:c.event)===null||h===void 0?void 0:h.toLocaleLowerCase();return p==="*"||p===((l=n?.event)===null||l===void 0?void 0:l.toLocaleLowerCase())}else return f.type.toLocaleLowerCase()===d})}_notThisChannelEvent(e,n){let{close:s,error:i,leave:r,join:o}=$;return n&&[s,i,r,o].includes(e)&&n!==this.joinPush.ref}_updateFilterTransform(){this.channelAdapter.updatePayloadTransform((e,n,s)=>{if(typeof n=="object"&&"ids"in n){let i=n.data,{schema:r,table:o,commit_timestamp:a,type:c,errors:h}=i;return Object.assign(Object.assign({},{schema:r,table:o,commit_timestamp:a,eventType:c,new:{},old:{},errors:h}),this._getPayloadRecords(i))}return n})}copyBindings(e){if(this.joinedOnce)throw new Error("cannot copy bindings into joined channel");for(let n in e.bindings)for(let s of e.bindings[n])this._on(s.type,s.filter,s.callback)}static isFilterValueEqual(e,n){return(e??void 0)===(n??void 0)}static isSamePostgresFilter(e,n){var s,i,r,o;let a=(i=(s=e?.select)===null||s===void 0?void 0:s.join())!==null&&i!==void 0?i:void 0,c=(o=(r=n?.select)===null||r===void 0?void 0:r.join())!==null&&o!==void 0?o:void 0;return e?.event===n?.event&&t.isFilterValueEqual(e?.schema,n?.schema)&&t.isFilterValueEqual(e?.table,n?.table)&&t.isFilterValueEqual(e?.filter,n?.filter)&&a===c}_getPayloadRecords(e){let n={new:{},old:{}};return(e.type==="INSERT"||e.type==="UPDATE")&&(n.new=Z(e.columns,e.record)),(e.type==="UPDATE"||e.type==="DELETE")&&(n.old=Z(e.columns,e.old_record)),n}};var D=class{constructor(e,n){this.socket=new pe(e,n)}get timeout(){return this.socket.timeout}get endPoint(){return this.socket.endPoint}get transport(){return this.socket.transport}get heartbeatIntervalMs(){return this.socket.heartbeatIntervalMs}get heartbeatCallback(){return this.socket.heartbeatCallback}set heartbeatCallback(e){this.socket.heartbeatCallback=e}get heartbeatTimer(){return this.socket.heartbeatTimer}get pendingHeartbeatRef(){return this.socket.pendingHeartbeatRef}get reconnectTimer(){return this.socket.reconnectTimer}get vsn(){return this.socket.vsn}get encode(){return this.socket.encode}get decode(){return this.socket.decode}get reconnectAfterMs(){return this.socket.reconnectAfterMs}get sendBuffer(){return this.socket.sendBuffer}get stateChangeCallbacks(){return this.socket.stateChangeCallbacks}connect(){this.socket.connect()}disconnect(e,n,s,i=1e4){return new Promise(r=>{setTimeout(()=>r("timeout"),i),this.socket.disconnect(()=>{e(),r("ok")},n,s)})}push(e){this.socket.push(e)}log(e,n,s){this.socket.log(e,n,s)}hasLogger(){return this.socket.hasLogger()}makeRef(){return this.socket.makeRef()}onOpen(e){this.socket.onOpen(e)}onClose(e){this.socket.onClose(e)}onError(e){this.socket.onError(e)}onMessage(e){this.socket.onMessage(e)}isConnected(){return this.socket.isConnected()}isConnecting(){return this.socket.connectionState()==B.connecting}isDisconnecting(){return this.socket.connectionState()==B.closing}connectionState(){return this.socket.connectionState()}endPointURL(){return this.socket.endPointURL()}sendHeartbeat(){this.socket.sendHeartbeat()}getSocket(){return this.socket}};var be={HEARTBEAT_INTERVAL:25e3,RECONNECT_DELAY:10,HEARTBEAT_TIMEOUT_FALLBACK:100},We=[1e3,2e3,5e3,1e4],Je=1e4;function ze(){let t=new Map;return{get length(){return t.size},clear(){t.clear()},getItem(e){return t.has(e)?t.get(e):null},key(e){var n;return(n=Array.from(t.keys())[e])!==null&&n!==void 0?n:null},removeItem(e){t.delete(e)},setItem(e,n){t.set(e,String(n))}}}function Ve(){try{if(typeof globalThis<"u"&&globalThis.sessionStorage)return globalThis.sessionStorage}catch{}return ze()}var Ge=`
+  addEventListener("message", (e) => {
+    if (e.data.event === "start") {
+      setInterval(() => postMessage({ event: "keepAlive" }), e.data.interval);
+    }
+  });`,P=class{get endPoint(){return this.socketAdapter.endPoint}get timeout(){return this.socketAdapter.timeout}get transport(){return this.socketAdapter.transport}get heartbeatCallback(){return this.socketAdapter.heartbeatCallback}get heartbeatIntervalMs(){return this.socketAdapter.heartbeatIntervalMs}get heartbeatTimer(){return this.worker?this._workerHeartbeatTimer:this.socketAdapter.heartbeatTimer}get pendingHeartbeatRef(){return this.worker?this._pendingWorkerHeartbeatRef:this.socketAdapter.pendingHeartbeatRef}get reconnectTimer(){return this.socketAdapter.reconnectTimer}get vsn(){return this.socketAdapter.vsn}get encode(){return this.socketAdapter.encode}get decode(){return this.socketAdapter.decode}get reconnectAfterMs(){return this.socketAdapter.reconnectAfterMs}get sendBuffer(){return this.socketAdapter.sendBuffer}get stateChangeCallbacks(){return this.socketAdapter.stateChangeCallbacks}constructor(e,n){var s;if(this.channels=new Array,this.accessTokenValue=null,this.accessToken=null,this.apiKey=null,this.httpEndpoint="",this.headers={},this.params={},this.ref=0,this.serializer=new le,this._manuallySetToken=!1,this._authPromise=null,this._authGeneration=0,this._workerHeartbeatTimer=void 0,this._pendingWorkerHeartbeatRef=null,this._pendingDisconnectTimer=null,this._disconnectOnEmptyChannelsAfterMs=0,this._resolveFetch=r=>r?(...o)=>r(...o):(...o)=>fetch(...o),!(!((s=n?.params)===null||s===void 0)&&s.apikey))throw new Error("API key is required to connect to Realtime");this.apiKey=n.params.apikey;let i=this._initializeOptions(n);this.socketAdapter=new D(e,i),this.httpEndpoint=F(e),this.fetch=this._resolveFetch(n?.fetch)}connect(){if(!(this.isConnecting()||this.isDisconnecting()||this.isConnected())){this.accessToken&&!this._authPromise&&this._setAuthSafely("connect"),this._setupConnectionHandlers();try{this.socketAdapter.connect()}catch(e){let n=e.message;throw new Error(`WebSocket not available: ${n}`)}this._handleNodeJsRaceCondition()}}endpointURL(){return this.socketAdapter.endPointURL()}async disconnect(e,n){return this._cancelPendingDisconnect(),this.isDisconnecting()?"ok":await this.socketAdapter.disconnect(()=>{clearInterval(this._workerHeartbeatTimer),this._terminateWorker()},e,n)}getChannels(){return this.channels}async removeChannel(e){let n=await e.unsubscribe();return n==="ok"&&e.teardown(),n}async removeAllChannels(){let e=this.channels.map(async s=>{let i=await s.unsubscribe();return s.teardown(),i}),n=await Promise.all(e);return await this.disconnect(),n}log(e,n,s){this.socketAdapter.log(e,n,s)}hasLogger(){return this.socketAdapter.hasLogger()}connectionState(){return this.socketAdapter.connectionState()||B.closed}isConnected(){return this.socketAdapter.isConnected()}isConnecting(){return this.socketAdapter.isConnecting()}isDisconnecting(){return this.socketAdapter.isDisconnecting()}channel(e,n={config:{}}){let s=`realtime:${e}`,i=this.getChannels().find(r=>r.topic===s);if(i)return i;{let r=new N(`realtime:${e}`,n,this);return this._cancelPendingDisconnect(),this.channels.push(r),r}}push(e){this.socketAdapter.push(e)}async setAuth(e=null){let n=++this._authGeneration,s=this._performAuth(e,n);n===this._authGeneration&&(this._authPromise=s);try{await s}finally{this._authPromise===s&&(this._authPromise=null)}}_isManualToken(){return this._manuallySetToken}async sendHeartbeat(){this.socketAdapter.sendHeartbeat()}onHeartbeat(e){this.socketAdapter.heartbeatCallback=this._wrapHeartbeatCallback(e)}_makeRef(){return this.socketAdapter.makeRef()}_remove(e){this.channels=this.channels.filter(n=>n.topic!==e.topic),this.channels.length===0&&(this.log("transport","no channels remaining, scheduling disconnect"),this._schedulePendingDisconnect())}_schedulePendingDisconnect(){if(this._cancelPendingDisconnect(),this._disconnectOnEmptyChannelsAfterMs===0){this.log("transport","disconnecting immediately - no channels"),this.disconnect();return}this._pendingDisconnectTimer=setTimeout(()=>{this._pendingDisconnectTimer=null,this.channels.length===0&&(this.log("transport","deferred disconnect fired - no channels, disconnecting"),this.disconnect())},this._disconnectOnEmptyChannelsAfterMs),this.log("transport",`deferred disconnect scheduled in ${this._disconnectOnEmptyChannelsAfterMs}ms`)}_cancelPendingDisconnect(){this._pendingDisconnectTimer!==null&&(this.log("transport","pending disconnect cancelled - channel activity detected"),clearTimeout(this._pendingDisconnectTimer),this._pendingDisconnectTimer=null)}async _performAuth(e,n){let s,i=!1;if(e)s=e,i=!0;else if(this.accessToken)try{s=await this.accessToken()}catch(r){this.log("error","Error fetching access token from callback",r),s=this.accessTokenValue}else s=this.accessTokenValue;n===this._authGeneration&&(this.accessToken?this._manuallySetToken=!1:i&&(this._manuallySetToken=!0),this.accessTokenValue!=s&&(this.accessTokenValue=s,this.channels.forEach(r=>{let o={access_token:s,version:ie};r.updateJoinPayload(o),r.joinedOnce&&r.channelAdapter.isJoined()&&r.channelAdapter.push($.access_token,{access_token:s})})))}async _waitForAuthIfNeeded(){this._authPromise&&await this._authPromise}_setAuthSafely(e="general"){this._isManualToken()||this.setAuth().catch(n=>{this.log("error",`Error setting auth in ${e}`,n)})}_setupConnectionHandlers(){this.socketAdapter.onOpen(()=>{(this._authPromise||(this.accessToken&&!this.accessTokenValue?this.setAuth():Promise.resolve())).catch(n=>{this.log("error","error waiting for auth on connect",n)}),this.worker&&!this.workerRef&&this._startWorkerHeartbeat()}),this.socketAdapter.onClose(()=>{this.worker&&this.workerRef&&this._terminateWorker()}),this.socketAdapter.onMessage(e=>{e.ref&&e.ref===this._pendingWorkerHeartbeatRef&&(this._pendingWorkerHeartbeatRef=null)})}_handleNodeJsRaceCondition(){this.socketAdapter.isConnected()&&this.socketAdapter.getSocket().onConnOpen()}_wrapHeartbeatCallback(e){return(n,s)=>{n!=="disconnected"&&(n=="sent"&&this._setAuthSafely(),e&&e(n,s))}}_startWorkerHeartbeat(){this.workerUrl?this.log("worker",`starting worker for from ${this.workerUrl}`):this.log("worker","starting default worker");let e=this._workerObjectUrl(this.workerUrl);this.workerRef=new Worker(e),this.workerRef.onerror=n=>{this.log("worker","worker error",n.message),this._terminateWorker(),this.disconnect()},this.workerRef.onmessage=n=>{n.data.event==="keepAlive"&&this.sendHeartbeat()},this.workerRef.postMessage({event:"start",interval:this.heartbeatIntervalMs})}_terminateWorker(){this.workerRef&&(this.log("worker","terminating worker"),this.workerRef.terminate(),this.workerRef=void 0)}_workerObjectUrl(e){let n;if(e)n=e;else{let s=new Blob([Ge],{type:"application/javascript"});n=URL.createObjectURL(s)}return n}_initializeOptions(e){var n,s,i,r,o,a,c,h,l,d,f,p;this.worker=(n=e?.worker)!==null&&n!==void 0?n:!1,this.accessToken=(s=e?.accessToken)!==null&&s!==void 0?s:null;let u={};u.timeout=(i=e?.timeout)!==null&&i!==void 0?i:oe,u.heartbeatIntervalMs=(r=e?.heartbeatIntervalMs)!==null&&r!==void 0?r:be.HEARTBEAT_INTERVAL,this._disconnectOnEmptyChannelsAfterMs=(o=e?.disconnectOnEmptyChannelsAfterMs)!==null&&o!==void 0?o:2*((a=e?.heartbeatIntervalMs)!==null&&a!==void 0?a:be.HEARTBEAT_INTERVAL),u.transport=(c=e?.transport)!==null&&c!==void 0?c:K.getWebSocketConstructor(),u.params=e?.params,u.logger=e?.logger,u.heartbeatCallback=this._wrapHeartbeatCallback(e?.heartbeatCallback),u.sessionStorage=(h=e?.sessionStorage)!==null&&h!==void 0?h:Ve(),u.reconnectAfterMs=(l=e?.reconnectAfterMs)!==null&&l!==void 0?l:(S=>We[S-1]||Je);let g,v,b=(d=e?.vsn)!==null&&d!==void 0?d:re;switch(b){case M:g=(S,G)=>G(JSON.stringify(S)),v=(S,G)=>G(JSON.parse(S));break;case X:g=this.serializer.encode.bind(this.serializer),v=this.serializer.decode.bind(this.serializer);break;default:throw new Error(`Unsupported serializer version: ${b}`)}if(u.vsn=b,u.encode=(f=e?.encode)!==null&&f!==void 0?f:g,u.decode=(p=e?.decode)!==null&&p!==void 0?p:v,u.beforeReconnect=this._reconnectAuth.bind(this),(e?.logLevel||e?.log_level)&&(this.logLevel=e.logLevel||e.log_level,u.params=Object.assign(Object.assign({},u.params),{log_level:this.logLevel})),this.worker){if(typeof window<"u"&&!window.Worker)throw new Error("Web Worker is not supported");this.workerUrl=e?.workerUrl,u.autoSendHeartbeat=!this.worker}return u}async _reconnectAuth(){await this._waitForAuthIfNeeded(),this.isConnected()||this.connect()}};window.TukTukRealtime={RealtimeClient:P};})();
+
+</script>
+  <script>
+/* Tuk-tuk radar: geography. Works on window.CAMPUS (or the light copy of it) and has no DOM code, so
+   tools/tuktuk.test.mjs can run it in Node. Coordinates: metres from the twin's origin, x east, z south. */
+(() => {
+  "use strict";
+  const TT = (window.TukTuk = window.TukTuk || {});
+
+  // Landmark kinds worth offering as a pickup point or a destination.
+  const PLACE_BUILDINGS = new Set(["hostel", "academic", "admin", "school", "religious", "health"]);
+  const PLACE_AREAS = /^(amenity:(marketplace|hospital|school|college|research_institute)|leisure:(stadium|park)|aeroway:aerodrome)$/;
+  const PLACE_POIS = new Set(["town", "post_office", "police", "fuel", "library", "airport", "auditorium", "train_station", "stadium_arena", "hostel", "lodging", "campus_building", "bank", "hindu_place_of_worship"]);
+  // The one-tap destinations. `find` is matched against landmark names in the campus data.
+  const POPULAR = [
+    ["Chotti Market", /chotti market/i], ["CBSH", /^college of basic sciences/i], ["College of Technology", /^college of technology$/i],
+    ["Tagore Bhawan", /^tagore bhawan/i], ["Library", /university library/i], ["Stadium", /stevenson/i],
+    ["Hospital", /university hospital/i], ["Nagla", /^nagla/i],
+  ];
+  // Roads an electric tuk-tuk can use; tracks and footpaths are left out.
+  const NO_TUKTUK = new Set(["track", "path", "footway", "construction", "steps", "cycleway"]);
+
+  TT.createGeo = (D) => {
+    const LAT0 = D.meta.origin.lat, LON0 = D.meta.origin.lon;
+    // Same constants as campus.js: using 111320 for latitude as well would push markers up to 30 m off the roads.
+    const M_LAT = 110540, M_LON = 111320 * Math.cos((LAT0 * Math.PI) / 180);
+    const toXZ = (lat, lng) => [(lng - LON0) * M_LON, -(lat - LAT0) * M_LAT];
+    const toLL = (x, z) => [LAT0 - z / M_LAT, LON0 + x / M_LON];
+    const [W, S, E, N] = D.meta.bbox;
+    const inside = (lat, lng) => lat >= S && lat <= N && lng >= W && lng <= E;
+
+    // --- Road graph (copied, so a plan being drawn in "Try an idea" never changes it) ---
+    const GN = D.graph.nodes.slice(), GE = D.graph.edges.slice(), roads = D.roads.slice();
+    const n = GN.length / 2, adj = Array.from({ length: n }, () => []);
+    const len = new Float64Array(GE.length), drivable = new Uint8Array(GE.length);
+    const grid = new Map(), CELL = 60;
+    GE.forEach(([a, b, r], k) => {
+      const ax = GN[a * 2], az = GN[a * 2 + 1], bx = GN[b * 2], bz = GN[b * 2 + 1];
+      len[k] = Math.hypot(bx - ax, bz - az);
+      drivable[k] = roads[r] && !NO_TUKTUK.has(roads[r].c) ? 1 : 0;
+      adj[a].push(k); adj[b].push(k);
+      for (let i = Math.floor(Math.min(ax, bx) / CELL); i <= Math.floor(Math.max(ax, bx) / CELL); i++)
+        for (let j = Math.floor(Math.min(az, bz) / CELL); j <= Math.floor(Math.max(az, bz) / CELL); j++) {
+          const key = i + "," + j;
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(k);
+        }
+    });
+    // Nearest point on a road: { k edge, t 0..1 along it, d metres away, x, z }
+    function nearestRoad(x, z, maxD = 120, onlyDrivable = false) {
+      let best = null;
+      const r = Math.ceil(maxD / CELL), ci = Math.floor(x / CELL), cj = Math.floor(z / CELL);
+      for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) for (const k of grid.get(i + "," + j) || []) {
+        if (onlyDrivable && !drivable[k]) continue;
+        const [a, b] = GE[k], ax = GN[a * 2], az = GN[a * 2 + 1], dx = GN[b * 2] - ax, dz = GN[b * 2 + 1] - az, l2 = dx * dx + dz * dz;
+        const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
+        const px = ax + t * dx, pz = az + t * dz, d = Math.hypot(x - px, z - pz);
+        if (d <= maxD && (!best || d < best.d)) best = { k, t, d, x: px, z: pz };
+      }
+      return best;
+    }
+    // Road distances from one point to everywhere (Dijkstra, once per student position).
+    function distancesFrom(x, z) {
+      const at = nearestRoad(x, z, 300);
+      const dist = new Float64Array(n).fill(Infinity);
+      if (at) {
+        const heap = [], push = (d, v) => { let i = heap.push([d, v]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+        const pop = () => {
+          const top = heap[0], end = heap.pop();
+          if (heap.length) { heap[0] = end; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[i], heap[c]] = [heap[c], heap[i]]; i = c; } }
+          return top;
+        };
+        const seed = (v, d) => { if (d < dist[v]) { dist[v] = d; push(d, v); } };
+        seed(GE[at.k][0], at.d + at.t * len[at.k]); seed(GE[at.k][1], at.d + (1 - at.t) * len[at.k]);
+        while (heap.length) {
+          const [d, v] = pop();
+          if (d > dist[v]) continue;
+          for (const k of adj[v]) seed(GE[k][0] === v ? GE[k][1] : GE[k][0], d + len[k]);
+        }
+      }
+      return (px, pz) => {
+        const straight = Math.hypot(px - x, pz - z), p = at && nearestRoad(px, pz, 80);
+        if (!p) return straight * 1.3;
+        if (p.k === at.k) return Math.max(straight, Math.abs(p.t - at.t) * len[p.k]);
+        const d = p.d + Math.min(dist[GE[p.k][0]] + p.t * len[p.k], dist[GE[p.k][1]] + (1 - p.t) * len[p.k]);
+        return Number.isFinite(d) ? Math.max(d, straight) : straight * 1.3;
+      };
+    }
+
+    // --- Landmarks ---
+    const places = [];
+    {
+      // "University Library, Pantnagar" and "Pantnagar University Library" are one place; so are "... Hostel" and "... Bhawan".
+      const norm = (s) => s.toLowerCase().replace(/bhavan|hostel/g, "bhawan").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w !== "pantnagar").sort().join(" ") || "pantnagar";
+      const seen = new Map();
+      const add = (name, x, z, kind, within = 1200) => {
+        name = String(name).replace(/\s+/g, " ").replace(/\bbhawan\b/, "Bhawan").replace(/stadium GBPUAT/i, "Stadium").replace(/stadium$/, "Stadium").trim();
+        const key = norm(name);
+        if (key.length < 3 || name.length > 60 || /old college|insurance/i.test(name) || (seen.get(key) || []).some((p) => Math.hypot(p.x - x, p.z - z) < within)) return;
+        const p = { name, x, z, kind };
+        places.push(p);
+        seen.set(key, [...(seen.get(key) || []), p]);
+      };
+      const mid = (f) => { let x = 0, z = 0; for (let i = 0; i < f.length; i += 2) { x += f[i]; z += f[i + 1]; } return [x / (f.length / 2), z / (f.length / 2)]; };
+      for (const b of D.buildings) if (b.n && PLACE_BUILDINGS.has(b.t)) add(b.n, ...mid(b.r[0]), b.t);
+      for (const a of D.areas) if (a.n && PLACE_AREAS.test(a.k)) add(a.n, ...mid(a.r[0]), "area");
+      // Several directory listings were geocoded to one default point; a spot shared by three or more is not a real location.
+      const spots = new Map();
+      for (const p of D.pois) { const k = Math.round(p.x) + "," + Math.round(p.z); spots.set(k, (spots.get(k) || 0) + 1); }
+      for (const p of D.pois) if (PLACE_POIS.has(p.k) && spots.get(Math.round(p.x) + "," + Math.round(p.z)) < 3) add(p.n, p.x, p.z, p.k, Infinity); // the mapped building or area wins
+      places.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    const popular = POPULAR.map(([label, re]) => { const p = places.find((q) => re.test(q.name)); return p && { ...p, label }; }).filter(Boolean);
+    function placeName(x, z) {
+      let best = null;
+      for (const p of places) { const d = Math.hypot(p.x - x, p.z - z); if (d < 260 && (!best || d < best.d)) best = { d, p }; }
+      if (best) return best.p.name;
+      const r = nearestRoad(x, z, 120), name = r && roads[GE[r.k][2]].n;
+      return name || "Campus road";
+    }
+    // Groups pins standing within `r` metres of each other: what a driver sees as one stop.
+    function cluster(list, r = 60) {
+      const out = [];
+      for (const w of list) {
+        const c = out.find((g) => Math.hypot(g.x - w.x, g.z - w.z) <= r);
+        if (c) { c.items.push(w); c.n += w.n; } else out.push({ id: w.id, x: w.x, z: w.z, n: w.n, place: w.place, items: [w] });
+      }
+      return out;
+    }
+    const headingOf = (x0, z0, x1, z1) => ((Math.atan2(x1 - x0, -(z1 - z0)) * 180) / Math.PI + 360) % 360;
+    return { D, GN, GE, len, adj, roads, drivable, toXZ, toLL, inside, nearestRoad, distancesFrom, places, popular, placeName, cluster, headingOf };
+  };
+
+  // "Is it coming to me?" from the last 25 s of road distances, or from the heading when it has only just appeared.
+  // Returns "toward", "away" or "stopped".
+  TT.direction = (hist, tuk, distTo) => {
+    const now = hist[hist.length - 1], old = hist[0];
+    const delta = now && old ? now.d - old.d : 0;
+    if (delta <= -15) return "toward";
+    if (delta >= 15) return "away";
+    if (tuk.speed < 0.8 || tuk.heading == null) return "stopped";
+    const a = (tuk.heading * Math.PI) / 180, ahead = distTo(tuk.x + Math.sin(a) * 25, tuk.z - Math.cos(a) * 25);
+    return ahead <= now.d ? "toward" : "away";
+  };
+  // Minutes to arrive, from road distance. Tuk-tuks here do 10 to 28 km/h; a parked one is assumed to do 15.
+  TT.etaMin = (d, speed) => Math.max(1, Math.round(d / (speed < 0.8 ? 4.2 : Math.max(2.8, Math.min(7.8, speed))) / 60));
+
+  // --- Demo: five tuk-tuks on the real road graph and three waiting students. Never sent over the internet. ---
+  TT.createSim = (geo, emit) => {
+    const names = [["DEMO 1", "Ramesh"], ["DEMO 2", "Suresh"], ["DEMO 3", "Imran"], ["DEMO 4", "Gurpreet"], ["DEMO 5", "Mohan"]];
+    const seats = ["empty", "few", "full", "empty", "few"];
+    const HOME = [-250, -250], R = 1300;
+    const near = (v) => Math.hypot(geo.GN[v * 2] - HOME[0], geo.GN[v * 2 + 1] - HOME[1]);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const core = [];
+    geo.GE.forEach((e, k) => { if (geo.drivable[k] && near(e[0]) < R && near(e[1]) < R && geo.adj[e[0]].length > 1 && geo.adj[e[1]].length > 1) core.push(k); });
+    // Keep to the largest connected part of the core so nobody shuttles on an isolated lane.
+    const comp = new Map(), coreSet = new Set(core);
+    let big = [];
+    for (const k0 of core) {
+      if (comp.has(k0)) continue;
+      const part = [], stack = [k0];
+      comp.set(k0, 1);
+      while (stack.length) { const k = stack.pop(); part.push(k); for (const v of [geo.GE[k][0], geo.GE[k][1]]) for (const j of geo.adj[v]) if (coreSet.has(j) && !comp.has(j)) { comp.set(j, 1); stack.push(j); } }
+      if (part.length > big.length) big = part;
+    }
+    const ok = new Set(big);
+    const spawn = (i) => ({ id: "sim-" + i, tag: names[i][0], name: names[i][1], seats: seats[i], v: 4 + i * 0.5, k: big[Math.floor(((i + 0.5) / 5) * big.length)], dir: 1, s: 0 });
+    const cars = names.map((_, i) => spawn(i));
+    function move(c, dt) {
+      c.s += c.v * dt;
+      while (c.s > geo.len[c.k]) {
+        c.s -= geo.len[c.k];
+        const v = geo.GE[c.k][c.dir > 0 ? 1 : 0];
+        const next = geo.adj[v].filter((k) => k !== c.k && ok.has(k));
+        const k = next.length ? next[Math.floor(rnd() * next.length)] : c.k;
+        c.dir = geo.GE[k][0] === v ? 1 : -1;
+        c.k = k;
+        if (rnd() < 0.03) c.seats = ["empty", "few", "full"][Math.floor(rnd() * 3)];
+      }
+    }
+    function fix(c) {
+      const [a, b] = geo.GE[c.k], p = c.dir > 0 ? a : b, q = c.dir > 0 ? b : a, t = geo.len[c.k] ? c.s / geo.len[c.k] : 0;
+      const x0 = geo.GN[p * 2], z0 = geo.GN[p * 2 + 1], x1 = geo.GN[q * 2], z1 = geo.GN[q * 2 + 1];
+      const [lat, lng] = geo.toLL(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t);
+      return { lat, lng, heading: geo.headingOf(x0, z0, x1, z1), speed: c.v };
+    }
+    let timer = 0, last = 0;
+    const waits = [["Tagore Bhawan", 2, "Library"], ["CBSH", 1, "Chotti Market"], ["Hospital", 3, "Nagla"]].map(([at, n, dest], i) => {
+      const p = geo.popular.find((q) => q.label === at) || geo.places[i], r = geo.nearestRoad(p.x, p.z, 300) || p, [lat, lng] = geo.toLL(r.x, r.z);
+      return { id: "simw-" + i, lat, lng, place: p.name, dest, n };
+    });
+    function tick() {
+      const now = Date.now(), dt = Math.min(3, (now - last) / 1000);
+      last = now;
+      for (const c of cars) { move(c, dt); emit("ping", { id: c.id, tag: c.tag, name: c.name, seats: c.seats, ...fix(c), ts: now, sim: true }); }
+      for (const w of waits) emit("wait", { ...w, ts: now, left: 600, sim: true });
+    }
+    return {
+      start() { if (timer) return; last = Date.now(); timer = setInterval(tick, 1000); tick(); },
+      stop() { clearInterval(timer); timer = 0; for (const c of cars) emit("off", { id: c.id }); for (const w of waits) emit("cancel", { id: w.id }); },
+      get on() { return !!timer; },
+      // A made-up drive for trying the driver screen away from campus.
+      driver() { const c = { ...spawn(2), k: big[Math.floor(big.length * 0.33)], v: 5 }; let t = Date.now(); return () => { const now = Date.now(); move(c, Math.min(5, (now - t) / 1000)); t = now; return fix(c); }; },
+      roadOf: (c) => c.k, cars, ok,
+    };
+  };
+})();
+
+</script>
+  <script>
+/* Tuk-tuk radar: live sync. Two routes, used together:
+     1. Supabase Realtime Broadcast (public channels tuktuk:live and students:waiting; nothing is stored in a database),
+        when a project URL and publishable key are configured;
+     2. BroadcastChannel, which links tabs of the same browser and needs no key.
+   Everything received is treated as untrusted: anyone who opens the page can send on these channels. */
+(() => {
+  "use strict";
+  const TT = (window.TukTuk = window.TukTuk || {});
+  const CH_TUK = "tuktuk:live", CH_WAIT = "students:waiting";
+  const FADE = 30e3, DROP = 90e3, WAIT_MAX = 600, MAX_ITEMS = 300;
+  TT.FADE = FADE; TT.DROP = DROP; TT.WAIT_MAX = WAIT_MAX;
+
+  const text = (v, max) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, max);
+  const num = (v, lo, hi, dflt) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : dflt);
+  const okId = (v) => typeof v === "string" && /^[\w-]{3,40}$/.test(v);
+  TT.uid = () => { const a = crypto.getRandomValues(new Uint8Array(9)); return Array.from(a, (b) => b.toString(36).padStart(2, "0")).join(""); };
+
+  TT.cleanPing = (p, inside) => (p && okId(p.id) && typeof p.lat === "number" && typeof p.lng === "number" && inside(p.lat, p.lng)
+    ? { id: p.id, tag: text(p.tag, 14) || "Tuk-tuk", name: text(p.name, 24), lat: p.lat, lng: p.lng, heading: typeof p.heading === "number" ? (num(p.heading, -360, 720, 0) + 360) % 360 : null, speed: num(p.speed, 0, 25, 0), seats: ["empty", "few", "full"].includes(p.seats) ? p.seats : "empty", ts: num(p.ts, 0, 1e14, 0), sim: p.sim === true }
+    : null);
+  TT.cleanWait = (p, inside) => (p && okId(p.id) && typeof p.lat === "number" && typeof p.lng === "number" && inside(p.lat, p.lng)
+    ? { id: p.id, lat: p.lat, lng: p.lng, place: text(p.place, 60) || "Campus road", dest: text(p.dest, 60), n: Math.round(num(p.n, 1, 4, 1)), left: num(p.left, 1, WAIT_MAX, WAIT_MAX), ts: num(p.ts, 0, 1e14, 0), sim: p.sim === true }
+    : null);
+
+  // A key that must never be in a web page: Supabase service_role and secret keys can read and change everything.
+  TT.isSecretKey = (key) => {
+    if (/^sb_secret_/.test(key)) return true;
+    try { return JSON.parse(atob(key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role === "service_role"; } catch { return false; }
+  };
+  TT.loadConfig = async (url) => {
+    const pick = (c) => {
+      const u = String((c && (c.supabaseUrl || c.VITE_SUPABASE_URL)) || "").trim().replace(/\/+$/, ""), k = String((c && (c.supabaseAnonKey || c.VITE_SUPABASE_ANON_KEY)) || "").trim();
+      if (!u || !k) return null;
+      if (TT.isSecretKey(k)) { console.warn("Tuk-tuk radar: this is a secret Supabase key. Use the publishable (anon) key."); return null; }
+      return /^https?:\/\/[^/]+$/.test(u) ? { url: u, key: k } : null;
+    };
+    const own = pick(window.TUKTUK_CONFIG);
+    if (own || !/^http/.test(location.protocol)) return own;
+    try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? pick(await r.json()) : null; } catch { return null; }
+  };
+
+  /* createSync({ inside, onChange, onStatus, onHello })
+       tuks, waits      Map of live items, each with `rx` = when this device last heard of it (device clocks differ, so `ts` is only
+                        used to put one sender's messages in order)
+       join(ch, on)     subscribe or leave a channel
+       send(ch, ev, payload, localOnly) */
+  TT.createSync = ({ inside, onChange = () => {}, onStatus = () => {}, onHello = () => {} }) => {
+    const tuks = new Map(), waits = new Map(), mine = new Set();
+    const want = new Map(), chans = new Map(); // want: channel -> what to do each time it (re)connects
+    let client = null, cfg = null;
+    const bc = "BroadcastChannel" in window ? new BroadcastChannel("pantnagar-tuktuk-v1") : null;
+
+    function receive(ev, p) {
+      if (!p || typeof p !== "object") return;
+      if (ev === "hello") { onHello(); return; }
+      if (ev === "off" || ev === "cancel") { const m = ev === "off" ? tuks : waits; if (okId(p.id) && m.delete(p.id)) onChange(ev, p.id); return; }
+      const wait = ev === "wait";
+      if (!wait && ev !== "ping") return;
+      const c = wait ? TT.cleanWait(p, inside) : TT.cleanPing(p, inside), m = wait ? waits : tuks;
+      if (!c || mine.has(c.id)) return;
+      const old = m.get(c.id);
+      if (old ? c.ts < old.ts : m.size >= MAX_ITEMS) return;
+      c.rx = Date.now();
+      if (wait) c.exp = c.rx + c.left * 1000;
+      m.set(c.id, c);
+      onChange(ev, c.id, c, old);
+    }
+    if (bc) bc.onmessage = (e) => { const d = e.data; if (d && want.has(d.ch)) receive(d.ev, d.p); };
+
+    const EVENTS = { [CH_TUK]: ["ping", "off"], [CH_WAIT]: ["wait", "cancel", "hello"] };
+    const status = () => {
+      if (!cfg) return onStatus("local");
+      const st = [...want.keys()].map((ch) => chans.get(ch) && chans.get(ch).ok);
+      onStatus(!navigator.onLine ? "offline" : st.length && st.every(Boolean) ? "live" : st.length ? "connecting" : "idle");
+    };
+    function open(ch) {
+      if (!client || chans.has(ch)) return;
+      const c = client.channel(ch, { config: { broadcast: { self: false, ack: false } } }), rec = { c, ok: false };
+      chans.set(ch, rec);
+      for (const ev of EVENTS[ch]) c.on("broadcast", { event: ev }, (m) => receive(ev, m.payload));
+      c.subscribe((s) => {
+        if (chans.get(ch) !== rec) return;
+        rec.ok = s === "SUBSCRIBED";
+        if (rec.ok && want.get(ch)) want.get(ch)();
+        status();
+        // The client retries errors and time-outs by itself; a channel the server closed has to be opened again.
+        if (s === "CLOSED") { chans.delete(ch); setTimeout(() => { if (want.has(ch)) open(ch); }, 3000); }
+      });
+    }
+    function close(ch) {
+      const rec = chans.get(ch);
+      if (!rec) return;
+      chans.delete(ch);
+      client.removeChannel(rec.c);
+    }
+    function send(ch, ev, p, localOnly) {
+      if (bc) bc.postMessage({ ch, ev, p });
+      const rec = chans.get(ch);
+      if (!localOnly && !p.sim && rec && rec.ok) { rec.c.send({ type: "broadcast", event: ev, payload: p }); return true; }
+      return false;
+    }
+    const sweep = setInterval(() => {
+      const now = Date.now();
+      for (const [id, t] of tuks) if (now - t.rx > DROP) { tuks.delete(id); onChange("off", id); }
+      for (const [id, w] of waits) if (now > w.exp) { waits.delete(id); onChange("cancel", id); }
+    }, 1000);
+    addEventListener("online", status); addEventListener("offline", status);
+
+    return {
+      tuks, waits, receive, send, CH_TUK, CH_WAIT,
+      own(id) { mine.add(id); tuks.delete(id); waits.delete(id); },
+      configure(c) {
+        cfg = c && window.TukTukRealtime ? c : null;
+        if (cfg) {
+          client = new window.TukTukRealtime.RealtimeClient(cfg.url.replace(/^http/, "ws") + "/realtime/v1", { params: { apikey: cfg.key } });
+          for (const ch of want.keys()) open(ch);
+        }
+        status();
+      },
+      join(ch, on, onJoin) {
+if (on && !want.has(ch)) { want.set(ch, onJoin); open(ch); if (onJoin) onJoin(); } else if (!on && want.has(ch)) { want.delete(ch); close(ch); }
+        status();
+      },
+      isLive: (ch) => !!(chans.get(ch) && chans.get(ch).ok),
+      configured: () => !!cfg,
+      clear() { tuks.clear(); waits.clear(); },
+      destroy() { clearInterval(sweep); for (const ch of [...want.keys()]) { want.delete(ch); close(ch); } if (client) client.disconnect(); if (bc) bc.close(); },
+    };
+  };
+})();
+
+</script>
+  <script>
+/* Tuk-tuk radar: the student and driver screens, drawn over whichever map it is given (twinLayer.js or lightMap.js).
+   #student shows tuk-tuks and lets a student say "I'm waiting here"; #driver shares a tuk-tuk's position and lists who is waiting. */
+(() => {
+  "use strict";
+  const TT = (window.TukTuk = window.TukTuk || {});
+  TT.parseHash = (h) => {
+    const m = String(h).match(/^#(student|driver)(?:\?(.*))?$/);
+    if (!m) return null;
+    const q = new URLSearchParams(m[2] || "");
+    return { role: m[1], auto: q.get("auto") || "", demo: q.has("demo") };
+  };
+
+  const SEATS = { empty: ["Empty", "खाली"], few: ["1–2 left", "1–2 सीट"], full: ["Full", "फुल"] };
+  const TUK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5V9.6C3 7 5 5.5 7.6 5.5h6.9c1 0 1.8.5 2.3 1.3l2.9 5.2c.8.3 1.3 1 1.3 1.9v2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 11.8h15.8M12.4 5.8v6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.3" cy="17.4" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="17.4" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 17.4h5.3" stroke="currentColor" stroke-width="1.8"/></svg>';
+  const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const AIM = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke-linecap="round"/></svg>';
+
+  const CSS = `
+  .tt { --t-bg:#fff; --t-ink:#17201a; --t-dim:#566159; --t-line:#dfe3da; --t-soft:#f0f2ec; --t-go:#17703c; --t-warn:#a04a06; --t-stop:#b3261e; --t-me:#1d5fc4;
+    position:fixed; inset:0; z-index:20; pointer-events:none; overflow:hidden; color:var(--t-ink); font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif; }
+  @media (prefers-color-scheme: dark) { .tt { --t-bg:#161c18; --t-ink:#eaf0ea; --t-dim:#a9b6ac; --t-line:#313a34; --t-soft:#242c27; --t-go:#2f9a5c; --t-warn:#c2660f; --t-stop:#d2453a; --t-me:#5b97f0; } }
+  .tt[hidden], .tt [hidden] { display:none !important; }
+  .tt * { box-sizing:border-box; }
+  .tt button, .tt input { font:inherit; color:inherit; }
+  .tt button { cursor:pointer; touch-action:manipulation; }
+  .tt :focus-visible { outline:3px solid var(--t-me); outline-offset:2px; }
+  .tt-top, .tt-sheet, .tt-pick, .tt-aim, .tt-toast, .tt-tip { pointer-events:auto; }
+  .tt-top { position:absolute; left:10px; top:calc(10px + env(safe-area-inset-top,0px)); width:min(400px,calc(100% - 20px)); }
+  .tt-bar { display:flex; align-items:center; gap:8px; background:var(--t-bg); border-radius:14px; padding:6px 6px 6px 12px; box-shadow:0 2px 12px rgba(0,0,0,.18); }
+  .tt-bar b { font-size:17px; margin-right:auto; white-space:nowrap; }
+  .tt-st { border:0; background:var(--t-soft); border-radius:99px; padding:5px 10px; font-size:13px !important; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:6px; min-height:32px; }
+  .tt-st::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--t-dim); }
+  .tt-st[data-s=live]::before { background:var(--t-go); } .tt-st[data-s=local]::before, .tt-st[data-s=connecting]::before, .tt-st[data-s=demo]::before { background:var(--t-warn); } .tt-st[data-s=offline]::before { background:var(--t-stop); }
+  .tt-bar a { color:var(--t-me); font-size:14px; font-weight:600; text-decoration:none; padding:10px 6px; white-space:nowrap; }
+  .tt-x { border:0; background:none; width:44px; height:44px; display:grid; place-items:center; border-radius:10px; flex:none; } .tt-x svg { width:22px; height:22px; }
+  .tt-pills { display:flex; gap:6px; margin-top:8px; }
+  .tt-pills button, .tt-chips button { border:1.5px solid var(--t-line); background:var(--t-bg); border-radius:99px; padding:0 13px; min-height:40px; font-size:14.5px; font-weight:600; white-space:nowrap; }
+  .tt-pills button { box-shadow:0 1px 6px rgba(0,0,0,.12); }
+  .tt [aria-pressed=true] { background:var(--t-ink); border-color:var(--t-ink); color:var(--t-bg); }
+  .tt-sheet { position:absolute; left:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px)); width:min(400px,calc(100% - 20px)); max-height:46%; display:flex; flex-direction:column; background:var(--t-bg); border-radius:20px; box-shadow:0 4px 24px rgba(0,0,0,.24); }
+  .tt[data-role=driver] .tt-sheet { max-height:70%; }
+  .tt-grab { border:0; background:none; height:26px; flex:none; display:grid; place-items:center; width:100%; border-radius:20px; } .tt-grab i { width:44px; height:5px; border-radius:9px; background:var(--t-line); }
+  .tt-in { overflow:auto; overscroll-behavior:contain; padding:0 14px 14px; }
+  .tt-sheet.peek .tt-more { display:none; }
+  .tt-big { width:100%; min-height:60px; border:0; border-radius:16px; background:var(--t-go); color:#fff !important; font-size:20px !important; font-weight:700 !important; line-height:1.2; padding:8px 12px; }
+  .tt-big:disabled { opacity:.65; } .tt-big.off { background:var(--t-stop); }
+  .tt-list { list-style:none; margin:6px 0 0; padding:0; }
+  .tt-list button { width:100%; display:grid; grid-template-columns:12px 1fr auto; gap:2px 10px; align-items:center; text-align:left; border:0; border-top:1px solid var(--t-line); background:none; padding:10px 2px; min-height:60px; }
+  .tt-list li:first-child button { border-top:0; }
+  .tt-list .dot { width:12px; height:12px; border-radius:50%; } .tt-list b { display:block; } .tt-list small { display:block; color:var(--t-dim); font-size:14px; } .tt-list .r { text-align:right; font-weight:700; font-size:18px; white-space:nowrap; } .tt-list .r small { font-weight:500; }
+  .tt-list .toward { color:var(--t-go); font-weight:600; }
+  .s-empty { --c:var(--t-go); } .s-few { --c:var(--t-warn); } .s-full { --c:var(--t-stop); }
+  .tt .dot, .tt-mk .ball { background:var(--c); }
+  .tt-note { color:var(--t-dim); margin:10px 0 0; font-size:15px; } .tt-note button, .tt-link { border:0; background:none; padding:10px 0; color:var(--t-me) !important; font-weight:600 !important; }
+  .tt-h { font-size:15px; font-weight:700; margin:10px 0 3px; }
+  .tt-chips { display:flex; gap:6px; overflow-x:auto; margin:0 -14px; padding:3px 14px; scrollbar-width:none; } .tt-chips button { flex:none; }
+  .tt-wait h2 { font-size:18px; line-height:1.25; margin:0; } .tt-wait .row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .tt-wait time { font-weight:700; font-variant-numeric:tabular-nums; font-size:18px; }
+  .tt-num button { min-width:48px; }
+  .tt-act { display:flex; gap:8px; margin-top:12px; } .tt-act button { flex:1; min-height:48px; border-radius:12px; border:1.5px solid var(--t-line); background:var(--t-bg); font-weight:600; } .tt-act .stop { border-color:var(--t-stop); color:var(--t-stop); }
+  .tt-form label { display:block; font-weight:600; margin-bottom:10px; } .tt input { width:100%; margin-top:4px; min-height:52px; border:1.5px solid var(--t-line); border-radius:12px; background:var(--t-soft); padding:0 14px; font-size:18px; } .tt-form input[name=tag] { text-transform:uppercase; font-weight:700; }
+  .tt-form label:has(input[name=name]) { margin-bottom:14px; }
+  .tt[data-role=driver] .tt-big { min-height:78px; font-size:22px !important; } .tt-big small { display:block; font-size:15px; font-weight:600; opacity:.95; }
+  .tt[data-role=driver] .tt-big.off { min-height:56px; font-size:18px !important; margin-top:12px; }
+  .tt-seats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } .tt-seats button { min-height:84px; border-radius:16px; border:3px solid var(--c); background:var(--t-bg); color:var(--t-ink); font-size:19px; font-weight:700; line-height:1.2; padding:4px; } .tt-seats small { display:block; font-size:14px; font-weight:600; } .tt .tt-seats [aria-pressed=true] { background:var(--c); border-color:var(--c); color:#fff; }
+  .tt-gps { display:flex; justify-content:space-between; gap:8px; font-weight:600; margin:0 0 10px; font-size:15px; } .tt-gps span:last-child { white-space:nowrap; } .tt-gps.bad { color:var(--t-stop); }
+  .tt-mk { position:absolute; left:0; top:0; border:0; background:none; padding:0; width:44px; height:44px; margin:-22px 0 0 -22px; pointer-events:auto; will-change:transform; transition:opacity .4s; }
+  .tt-mk .ball { position:absolute; inset:4px; border-radius:50%; color:#fff; display:grid; place-items:center; border:2.5px solid #fff; box-shadow:0 2px 7px rgba(0,0,0,.4); font-weight:700; } .tt-mk .ball svg { width:23px; height:23px; }
+  .tt-mk .arr { position:absolute; inset:-10px; } .tt-mk .arr::before { content:""; position:absolute; left:50%; top:0; margin-left:-9px; border:9px solid transparent; border-top:0; border-bottom:13px solid var(--c); filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+  .tt-mk .tag { position:absolute; top:47px; left:50%; transform:translateX(-50%); white-space:nowrap; background:rgba(18,26,21,.86); color:#fff; font-size:12px; font-weight:600; border-radius:7px; padding:2px 7px; }
+  .tt-mk.old { opacity:.42; } .tt-mk.pin { --c:#6a3d9a; } .tt-mk.sel .ball { box-shadow:0 0 0 5px rgba(29,95,196,.55); }
+  .tt-mk.me { --c:var(--t-me); pointer-events:none; } .tt-mk.me .ball { inset:12px; } .tt-mk.me.car .ball { inset:4px; }
+  .tt-aim { position:absolute; right:12px; width:50px; height:50px; border-radius:50%; border:0; background:var(--t-bg); box-shadow:0 2px 10px rgba(0,0,0,.28); display:grid; place-items:center; color:var(--t-me) !important; } .tt-aim svg { width:26px; height:26px; }
+  .tt-osm { position:absolute; left:12px; font-size:11px; color:var(--t-ink); background:var(--t-bg); opacity:.8; border-radius:6px; padding:1px 6px; pointer-events:auto; text-decoration:none; }
+  .tt-pick { position:absolute; inset:0; background:var(--t-bg); padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px; display:flex; flex-direction:column; z-index:3; } .tt-pick header { display:flex; align-items:center; justify-content:space-between; } .tt-pick h2 { font-size:20px; margin:0; } .tt-pick ul { list-style:none; margin:8px 0 0; padding:0; overflow:auto; flex:1; } .tt-pick li button { width:100%; text-align:left; border:0; border-bottom:1px solid var(--t-line); background:none; min-height:50px; padding:6px 2px; }
+  .tt-toast { position:absolute; left:50%; transform:translateX(-50%); top:calc(122px + env(safe-area-inset-top,0px)); width:max-content; max-width:min(380px,calc(100% - 24px)); background:#17201a; color:#fff; border-radius:12px; padding:10px 14px; font-weight:600; font-size:15px; z-index:4; box-shadow:0 3px 14px rgba(0,0,0,.3); } .tt-toast a { color:#a9d0ff; }
+  .tt-tip { position:absolute; left:10px; right:10px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); max-width:400px; background:var(--t-bg); border-radius:16px; padding:8px 8px 8px 16px; display:flex; align-items:center; justify-content:space-between; font-weight:700; box-shadow:0 3px 14px rgba(0,0,0,.28); }
+  .tt.tapping .tt-mk { pointer-events:none; }
+  .tt.tapping .tt-sheet, .tt.tapping .tt-aim, .tt.tapping .tt-pills { display:none; }
+  @media (min-width:701px) { .tt-pick { inset:auto auto 10px 10px; width:400px; height:min(620px,calc(100% - 20px)); border-radius:20px; box-shadow:0 4px 24px rgba(0,0,0,.3); } }
+  body.tuktuk #topbar, body.tuktuk #panel, body.tuktuk #controls, body.tuktuk #readout, body.tuktuk #sv-hint, body.tuktuk #wx-chip, body.tuktuk #wx-box, body.tuktuk #info, body.tuktuk #attrib { display:none !important; }
+  @media (max-width:1240px) { body.tuktuk #modes { display:none; } }
+  body.tuktuk #modes { z-index:21; }`;
+
+  const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+  const setText = (n, s) => { if (n.textContent !== s) n.textContent = s; };
+  const store = (area) => ({ get(k) { try { return JSON.parse(window[area].getItem("tuktuk-" + k)); } catch { return null; } }, set(k, v) { try { v == null ? window[area].removeItem("tuktuk-" + k) : window[area].setItem("tuktuk-" + k, JSON.stringify(v)); } catch { /* private mode */ } } });
+  const kept = store("localStorage"), tab = store("sessionStorage");
+  const metres = (d) => (d < 950 ? Math.max(10, Math.round(d / 10) * 10) + " m" : (d / 1000).toFixed(1) + " km");
+  const buzz = (p) => { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(p); };
+
+  TT.createUI = ({ map, configUrl, onClose = null }) => {
+    const geo = map.geo, S = { role: "", open: false, demo: false, filter: "all", me: null, wait: null, duty: false, seats: "empty", fix: null, sel: "", net: "idle" };
+    if (!document.getElementById("tt-css")) { const st = document.createElement("style"); st.id = "tt-css"; st.textContent = CSS; document.head.append(st); }
+    const web = /^http/.test(location.protocol);
+    const root = el(`<div class="tt" hidden>
+      <div class="tt-marks"></div>
+      <a class="tt-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · Overture · Google${map.kind === "twin" ? " · Copernicus" : ""}</a>
+      <button class="tt-aim" aria-label="Show where I am">${AIM}</button>
+      <div class="tt-top">
+        <div class="tt-bar"><b></b><button class="tt-st"></button>${web ? `<a class="tt-swap"></a>` : ""}${onClose ? `<button class="tt-x" aria-label="Close the tuk-tuk map">${X}</button>` : ""}</div>
+        <div class="tt-pills" role="group" aria-label="Show"><button data-f="all">All</button><button data-f="seats">Seats available</button><button data-f="near">Approaching me</button></div>
+      </div>
+      <section class="tt-sheet"><button class="tt-grab" aria-label="Show more or less"><i></i></button><div class="tt-in"></div></section>
+      <div class="tt-tip" hidden><span>Tap where you are standing</span><button class="tt-x" aria-label="Cancel">${X}</button></div>
+      <div class="tt-pick" role="dialog" aria-label="Choose a place" hidden></div>
+      <div class="tt-toast" role="status" hidden></div>
+    </div>`);
+    document.body.append(root);
+    const $ = (s) => root.querySelector(s), inner = $(".tt-in"), sheet = $(".tt-sheet"), marksBox = $(".tt-marks");
+
+    // Move the map once the sheet has taken its new height, so the point lands in the part of the map that is visible.
+    const look = (p, dist) => requestAnimationFrame(() => requestAnimationFrame(() => { layout(); map.focus({ x: p.x, z: p.z, dist }); }));
+    let toastT = 0;
+    const toast = (html, ms = 5000) => { const t = $(".tt-toast"); t.innerHTML = html; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); };
+
+    // --- Sync ---------------------------------------------------------------------------
+    const sync = TT.createSync({
+      inside: geo.inside,
+      onStatus(s) { S.net = s; showStatus(); },
+      onHello() { if (S.wait) setTimeout(sendWait, Math.random() * 1200); },
+      onChange(ev, id, item, old) {
+        if (ev === "ping") track(item, old);
+        if (ev === "wait" && !old && S.role === "driver" && S.duty) buzz(250);
+        paint();
+      },
+    });
+    const sim = TT.createSim(geo, (ev, p) => sync.receive(ev, p));
+    TT.loadConfig(configUrl).then((c) => sync.configure(c));
+    function channels() {
+      const vis = S.open && !hiddenLong;
+      sync.join(sync.CH_TUK, S.role === "driver" ? S.duty : vis);
+      sync.join(sync.CH_WAIT, S.role === "driver" ? S.open : !!S.wait, S.role === "driver" ? () => sync.send(sync.CH_WAIT, "hello", {}) : () => S.wait && sendWait());
+    }
+    function showStatus() {
+      const b = $(".tt-st"), s = S.demo ? "demo" : S.role === "driver" && !S.duty && S.net === "live" ? "idle" : S.net;
+      b.dataset.s = s;
+      setText(b, { demo: "Demo", live: "Live", local: "Not live yet", connecting: "Connecting…", offline: "No internet", idle: "Ready" }[s]);
+    }
+    $(".tt-st").onclick = () => toast({ demo: "Demo: made-up tuk-tuks and students, only on this phone.", live: "Connected. Positions update by themselves.", local: "The live connection is not switched on yet, so phones cannot see each other. Tabs in this browser can.", connecting: "Connecting to the live service…", offline: "This phone has no internet connection.", idle: "Ready. It connects when you go on duty." }[$(".tt-st").dataset.s], 6000);
+
+    // --- Movement: per tuk-tuk history, direction and smooth markers ----------------------
+    const motion = new Map(); // id -> { from, to, t0, ms, hist }
+    let distTo = null, distKey = "";
+    const ref = () => S.wait || S.me;
+    function refDistances() {
+      const p = S.role === "driver" ? S.fix : ref();
+      if (!p) { distTo = null; distKey = ""; return null; }
+      const key = S.role + Math.round(p.x / 25) + "," + Math.round(p.z / 25);
+      if (key !== distKey) { distKey = key; distTo = geo.distancesFrom(p.x, p.z); for (const m of motion.values()) m.hist = []; }
+      return distTo;
+    }
+    function track(t, old) {
+      const [x, z] = geo.toXZ(t.lat, t.lng), r = geo.nearestRoad(x, z, 25, true);
+      t.x = r ? r.x : x; t.z = r ? r.z : z;
+      const m = motion.get(t.id) || { hist: [] }, now = performance.now(), at = m.to ? where(m, now) : [t.x, t.z];
+      // Glide to the new point over about the time between two pings; jump if it is far (first fix, or signal was lost).
+      const far = Math.hypot(at[0] - t.x, at[1] - t.z) > 250;
+      Object.assign(m, { from: far ? [t.x, t.z] : at, to: [t.x, t.z], t0: now, ms: old ? Math.max(300, Math.min(5500, t.rx - old.rx)) : 1 });
+      motion.set(t.id, m);
+      const d = refDistances();
+      if (d && S.role === "student") { m.hist.push({ t: t.rx, d: d(t.x, t.z) }); while (m.hist.length > 2 && t.rx - m.hist[0].t > 25e3) m.hist.shift(); }
+    }
+    const where = (m, now) => { const k = Math.min(1, (now - m.t0) / m.ms); return [m.from[0] + (m.to[0] - m.from[0]) * k, m.from[1] + (m.to[1] - m.from[1]) * k]; };
+    function describe(t) {
+      const d = refDistances(), m = motion.get(t.id);
+      if (!d || !m) return { ...t, d: null, dir: null, min: null };
+      if (!m.hist.length) m.hist.push({ t: t.rx, d: d(t.x, t.z) });
+      const dist = m.hist[m.hist.length - 1].d, dir = dist < 25 ? "here" : TT.direction(m.hist, t, d);
+      return { ...t, d: dist, dir, min: TT.etaMin(dist, t.speed) };
+    }
+    function shownTuks() {
+      const all = [...sync.tuks.values()].map(describe);
+      const list = S.filter === "seats" ? all.filter((t) => t.seats !== "full") : S.filter === "near" ? all.filter((t) => t.dir === "toward" || t.dir === "here") : all;
+      const rank = (t) => (t.dir === "here" ? 0 : t.dir === "toward" ? 1 : t.dir === "stopped" ? 2 : 3) + (t.seats === "full" ? 4 : 0);
+      return list.sort((a, b) => (a.d == null ? a.tag.localeCompare(b.tag) : rank(a) - rank(b) || a.d - b.d));
+    }
+
+    // --- Markers --------------------------------------------------------------------------
+    const marks = new Map();
+    function mark(id, cls, html, onTap) {
+      let m = marks.get(id);
+      if (!m) {
+        m = { n: el(`<button class="tt-mk"><span class="arr"></span><span class="ball">${html}</span><span class="tag"></span></button>`), cls: "" };
+        m.n.onclick = onTap || null;
+        marksBox.append(m.n); marks.set(id, m);
+      }
+      if (m.cls !== cls) { m.cls = cls; m.n.className = "tt-mk " + cls; }
+      m.used = true;
+      return m;
+    }
+    let groups = [];
+    function placeMarks() {
+      const now = performance.now(), wall = Date.now();
+      for (const m of marks.values()) m.used = false;
+      const put = (m, x, z, heading) => {
+        const p = map.project(x, z);
+        m.n.style.display = p ? "" : "none";
+        if (!p) return;
+        m.n.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
+        const arr = m.n.firstChild;
+        arr.style.display = heading == null ? "none" : "";
+        if (heading == null) return;
+        const a = (heading * Math.PI) / 180, q = map.project(x + Math.sin(a) * 12, z - Math.cos(a) * 12);
+        if (q) arr.style.transform = `rotate(${Math.atan2(q[0] - p[0], -(q[1] - p[1]))}rad)`;
+      };
+      if (S.role === "student") {
+        for (const t of visible) {
+          const live = sync.tuks.get(t.id), mo = motion.get(t.id);
+          if (!live || !mo) continue;
+          const m = mark("t" + t.id, `s-${live.seats}${wall - live.rx > TT.FADE ? " old" : ""}${S.sel === t.id ? " sel" : ""}`, TUK, () => select(t.id)), [x, z] = where(mo, now);
+          setText(m.n.lastChild, `${live.tag} · ${SEATS[live.seats][0]}`);
+          put(m, x, z, live.heading);
+        }
+        if (S.wait) { const m = mark("wait", "pin me car", ""); setText(m.n.children[1], String(S.wait.n)); setText(m.n.lastChild, "You are waiting"); put(m, S.wait.x, S.wait.z, null); } else if (S.me) { const m = mark("me", "me", ""); setText(m.n.lastChild, "You"); put(m, S.me.x, S.me.z, null); }
+      } else {
+        for (const g of groups) { const m = mark("g" + g.id, "pin" + (S.sel === g.id ? " sel" : ""), "", () => select(g.id)); setText(m.n.children[1], String(g.n)); setText(m.n.lastChild, g.place); put(m, g.x, g.z, null); }
+        if (S.fix) { const m = mark("car", "me car", TUK); setText(m.n.lastChild, "आप / You"); put(m, S.fix.x, S.fix.z, S.fix.heading); }
+      }
+      for (const [id, m] of marks) if (!m.used) { m.n.remove(); marks.delete(id); }
+    }
+    function select(id) {
+      S.sel = id;
+      const t = S.role === "student" ? sync.tuks.get(id) : groups.find((g) => g.id === id);
+      if (t) map.focus({ x: t.x, z: t.z, dist: 500 });
+      paint();
+    }
+
+    // --- Location ---------------------------------------------------------------------------
+    const GEO_MSG = { 1: "Location is blocked for this site. Allow it in the browser, or choose your place.", 2: "Your phone could not find its location. Choose your place instead.", 3: "Finding your location took too long. Choose your place instead." };
+    function locate() {
+      return new Promise((res, rej) => {
+        if (!navigator.geolocation) { rej(new Error("This browser cannot give a location. Choose your place instead.")); return; }
+        navigator.geolocation.getCurrentPosition((p) => {
+          const { latitude: la, longitude: lo, accuracy: acc } = p.coords;
+          if (!geo.inside(la, lo)) { rej(new Error("You are outside Pantnagar. Choose a place on campus instead.")); return; }
+          const [x, z] = geo.toXZ(la, lo);
+          S.me = { x, z, acc };
+          paint(); res(S.me);
+        }, (e) => rej(new Error(GEO_MSG[e.code] || GEO_MSG[2])), { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
+      });
+    }
+
+    // --- Student: "I'm waiting here" ----------------------------------------------------------
+    const WAIT_MS = TT.WAIT_MAX * 1000;
+    function sendWait() {
+      const w = S.wait;
+      if (!w) return;
+      const [lat, lng] = geo.toLL(w.x, w.z);
+      sync.send(sync.CH_WAIT, "wait", { id: w.id, lat, lng, place: w.place, dest: w.dest, n: w.n, left: Math.max(1, Math.round((w.exp - Date.now()) / 1000)), ts: Date.now(), sim: S.demo }, S.demo);
+      w.sent = Date.now();
+    }
+    // The pin goes on the nearest road, not the exact spot: enough for a driver, and it does not give away a room or a doorway.
+    function startWait(x, z, name) {
+      const r = geo.nearestRoad(x, z, 300, true) || { x, z }, old = S.wait;
+      S.wait = { id: old ? old.id : TT.uid(), x: r.x, z: r.z, place: name || geo.placeName(x, z), dest: old ? old.dest : "", n: old ? old.n : 1, exp: old ? old.exp : Date.now() + WAIT_MS };
+      saveWait(); build(); channels(); sendWait();
+      look(S.wait, 1100);
+    }
+    const saveWait = () => tab.set("wait", S.wait && !S.demo ? S.wait : null);
+    function endWait(msg) {
+      if (!S.wait) return;
+      sync.send(sync.CH_WAIT, "cancel", { id: S.wait.id }, S.demo);
+      const { x, z } = S.wait;
+      S.wait = null; S.me = S.me || { x, z };
+      saveWait(); channels(); build();
+      if (msg) toast(msg);
+    }
+    async function waitHere(btn) {
+      btn.disabled = true; btn.textContent = "Finding you…";
+      try {
+        const p = await locate();
+        if (p.acc > 250) throw new Error("Your location is only rough here. Choose your place instead.");
+        startWait(p.x, p.z);
+      } catch (e) { build(); pick("from", e.message); }
+    }
+
+    // --- Choosing a place (pickup or destination) ------------------------------------------------
+    function pick(kind, note = "") {
+      const box = $(".tt-pick"), from = kind === "from";
+      box.innerHTML = `<header><h2>${from ? "Where are you waiting?" : "Where are you going?"}</h2><button class="tt-x" aria-label="Close">${X}</button></header><p class="tt-note" style="margin:0 0 6px"></p><input type="search" placeholder="Search a bhawan, college or place" autocomplete="off" aria-label="Search places">${from ? '<button class="tt-link" style="text-align:left">Tap on the map instead</button>' : ""}<ul></ul>`;
+      box.querySelector("p").textContent = note; box.querySelector("p").hidden = !note;
+      const ul = box.querySelector("ul"), input = box.querySelector("input"), done = () => { box.hidden = true; };
+      const fill = () => {
+        const q = input.value.trim().toLowerCase().replace(/bhavan/g, "bhawan"), pop = geo.popular;
+        const list = q ? geo.places.filter((p) => p.name.toLowerCase().replace(/bhavan/g, "bhawan").includes(q) || pop.some((o) => o.name === p.name && o.label.toLowerCase().includes(q))) : [...pop, ...geo.places.filter((p) => !pop.some((o) => o.name === p.name))];
+        ul.replaceChildren(...list.map((p) => { const li = el("<li><button></button></li>"); li.firstChild.textContent = p.name; li.firstChild.onclick = () => { done(); if (from) { startWait(p.x, p.z, p.name); } else setDest(p.label || p.name); }; return li; }));
+        if (!list.length) ul.append(el(`<li class="tt-note">No place with that name.${from ? " Tap on the map instead." : ""}</li>`));
+      };
+      input.oninput = fill; fill();
+      box.querySelector("header button").onclick = done;
+      if (from) box.querySelector(".tt-link").onclick = () => { done(); root.classList.add("tapping"); $(".tt-tip").hidden = false; };
+      box.hidden = false;
+    }
+    const stopTapping = () => { root.classList.remove("tapping"); $(".tt-tip").hidden = true; };
+    $(".tt-tip button").onclick = stopTapping;
+    map.onTap((x, z) => { if (S.open && root.classList.contains("tapping")) { stopTapping(); startWait(x, z); } });
+    function setDest(d) { if (!S.wait) return; S.wait.dest = d; saveWait(); sendWait(); build(); }
+
+    // --- Driver ------------------------------------------------------------------------------------
+    let watchId = null, lock = null, lastSent = null, simDrive = null, trail = null;
+    const carId = kept.get("id") || TT.uid();
+    kept.set("id", carId);
+    async function keepAwake(on) {
+      if (!on) { if (lock) lock.release().catch(() => {}); lock = null; return; }
+      if (!("wakeLock" in navigator) || document.hidden || (lock && !lock.released)) return;
+      try { lock = await navigator.wakeLock.request("screen"); if (!S.duty) keepAwake(false); } catch { lock = null; }
+    }
+    function onFix(la, lo, speed, heading, acc) {
+      if (!geo.inside(la, lo)) { S.gpsMsg = "पंतनगर से बाहर / Outside Pantnagar"; S.fix = null; paint(); return; }
+      if (acc > 150 && S.fix && Date.now() - S.fix.t < 20e3) return; // a rough fix right after a good one
+      const [x, z] = geo.toXZ(la, lo), now = Date.now(), first = !S.fix;
+      // Phones give no heading at low speed: take it from the last point at least 8 m back, and keep it while standing still.
+      let h = S.fix ? S.fix.heading : null, v = speed;
+      if (!trail) trail = { x, z, t: now };
+      const step = Math.hypot(x - trail.x, z - trail.z);
+      if (v == null) v = step >= 8 ? step / Math.max(1, (now - trail.t) / 1000) : S.fix && now - trail.t < 6000 ? S.fix.speed : 0;
+      if (step >= 8) { h = geo.headingOf(trail.x, trail.z, x, z); trail = { x, z, t: now }; }
+      if (heading != null && !Number.isNaN(heading) && v > 1.5) h = heading;
+      S.fix = { x, z, lat: la, lng: lo, speed: Math.min(25, v || 0), heading: h, t: now, acc };
+      S.gpsMsg = "";
+      if (first) look(S.fix, 1200); else if (!map.userMoved()) map.focus({ x, z });
+      ping(first);
+      paint();
+    }
+    /* Each broadcast is billed once for sending and once per phone that receives it, so a tuk-tuk only speaks when it has
+       something to say: every 5 s while moving, every 12 s while parked (inside the 30 s fade), and at once for a seat change. */
+    function ping(force) {
+      if (!S.duty || !S.fix) return;
+      const f = S.fix, now = Date.now(), l = lastSent;
+      if (now - f.t > 60e3) return;
+      if (!force && l) { const age = now - l.t; if (age < 4900 || (age < 11900 && Math.hypot(f.x - l.x, f.z - l.z) < 8)) return; }
+      lastSent = { t: now, x: f.x, z: f.z };
+      sync.send(sync.CH_TUK, "ping", { id: carId, tag: S.tag, name: S.name, lat: +f.lat.toFixed(6), lng: +f.lng.toFixed(6), heading: f.heading == null ? null : Math.round(f.heading), speed: +f.speed.toFixed(1), seats: S.seats, ts: now, sim: S.demo }, S.demo);
+    }
+    function duty(on) {
+      if (on) {
+        const f = inner.querySelector("form"), tag = f.tag.value.trim().toUpperCase().replace(/\s+/g, " ").slice(0, 14);
+        if (!tag) { toast("ऑटो नंबर लिखें / Enter your auto number"); f.tag.focus(); return; }
+        S.tag = tag; S.name = f.name.value.trim().slice(0, 24);
+        kept.set("tag", S.tag); kept.set("name", S.name);
+        if (!S.demo && !navigator.geolocation) { toast("इस फ़ोन में GPS नहीं / This browser has no GPS"); return; }
+        S.duty = true; S.fix = null; S.gpsMsg = ""; trail = lastSent = null;
+        channels();
+        if (S.demo) simDrive = sim.driver();
+        else watchId = navigator.geolocation.watchPosition((p) => onFix(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.heading, p.coords.accuracy), (e) => { S.gpsMsg = e.code === 1 ? "लोकेशन बंद है, चालू करें / Location is blocked: allow it in the browser" : "GPS खोज रहे हैं… / Looking for GPS…"; paint(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+        keepAwake(true);
+      } else {
+        if (watchId != null) navigator.geolocation.clearWatch(watchId);
+        watchId = simDrive = null;
+        sync.send(sync.CH_TUK, "off", { id: carId }, S.demo);
+        S.duty = false; S.fix = null;
+        channels(); keepAwake(false);
+      }
+      build();
+    }
+
+    // --- Panels ---------------------------------------------------------------------------------------
+    // Rows are updated in place, never rebuilt, so a tap is not lost when a new position arrives mid-press.
+    function rows(ul, items, make, update) {
+      const have = new Map([...ul.children].map((li) => [li.dataset.id, li]));
+      items.forEach((it, i) => {
+        let li = have.get(it.id);
+        if (!li) { li = make(it); li.dataset.id = it.id; }
+        have.delete(it.id);
+        update(li, it);
+        if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
+      });
+      for (const li of have.values()) li.remove();
+    }
+    const row = (it) => { const li = el('<li><button><span class="dot"></span><span><b></b><small></small></span><span class="r"><span></span><small></small></span></button></li>'); li.firstChild.onclick = () => select(it.id); return li; };
+    const parts = (li) => { const [dot, mid, r] = li.firstChild.children; return { dot, title: mid.children[0], sub: mid.children[1], r1: r.children[0], r2: r.children[1] }; };
+
+    function build() {
+      root.dataset.role = S.role;
+      setText($(".tt-bar b"), S.role === "driver" ? "टुक-टुक ड्राइवर" : "Tuk-tuk");
+      $(".tt-pills").hidden = S.role !== "student";
+      const sw = $(".tt-swap");
+      if (sw) { sw.hidden = S.duty; setText(sw, map.kind === "twin" ? "Light map" : "3D map"); sw.href = (map.kind === "twin" ? "tuktuk/#" : "../#") + S.role; }
+      if (onClose) root.querySelector(".tt-bar .tt-x").hidden = S.duty;
+      showStatus();
+      inner.scrollTop = 0;
+      const foot = `<p class="tt-note tt-more"><button data-a="demo">${S.demo ? "Stop the demo" : "Try the demo"}</button> &nbsp;·&nbsp; <button data-a="role">${S.role === "student" ? "ड्राइवर? / Driver?" : "Student?"}</button></p>`;
+      if (S.role === "student") {
+        inner.innerHTML = (S.wait
+          ? `<div class="tt-wait"><div class="row"><h2></h2><time></time></div><div class="tt-more"><div class="tt-h">Going to</div><div class="tt-chips" data-g="dest"></div><div class="tt-h">How many of you?</div><div class="tt-chips tt-num" data-g="n"></div></div><div class="tt-act"><button data-a="move">Change place</button><button class="stop" data-a="cancel">Cancel</button></div></div>`
+          : `<button class="tt-big" data-a="wait">I'm waiting here</button>`) + `<ul class="tt-list" aria-label="Tuk-tuks"></ul><p class="tt-note" data-n></p>${foot}`;
+        if (S.wait) {
+          const w = S.wait, labels = geo.popular.map((p) => p.label), chip = (t, on, fn) => { const b = document.createElement("button"); b.textContent = t; b.setAttribute("aria-pressed", on); b.onclick = fn; return b; };
+          inner.querySelector("h2").textContent = "Waiting at " + w.place;
+          if (w.dest && !labels.includes(w.dest)) labels.unshift(w.dest);
+          inner.querySelector("[data-g=dest]").append(...labels.map((l) => chip(l, w.dest === l, () => setDest(w.dest === l ? "" : l))), chip("Other…", false, () => pick("dest")));
+          inner.querySelector("[data-g=n]").append(...[1, 2, 3, 4].map((n) => chip(String(n), w.n === n, () => { w.n = n; saveWait(); sendWait(); build(); })));
+        }
+      } else if (S.duty) {
+        inner.innerHTML = `<p class="tt-gps"><span></span><span></span></p><div class="tt-seats">${Object.entries(SEATS).map(([k, [en, hi]]) => `<button class="s-${k}" data-s="${k}" aria-pressed="${S.seats === k}">${hi}<small>${en}</small></button>`).join("")}</div>
+          <div class="tt-more"><div class="tt-h"></div><ul class="tt-list" aria-label="Waiting students"></ul></div><button class="tt-big off" data-a="off">ड्यूटी बंद करें <small>Go OFF DUTY</small></button>`;
+      } else {
+        inner.innerHTML = `<form class="tt-form" onsubmit="return false"><label>ऑटो नंबर / Auto number<input name="tag" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="UK06 TA 1234"></label><label>नाम / Name<input name="name" maxlength="24" autocomplete="off"></label><button type="button" class="tt-big" data-a="on">ड्यूटी चालू करें <small>Go ON DUTY</small></button></form>
+          <p class="tt-note">ड्यूटी चालू रहने पर छात्र आपका नाम, ऑटो नंबर और जगह देखेंगे। यह पेज खुला रखें।<br>While on duty, students see your name, auto number and position. Keep this page open.</p>${foot}`;
+        const f = inner.querySelector("form");
+        f.tag.value = S.autoTag || kept.get("tag") || ""; f.name.value = kept.get("name") || "";
+      }
+      paint();
+    }
+    inner.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-a],[data-s]");
+      if (!b) return;
+      if (b.dataset.s) { S.seats = b.dataset.s; kept.set("seats", S.seats); for (const o of inner.querySelectorAll("[data-s]")) o.setAttribute("aria-pressed", o === b); ping(true); buzz(40); return; }
+      ({ wait: () => waitHere(b), move: () => pick("from"), cancel: () => endWait(), on: () => duty(true), off: () => duty(false), demo: () => demo(!S.demo), role: () => { location.hash = S.role === "student" ? "#driver" : "#student"; }, locate: () => locate().then((p) => map.focus({ ...p, dist: 1100 })).catch((x) => toast(x.message)) })[b.dataset.a]();
+    });
+    $(".tt-grab").onclick = () => { sheet.classList.toggle("peek"); layout(); };
+    $(".tt-pills").onclick = (e) => {
+      const f = e.target.dataset.f;
+      if (!f) return;
+      S.filter = f; paint();
+      if (f === "near" && !ref()) locate().catch((x) => { S.filter = "all"; paint(); toast(x.message); });
+    };
+    $(".tt-aim").onclick = () => {
+      const p = S.role === "driver" ? S.fix : S.wait;
+      if (p) map.focus({ x: p.x, z: p.z, dist: 900 });
+      else if (S.role === "driver") toast("पहले ड्यूटी चालू करें / Go on duty first");
+      else locate().then((q) => map.focus({ ...q, dist: 1100 })).catch((x) => toast(x.message));
+    };
+    if (onClose) root.querySelector(".tt-bar .tt-x").onclick = () => close();
+
+    // --- Painting -----------------------------------------------------------------------------------------
+    let visible = [], queued = false, alerted = "", openedAt = 0; // a parked tuk-tuk speaks every 12 s, so wait that long before saying there is none
+    const paint = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; if (S.open) paintNow(); }); } };
+    function paintNow() {
+      for (const b of root.querySelectorAll("[data-f]")) b.setAttribute("aria-pressed", b.dataset.f === S.filter);
+      if (S.role === "student") {
+        visible = shownTuks();
+        const DIR = { toward: "Coming to you", away: "Going away", stopped: "Not moving", here: "Here now" }, now = Date.now();
+        rows(inner.querySelector(".tt-list"), visible.slice(0, 12), row, (li, t) => {
+          const p = parts(li), age = Math.round((now - t.rx) / 1000);
+          p.dot.className = "dot s-" + t.seats;
+          setText(p.title, t.tag + (t.name ? " · " + t.name : ""));
+          p.sub.className = (t.dir === "toward" || t.dir === "here") && age <= 30 ? "toward" : "";
+          setText(p.sub, age > 30 ? `Last seen ${age} s ago` : t.d == null ? "Near " + geo.placeName(t.x, t.z).replace(/^Campus road$/, "the campus roads") : `${DIR[t.dir]}${t.dir === "here" ? "" : " · " + metres(t.d)}`);
+          setText(p.r1, t.d == null || age > 30 ? "" : t.dir === "here" ? "Now" : t.dir === "away" ? "" : t.min + " min");
+          setText(p.r2, SEATS[t.seats][0]);
+        });
+        const note = inner.querySelector("[data-n]"), some = sync.tuks.size;
+        const html = !some ? (now - openedAt < 13e3 && !S.demo ? "Looking for tuk-tuks…" : "No tuk-tuk is on duty right now.") : !visible.length ? "No tuk-tuk matches this filter." : !ref() ? '<button data-a="locate">Show distance and time from me</button>' : "";
+        if (note.dataset.h !== html) { note.dataset.h = html; note.innerHTML = html; note.hidden = !html; }
+        if (S.wait) {
+          const left = Math.max(0, Math.round((S.wait.exp - now) / 1000));
+          setText(inner.querySelector("time"), `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
+          const near = visible.find((t) => t.dir === "toward" && t.seats !== "full" && t.d < 350);
+          if (near && alerted !== near.id) { alerted = near.id; buzz([200, 100, 200]); }
+        }
+      } else {
+        const d = refDistances();
+        groups = geo.cluster([...sync.waits.values()].map((w) => { const [x, z] = geo.toXZ(w.lat, w.lng); return { ...w, x, z }; })).map((g) => ({ ...g, d: d ? d(g.x, g.z) : null, dests: [...new Set(g.items.map((i) => i.dest).filter(Boolean))] })).sort((a, b) => (a.d == null ? 0 : a.d - b.d));
+        if (S.duty) {
+          const [a, b] = inner.querySelector(".tt-gps").children, stale = S.fix && Date.now() - S.fix.t > 45e3;
+          const msg = S.gpsMsg || (!S.fix ? "GPS खोज रहे हैं… / Looking for GPS…" : stale ? "GPS रुका है / GPS has stopped" : "");
+          a.parentNode.classList.toggle("bad", !!msg);
+          setText(a, msg || (S.demo ? "डेमो / Demo" : S.net === "live" ? "छात्रों को दिख रहे हैं / Visible to students" : S.net === "offline" ? "इंटरनेट नहीं / No internet" : S.net === "local" ? "लाइव चालू नहीं / Not live yet" : "जुड़ रहे हैं… / Connecting…"));
+          setText(b, S.tag);
+          setText(inner.querySelector(".tt-h"), groups.length ? `इंतज़ार में छात्र / Waiting students: ${groups.reduce((n, g) => n + g.n, 0)}` : "अभी कोई इंतज़ार में नहीं / No one is waiting now");
+          rows(inner.querySelector(".tt-list"), groups, row, (li, g) => {
+            const p = parts(li);
+            p.dot.className = "dot"; p.dot.style.background = "#6a3d9a";
+            setText(p.title, g.place); setText(p.sub, g.dests.length ? "→ " + g.dests.join(", ") : "→ ?");
+            setText(p.r1, g.n + " छात्र"); setText(p.r2, g.d == null ? "" : metres(g.d));
+          });
+        }
+      }
+      layout();
+    }
+    let sheetH = -1;
+    function layout() {
+      const h = sheet.offsetHeight;
+      if (h === sheetH) return;
+      sheetH = h;
+      const wide = innerWidth > 700;
+      map.setPadding(wide ? 0 : $(".tt-top").offsetHeight + 10, wide ? 0 : h + 10);
+      $(".tt-aim").style.bottom = `calc(${wide ? 24 : h + 22}px + env(safe-area-inset-bottom,0px))`;
+      $(".tt-osm").style.bottom = `calc(${h + 14}px + env(safe-area-inset-bottom,0px))`;
+    }
+    addEventListener("resize", () => { sheetH = -1; if (S.open) layout(); });
+
+    // --- Clock, visibility, lifecycle ------------------------------------------------------------------------
+    setInterval(() => {
+      if (!S.open && !S.wait) return;
+      if (S.wait) { if (Date.now() >= S.wait.exp) endWait("Your 10 minutes are up. Tap “I'm waiting here” again if you still need a ride."); else if (Date.now() - S.wait.sent > 30e3) sendWait(); }
+      if (S.duty) { if (simDrive) { const f = simDrive(); onFix(f.lat, f.lng, f.speed, f.heading, 5); } else ping(false); }
+      paint();
+    }, 1000);
+    let hiddenLong = false, hideT = 0, hidAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      clearTimeout(hideT);
+      if (document.hidden) { hidAt = Date.now(); hideT = setTimeout(() => { hiddenLong = true; channels(); }, 60e3); return; } // frees a connection for someone else
+      if (hiddenLong) { hiddenLong = false; channels(); }
+      if (S.duty) { keepAwake(true); ping(true); if (Date.now() - hidAt > 30e3) toast("पेज बंद था, लोकेशन रुक गई थी। इसे खुला रखें। / Your location paused while this page was away. Keep it open.", 7000); }
+    });
+    addEventListener("pagehide", () => { if (S.duty) sync.send(sync.CH_TUK, "off", { id: carId }, S.demo); });
+    addEventListener("pageshow", (e) => { if (e.persisted && S.duty) { lastSent = null; ping(true); } });
+    (function loop() { if (S.open) { if (!map.isShown()) close(); else placeMarks(); } requestAnimationFrame(loop); })();
+
+    function demo(on) {
+      if (S.wait) endWait();
+      if (S.duty) duty(false);
+      S.demo = on;
+      S.sel = "";
+      if (on) { sim.start(); look({ x: -330, z: -250 }, 2300); } else sim.stop();
+      build();
+    }
+    function open(role, opt = {}) {
+      const change = role !== S.role;
+      if (change && S.duty) duty(false);
+      if (change && S.wait) endWait();
+      if (opt.auto) S.autoTag = opt.auto.toUpperCase().slice(0, 14);
+      root.hidden = false; S.open = true; openedAt = Date.now(); S.role = role; S.sel = ""; distKey = "";
+      stopTapping(); $(".tt-pick").hidden = true;
+      kept.set("role", role);
+      S.seats = kept.get("seats") || "empty";
+      if (role === "driver") sync.own(carId);
+      map.setActive(true);
+      if (role === "student" && !S.wait) { const w = tab.get("wait"); if (w && w.exp > Date.now()) S.wait = { ...w, sent: 0 }; }
+      history.replaceState(null, "", "#" + role + (opt.demo ? "?demo" : ""));
+      build(); channels();
+      if (S.wait) sendWait();
+      const p = S.wait || S.me;
+      sheetH = -1;
+      look(p || { x: -330, z: -250 }, p ? 1100 : 2300);
+      if (opt.demo && !S.demo) demo(true);
+      // Where location is already allowed, use it straight away; never ask before the person taps something.
+      if (role === "student" && !p && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") locate().then((q) => { if (!S.wait) map.focus({ ...q, dist: 1300 }); }).catch(() => {}); }).catch(() => {});
+      if (map.kind === "twin" && web) checkSpeed();
+    }
+    function close() {
+      if (S.duty) duty(false);
+      if (S.demo) demo(false);
+      S.open = false; root.hidden = true;
+      map.setActive(false); channels();
+      history.replaceState(null, "", location.pathname + location.search);
+      if (onClose) onClose();
+    }
+    // A phone that draws the 3D map below about 10 frames a second is offered the light one.
+    let checked = false;
+    function checkSpeed() {
+      if (checked) return;
+      checked = true;
+      setTimeout(() => { let n = 0; const t = performance.now(); (function f() { n++; if (performance.now() - t < 2500) requestAnimationFrame(f); else if (n < 25 && S.open && !document.hidden) toast(`The 3D map is slow on this phone. <a href="tuktuk/#${S.role}">Use the light map</a>`, 9000); })(); }, 3000);
+    }
+    return { open, close, S, sync, sim, map };
+  };
+})();
+
+</script>
+  <script>
+/* Tuk-tuk radar: the map side of it inside the 3D twin (campus/js/campus.js).
+   A "map" for uiOverlay.js is: { geo, kind, project, focus, setPadding, onTap, userMoved, setActive, isShown }.
+   lightMap.js offers the same methods on a plain 2D canvas. */
+(() => {
+  "use strict";
+  const TT = (window.TukTuk = window.TukTuk || {});
+  TT.createTwinMap = (C) => {
+    const P = C.plan, geo = TT.createGeo(window.CAMPUS), v = new THREE.Vector3(), canvas = P.canvas;
+    let pad = [0, 0], tapFn = null, panelWas = false, userMoved = false;
+    const hooks = { on: false, tap(e) { const h = P.groundHit(e.clientX, e.clientY); if (h && tapFn) tapFn(h.x, h.z); } };
+    C.radar.setHooks(hooks);
+    canvas.addEventListener("pointermove", (e) => { if (hooks.on && e.buttons) userMoved = true; });
+    return {
+      geo, kind: "twin",
+      // Screen position of a ground point, or null when it is outside the view.
+      project(x, z) {
+        v.set(x, C.H(x, z) + 1.5, z).project(C.camera);
+        if (v.z > 1 || Math.abs(v.x) > 1.3 || Math.abs(v.y) > 1.3) return null;
+        return [((v.x + 1) / 2) * canvas.clientWidth, ((1 - v.y) / 2) * canvas.clientHeight];
+      },
+      focus({ x, z, dist }) {
+        const d = dist || P.goal.dist, mPerPx = (2 * d * Math.tan((25 * Math.PI) / 180)) / Math.max(1, canvas.clientHeight), off = ((pad[1] - pad[0]) / 2) * mPerPx;
+        const th = P.goal.theta;
+        userMoved = false;
+        P.flyTo({ tx: x + Math.sin(th) * off, tz: z + Math.cos(th) * off, dist: d });
+      },
+      setPadding(top, bottom) { pad = [top, bottom]; },
+      onTap(fn) { tapFn = fn; },
+      userMoved: () => userMoved,
+      setActive(on) {
+        if (on === hooks.on) return;
+        if (on) {
+          if (P.mode() !== "aerial") P.setMode("aerial");
+          panelWas = !document.getElementById("panel").classList.contains("closed");
+          P.setPanel(false);
+          document.getElementById("info").hidden = true;
+          P.flyTo({ theta: 0, phi: 0.5 });
+        } else if (panelWas && innerWidth > 700 && P.mode() === "aerial") P.setPanel(true);
+        hooks.on = on;
+        document.body.classList.toggle("tuktuk", on);
+      },
+      // Street view or planning was opened over the radar.
+      isShown: () => P.mode() === "aerial",
+    };
+  };
+
+  function boot() {
+    const C = window.__campus, btn = document.getElementById("mode-tuktuk");
+    let ui = null;
+    const want = () => TT.parseHash(location.hash);
+    function open(h) {
+      if (!ui) ui = TT.createUI({ map: TT.createTwinMap(C), configUrl: "tuktuk/config.json", onClose: () => { btn.setAttribute("aria-pressed", "false"); document.getElementById("mode-aerial").setAttribute("aria-pressed", C.plan.mode() === "aerial"); } });
+      btn.setAttribute("aria-pressed", "true");
+      ui.open(h.role, h);
+      document.getElementById("mode-aerial").setAttribute("aria-pressed", "false");
+    }
+    btn.addEventListener("click", () => open({ role: "student" }));
+    document.getElementById("mode-aerial").addEventListener("click", () => { if (ui) ui.close(); });
+    addEventListener("hashchange", () => { const h = want(); if (h) open(h); });
+    const h = want();
+    if (h) open(h);
+  }
+  if (document.getElementById("mode-tuktuk")) { if (window.__campus) boot(); else addEventListener("campus:ready", boot, { once: true }); }
 })();
 
 </script>

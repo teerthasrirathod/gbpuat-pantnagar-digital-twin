@@ -22,6 +22,7 @@ Most of the base data comes from open sources, and fixing the source fixes the t
 | Simulation engine (models, catalogue, scenario format) | `twin/sim/src` (Rust, also built to WebAssembly by `twin/sim-wasm`) |
 | 3D viewer and street view | `campus/js/campus.js` |
 | Plan mode (tools, 3D items, panels, report) | `campus/js/plan.js` |
+| Tuk-tuk radar (sync, light map, student and driver screens) | `campus/tuktuk`, `tools/tuktuk_site.mjs` |
 
 Build and run:
 
@@ -36,7 +37,7 @@ cargo build --release
 
 Guidelines:
 
-- Keep the viewer offline-capable: data as scripts, no network calls at run time.
+- Keep the viewer offline-capable: data as scripts, no network calls at run time. (Exceptions: live weather, and the tuk-tuk radar once it is opened.)
 - Keep rendering light (merged geometry, levels of detail, render on demand); the target machine has integrated graphics.
 - Rust dependencies must be pure Rust (the Windows GNU toolchain here has no C compiler).
 - New model? Document its equations and limits in `docs/sandbox.md` and the catalogue's `models` text, which also goes into every report.

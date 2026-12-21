@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tuk-tuk QR stickers</title>
+  <link rel="icon" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: #f3f4ef; color: #17201a; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif; }
+    main { max-width: 900px; margin: auto; }
+    h1 { font-size: 24px; margin: 0 0 4px; }
+    label { display: block; font-weight: 600; margin: 16px 0 6px; }
+    textarea, button { font: inherit; border-radius: 12px; }
+    textarea { width: 100%; min-height: 110px; border: 1.5px solid #cfd5ca; padding: 12px; }
+    button { min-height: 52px; padding: 0 24px; border: 0; background: #17703c; color: #fff; font-weight: 700; margin: 12px 0 20px; cursor: pointer; }
+    #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 2px solid #17201a; border-radius: 16px; padding: 14px; text-align: center; break-inside: avoid; }
+    .card svg { width: 100%; height: auto; display: block; }
+    .card b { display: block; font-size: 20px; line-height: 1.25; }
+    .card span { display: block; font-size: 15px; }
+    @media print { body { background: #fff; padding: 0; } .edit { display: none; } #cards { grid-template-columns: 1fr 1fr; } @page { margin: 12mm; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="edit">
+      <h1>QR stickers</h1>
+      <div>One sticker per auto for the driver, and one for students to scan.</div>
+      <label for="autos">Auto numbers, one on each line</label>
+      <textarea id="autos" placeholder="UK06 TA 1234"></textarea>
+      <button id="print">Print</button>
+    </div>
+    <div id="cards"></div>
+  </main>
+  <script src="../../vendor/qrcode.min.js"></script>
+  <script>
+    (() => {
+      const base = location.href.replace(/[^/]*(#.*)?$/, "").replace(/\?.*$/, "");
+      const box = document.getElementById("cards"), input = document.getElementById("autos");
+      function card(url, title, lines) {
+        const q = window.qrcode(0, "M");
+        q.addData(url); q.make();
+        const c = document.createElement("div");
+        c.className = "card"; c.dataset.url = url;
+        c.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); // the library's own SVG, no user text
+        const b = document.createElement("b");
+        b.textContent = title; c.append(b);
+        for (const l of lines) { const s = document.createElement("span"); s.textContent = l; c.append(s); }
+        return c;
+      }
+      function draw() {
+        const autos = [...new Set(input.value.split("\n").map((s) => s.trim().toUpperCase().slice(0, 14)).filter(Boolean))].slice(0, 200);
+        box.replaceChildren(card(base + "#student", "Need a tuk-tuk?", ["Scan to see who is coming", "टुक-टुक चाहिए? स्कैन करें"]),
+          ...(autos.length ? autos : [""]).map((a) => card(base + "#driver" + (a ? "?auto=" + encodeURIComponent(a) : ""), a || "ड्राइवर / Driver", ["ड्राइवर: स्कैन करें, ड्यूटी चालू करें", "Driver: scan and go ON DUTY"])));
+      }
+      input.addEventListener("input", draw);
+      document.getElementById("print").addEventListener("click", () => print());
+      draw();
+    })();
+  </script>
+</body>
+</html>
