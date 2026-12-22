@@ -96,7 +96,7 @@
     const open = db.all("reports").filter((r) => !r.done).length, count = (l, w) => { const n = db.all(l).length; return n ? `${n} ${n === 1 ? w : w + "s"}` : ""; };
     page("Pantnagar Campus", `<p class="dim">Made by students. Not an official university service.</p>
       <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("../", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
-      <ul class="rows">${link("#groups", "My groups", "मेरे ग्रुप · Class, department, hostel, societies", "Preview", "w")}</ul>
+      <ul class="rows">${link("#asks", "Ask Pantnagar", "पूछिए · Ask anything, small or big", "Preview", "w")}${link("#groups", "My groups", "मेरे ग्रुप · Class, department, hostel, societies", "Preview", "w")}</ul>
       <h2>Student services</h2>
       <ul class="rows">${EX ? link("#exams", "Exam dates", "परीक्षा · Find yours by course code", nextExam(), "g") : ""}${link("#fees", "Fees and receipts", "फीस और रसीद · Pay on the university site")}${link("#papers", "Certificates and forms", "प्रमाण पत्र · Transcript, bonafide, leave, no dues")}${link("#study", "Registration and notices", "रजिस्ट्रेशन · Calendar, holidays, scholarships")}${link("#library", "Library", "पुस्तकालय · Journals and theses")}${link("#help", "Phone numbers and help", "मदद · Hospital, anti-ragging, wardens")}</ul>
       <h2>Tools to try</h2>
@@ -190,6 +190,51 @@
     onForm((v) => { const [group, l] = v.who.split("|"), g = db.get("groups", group); if (!A.text(v.roll)) return "Write your student ID."; for (const r of db.all("requests")) if (r.mine) db.remove("requests", r.id); if (save("requests", { id: A.newId("Q"), at: Date.now(), group, name: me.name, roll: v.roll, mine: true, state: "waiting", by: `${A.levelName(g.type, +l)}, ${g.name}` })) location.hash = "#groups"; return ""; });
   };
 
+  // --- Ask Pantnagar (model in ask.js) ---------------------------------------------------------------------
+  const askTag = { open: "w", helping: "w", solved: "g" }, whoAsked = (r) => (r.by ? r.by : "Anonymous");
+  const askRow = (x) => `<li><a href="#asks/${x.id}"><span class="mid"><b>${esc(x.title)}</b><small>${x.state === "solved" ? "✓ " + esc(x.answer) : [x.place && esc(x.place), x.same && `${x.same} want this too`, x.state === "helping" && x.helper && "With " + esc(x.helper)].filter(Boolean).join(" · ") || A.ASK_KINDS[x.kind]}</small></span>${x.state === "solved" ? "" : `<span class="tag ${askTag[x.state]}">${A.ASK_STATES[x.state]}</span>`}</a></li>`;
+  const byChips = (me) => `<div class="chips" data-by role="group" aria-label="Show my name?"><button type="button" data-v="name" aria-pressed="${!!me}">${me ? esc(me.name) : "My name"}</button><button type="button" data-v="" aria-pressed="${!me}">Anonymous</button></div>`;
+  const bindBy = (me) => { const st = { named: !!me }; $("[data-by]").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v && !me) { toast("Sign in under My groups to use your name."); return; } st.named = !!b.dataset.v; for (const o of app.querySelectorAll("[data-by] [data-v]")) o.setAttribute("aria-pressed", o === b); }; return st; };
+  S.asks = () => {
+    const st = S.asks.st || (S.asks.st = { tab: "open", q: "" }), all = db.all("asks");
+    page("Ask Pantnagar", `${preview()}<a class="btn main" href="#asks/new">Ask something</a><label><input type="search" data-q placeholder="Search asks and answers" aria-label="Search asks and answers" autocomplete="off" value="${esc(st.q)}"></label><div class="tabs" role="tablist">${[["open", "Open"], ["solved", "Solved"], ["mine", "My asks"]].map(([k, l]) => `<button role="tab" data-tab="${k}">${l}</button>`).join("")}</div><div data-list></div>`);
+    const draw = () => { const l = A.askList(all, st.tab, st.q); for (const b of app.querySelectorAll("[data-tab]")) b.setAttribute("aria-selected", b.dataset.tab === st.tab); $("[data-list]").innerHTML = l.length ? ul(l.slice(0, 40).map(askRow).join("")) + (l.length > 40 ? '<p class="dim">Search to see more.</p>' : "") : `<p class="dim">${st.q ? "Nothing found here." : { open: "Nothing is open.", solved: "Solved asks appear here with their answer.", mine: "You have not asked anything yet." }[st.tab]}</p>`; };
+    for (const b of app.querySelectorAll("[data-tab]")) b.onclick = () => { st.tab = b.dataset.tab; draw(); };
+    $("[data-q]").oninput = (e) => { st.q = e.target.value; draw(); };
+    draw();
+  };
+  S["asks/new"] = () => {
+    const me = getMe(), all = db.all("asks"); let kind = "need";
+    page("Ask something", `<form><label>What do you want to ask?<input name="title" maxlength="120" required autocomplete="off" placeholder="Say it in one line"></label><div data-similar></div><div class="chips" data-kind role="group" aria-label="Kind">${Object.entries(A.ASK_KINDS).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div><label>Where <small>(optional)</small><input name="place" maxlength="60" list="pl" autocomplete="off"></label><datalist id="pl">${HOSTELS.map((h) => `<option value="${esc(h)}">`).join("")}</datalist><label>More details <small>(optional)</small><textarea name="note" maxlength="400"></textarea></label><h2>Ask as</h2>${byChips(me)}<p class="dim">Anonymous hides your name from everyone reading. Do not write other people's names or numbers. In danger or unwell? Use <a href="#help">Phone numbers</a>.</p><p class="err" role="alert"></p><button class="btn main">Ask</button></form>`, "#asks");
+    const by = bindBy(me);
+    $("[data-kind]").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k; for (const o of app.querySelectorAll("[data-k]")) o.setAttribute("aria-pressed", o === b); };
+    $("[name=title]").oninput = (e) => { const s = A.similarAsks(all, e.target.value); $("[data-similar]").innerHTML = s.length ? `<p class="dim" style="margin-bottom:0">Already asked? Open it and press “I want this too”.</p>${ul(s.map(askRow).join(""))}` : ""; };
+    onForm((v) => { if (!A.text(v.title)) return "Write what you want to ask."; const x = { ...v, id: A.newId("A"), at: Date.now(), kind, by: by.named ? me.name : "", mine: true, state: "open" }; if (save("asks", x)) location.hash = "#asks/" + x.id; return ""; });
+  };
+  S["asks/id"] = (id) => {
+    const x = db.get("asks", id), me = getMe();
+    if (!x) { S.asks(); return; }
+    const again = () => S["asks/id"](id), set = (p) => { db.put("asks", { ...x, ...p }); again(); }, groups = A.isIn(me, db.all("requests")) ? db.all("groups") : [];
+    const replies = db.all("replies").filter((r) => r.ask === id).sort((a, b) => b.offer - a.offer || a.at - b.at), solved = x.state === "solved";
+    page("Ask", `<div class="card"><b style="font-size:20px;line-height:1.3">${esc(x.title)}</b>${x.note ? `<p>${esc(x.note)}</p>` : ""}<p class="dim">${[whoAsked(x), x.place, day(x.at)].filter(Boolean).map(esc).join(" · ")}</p>${solved ? "" : `<span class="tag w">${A.ASK_STATES[x.state]}${x.helper ? " · " + esc(x.helper) : ""}</span>`}</div>
+      ${solved ? `<div class="card" style="border-color:var(--go)"><span class="tag g">✓ Answer</span><p style="margin-bottom:0"><b>${esc(x.answer)}</b></p></div>` : `<div class="acts"><button class="btn" data-same aria-pressed="${x.sameMine}">${x.sameMine ? "✓ " : ""}I want this too${x.same ? " · " + x.same : ""}</button><button class="btn" data-offer>I can help</button></div>`}
+      ${replies.length ? `<h2>${solved ? "How it was solved" : "Replies"}</h2>` : ""}${replies.map((r) => `<div class="msg">${r.offer ? '<span class="tag g">Can help</span>\n' : ""}${esc(r.text)}<small>${esc(whoAsked(r))} · ${day(r.at)}</small></div>`).join("")}
+      ${solved ? "" : `<form><label><span data-rl>Reply</span><textarea name="text" maxlength="600" required></textarea></label>${byChips(me)}<p class="err" role="alert"></p><button class="btn main" style="margin-top:6px">Save reply</button></form>`}
+      ${x.mine && !solved ? `<h2>This is your ask</h2>${groups.length ? `<label>Give it to a group as a task<select data-group><option value="">Choose a group</option>${opts(groups.map((g) => [g.id, g.name]), "")}</select></label>` : ""}<label>Solved? Write the answer in one line<input data-answer maxlength="200" autocomplete="off" placeholder="So the next person finds it"></label><button class="btn" data-solve style="margin-top:10px">Mark as solved</button>` : ""}
+      ${x.mine ? `<div class="acts" style="margin-top:24px">${solved ? '<button class="btn" data-reopen>Open again</button>' : ""}<button class="btn stop" data-del>Delete</button></div>` : ""}<p class="dim">Preview on this phone. Others cannot see this yet.</p>`, "#asks");
+    if (x.mine) removeBtn($("[data-del]"), () => { for (const r of replies) db.remove("replies", r.id); db.remove("asks", id); location.hash = "#asks"; });
+    if (solved) { if (x.mine) $("[data-reopen]").onclick = () => set({ state: "open", answer: "", helper: "" }); return; }
+    let offer = false;
+    const by = bindBy(me);
+    $("[data-same]").onclick = () => set({ sameMine: !x.sameMine, same: Math.max(0, x.same + (x.sameMine ? -1 : 1)) });
+    $("[data-offer]").onclick = () => { offer = true; $("[data-rl]").textContent = "How can you help?"; $("[name=text]").focus(); };
+    onForm((v) => { if (!A.text(v.text)) return "Write something first."; if (offer && !by.named) return "To offer help, use your name, so they can find you."; if (save("replies", { id: A.newId("P"), at: Date.now(), ask: id, by: by.named ? me.name : "", text: v.text, offer })) { if (offer && x.state === "open") set({ state: "helping", helper: me.name }); else again(); } return ""; });
+    if (!x.mine) return;
+    $("[data-solve]").onclick = () => { const a = A.text($("[data-answer]").value, 200); if (!a) { toast("Write the answer in one line first."); $("[data-answer]").focus(); return; } set({ state: "solved", answer: a }); };
+    const pick = $("[data-group]");
+    if (pick) pick.onchange = () => { const g = db.get("groups", pick.value); if (g && save("tasks", { id: A.newId("K"), at: Date.now(), group: g.id, title: x.title, note: "From Ask Pantnagar" })) set({ state: "helping", helper: g.name }); };
+  };
+
   // A made-up campus to show the whole idea in a few minutes.
   S.example = () => {
     example = new Map(); VIEW.group = "";
@@ -201,6 +246,8 @@
     put("tasks", { id: "K-EX1", group: "G-HOST", to: "G-COLL", title: "Repair the reading room fans", who: "Warden", due: d(0), state: "doing" }); put("tasks", { id: "K-EX2", group: "G-CLASS", title: "Collect lab records", who: "Asha", due: d(1), state: "todo" }); put("tasks", { id: "K-EX3", group: "G-SOC", title: "Book the auditorium", who: "Sana", due: d(3), state: "todo" });
     put("rolls", { id: "L-EX1", group: "G-HOST", title: "Night roll call", day: d(-1), names: people, present: ["Asha", "Ravi", "Meena", "Dev"] }); put("rolls", { id: "L-EX2", group: "G-CLASS", title: "Lecture", day: d(-1), names: people, present: ["Asha", "Meena", "Kabir", "Sana", "Dev"] }); put("rolls", { id: "L-EX3", group: "G-CLASS", title: "Practical", day: d(-2), names: people, present: ["Ravi", "Meena", "Kabir"] });
     put("requests", { id: "Q-EX2", group: "G-HOST", name: "Nikhil", roll: "00002", state: "waiting", by: "Wing counsellor, Example Bhawan" }); put("requests", { id: "Q-EX1", group: "G-HOST", name: "Asha", roll: "00001", mine: true, state: "waiting", by: "Warden, Example Bhawan" });
+    [["A-EX1", "Can anyone build a sanitary napkin dispensing machine for Example Bhawan?", "build", "Example Bhawan", "", "helping", "Dev", "", 14, 30], ["A-EX2", "Can anybody give an old blanket for a stray dog?", "give", "Library gate", "Asha", "open", "", "", 3, 5], ["A-EX3", "Where can I print at night before the exams?", "know", "", "", "open", "", "", 6, 9], ["A-EX4", "Need a lab coat for one day", "need", "Example Department", "Meena", "solved", "", "Ask the department store room before 11 am.", 1, 70], ["A-EX5", "Is the reading room open on Sunday?", "know", "Example Bhawan", "Kabir", "solved", "", "Yes, 8 am to 10 pm.", 9, 100]].forEach(([id, title, kind, place, by, state, helper, answer, same, h]) => put("asks", { id, title, kind, place, by, state, helper, answer, same, mine: id === "A-EX2", at: t - h * 36e5 }));
+    [["A-EX1", "Dev", "I can make a coin-operated one. I need about two weeks and someone to refill it.", true], ["A-EX1", "", "Please keep it on the ground floor.", false], ["A-EX2", "Sana", "I have one. I can bring it this evening.", true], ["A-EX4", "Ravi", "The store room lends them.", false]].forEach(([ask, by, text, offer], i) => put("replies", { id: "P-EX" + (10 + i), ask, by, text, offer, at: t - (4 - i) * 6e5 }));
     location.replace("#groups");
   };
   S["example/id"] = () => { example = null; VIEW.group = ""; location.replace("#home"); };
@@ -425,7 +472,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. My groups is a preview on your own phone: there is no sign-in and nobody else is in them. Student services are links to the university's own sites, and exam dates are copied from its PDF. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Ask Pantnagar and My groups are previews on your own phone: there is no sign-in and nobody else sees them. Student services are links to the university's own sites, and exam dates are copied from its PDF. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());

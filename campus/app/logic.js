@@ -4,7 +4,7 @@
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {});
   const KEY = "pantnagar-app:v1:";
-  const LISTS = ["reports", "trees", "meals", "bikes", "dues", "groups", "items", "tasks", "rolls", "requests"];
+  const LISTS = ["reports", "trees", "meals", "bikes", "dues", "groups", "items", "tasks", "rolls", "requests", "asks", "replies"];
   A.LISTS = LISTS;
 
   const text = (v, max = 200) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
@@ -38,6 +38,9 @@
     }
     if (list === "bikes") return { ...base, state: one(r.state, Object.keys(A.BIKE)), place: place(r.place), who: r.state === "out" ? text(r.who, 60) : "", since: stamp(r.since), trips: Math.round(num(r.trips, 0, 1e6, 0)) };
     if (list === "dues") return { ...base, name: text(r.name, 80), roll: text(r.roll, 30), steps: (Array.isArray(r.steps) ? r.steps : []).slice(0, 20).map((s) => ({ office: text(s && s.office, 60), state: one(s && s.state, ["waiting", "clear", "held"]), why: text(s && s.why, 160), at: stamp(s && s.at) })).filter((s) => s.office) };
+    // ask.js. `by` is empty for an anonymous ask or reply: the name is never stored, so it cannot leak from a backup either.
+    if (list === "asks") { const state = one(r.state, ["open", "helping", "solved"]), answer = text(r.answer, 200); return text(r.title, 120) ? { ...base, title: text(r.title, 120), kind: one(r.kind, ["need", "build", "give", "know", "idea"]), place: text(r.place, 60), by: text(r.by, 60), mine: r.mine === true, state: state === "solved" && !answer ? "open" : state, helper: text(r.helper, 90), answer, same: Math.round(num(r.same, 0, 1e5, 0)), sameMine: r.sameMine === true } : null; }
+    if (list === "replies") return okId(r.ask) && text(r.text, 600) ? { ...base, ask: r.ask, by: text(r.by, 60), text: text(r.text, 600), offer: r.offer === true } : null;
     // groups.js: items are posts, talk, complaints and staff messages.
     const names = (v) => [...new Set((Array.isArray(v) ? v : String(v || "").split("\n")).map((n) => text(n, 60)).filter(Boolean))].slice(0, 400);
     if (list === "groups") return { ...base, type: one(r.type, ["class", "department", "lab", "college", "hostel", "society"]), name: text(r.name, 90) || "Group", members: names(r.members) };

@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -130,4 +130,18 @@ test("sign-in: only university addresses count, and only the right people confir
   const me = A.cleanMe({ name: "Asha" });
   assert.equal(A.isIn(me, []), false); assert.equal(A.isIn(me, [{ mine: true, state: "waiting" }]), false); assert.equal(A.isIn(me, [{ mine: false, state: "approved" }]), false);
   assert.equal(A.isIn(me, [{ mine: true, state: "approved" }]), true); assert.equal(A.isIn(A.cleanMe({ name: "Asha", email: "1234@gbpuat.ac.in" }), []), true);
+});
+test("asks: repeats are caught, unrelated ones are not", () => {
+  const L = [{ title: "Can anyone build a sanitary napkin dispensing machine for Mandakini Bhawan?" }, { title: "Can anybody give a blanket to a stray dog?" }, { title: "Is the reading room open on Sunday?" }], s = (t) => plain(A.similarAsks(L, t).map((x) => L.indexOf(x)));
+  assert.deepEqual(s("Need sanitary napkins machine in Mandakini bhavan"), [0]);
+  assert.deepEqual(s("old blankets for stray dogs"), [1]);
+  assert.deepEqual(s("Can anyone help me"), []); assert.deepEqual(s("machine learning notes"), []); assert.deepEqual(s(""), []);
+});
+test("asks: closing needs an answer, order and search work, anonymous stores no name", () => {
+  const db = A.createStore(memory()), put = (o) => db.put("asks", { id: A.newId("A"), at: 1, title: "x", ...o });
+  put({ title: "Old", at: 1, same: 9 }); put({ title: "New", at: 5 }); put({ title: "Lab coat", at: 3, state: "solved", answer: "Ask the store room" }); put({ title: "No answer", at: 2, state: "solved" }); assert.equal(put({ title: "  " }), false);
+  assert.deepEqual(plain(A.askList(db.all("asks"), "open").map((x) => x.title)), ["Old", "New", "No answer"]);
+  assert.deepEqual(plain(A.askList(db.all("asks"), "solved", "store").map((x) => x.title)), ["Lab coat"]);
+  assert.equal(A.askList(db.all("asks"), "open", "zebra").length, 0);
+  put({ title: "Secret", by: "" }); assert.equal(db.all("asks").find((x) => x.title === "Secret").by, "");
 });

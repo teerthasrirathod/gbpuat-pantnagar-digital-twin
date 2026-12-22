@@ -41,6 +41,16 @@ Open `/app/#example`: a made-up campus kept in memory only, so it never mixes wi
 
 A task sent to another group shows in both. That is the link *between* groups; the rooms are what is *inside* one. The rules are in `campus/app/groups.js` and tested in `tools/app.test.mjs`.
 
+## Ask Pantnagar
+
+Anyone can ask for anything, small or big, by name or anonymously: a machine for a hostel, a blanket for a stray dog, where to print at night. Each ask is one thread. It is kept uncluttered by design:
+
+- **Repeats are caught while typing**, and "I want this too" counts people instead of collecting "same here" comments. The most wanted come first.
+- **An ask is closed only with a one-line answer.** The Solved list shows just the question and that answer, so it becomes a small searchable handbook of the campus.
+- **It leads somewhere**: someone presses "I can help" (with their name), or the asker gives it to a group, where it becomes a task.
+
+Anonymous asks store no name on the phone. **In a real version this has to be decided and told to people:** either nobody can ever find the author, or a small named team can when someone is threatened. Moderation, a report button and a time limit for quiet asks are also needed before it opens to the campus.
+
 ## What it needs to become real
 
 1. **Sign-in** that really checks, in the two ways above.
