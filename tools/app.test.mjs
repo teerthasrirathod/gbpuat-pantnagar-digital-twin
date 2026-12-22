@@ -120,3 +120,14 @@ test("attendance counts and task states", () => {
   assert.equal(A.dueTasks([{ state: "todo", due: "2026-12-22" }, { state: "done", due: "2026-12-22" }, { state: "todo", due: "" }, { state: "doing", due: "2026-12-25" }], "2026-12-23").length, 1);
   assert.equal(db.put("tasks", { id: "K-1111", title: "x" }), false);
 });
+test("sign-in: only university addresses count, and only the right people confirm a student", () => {
+  assert.equal(A.uniEmail(" 12345@GBPUAT.ac.in "), "12345@gbpuat.ac.in"); assert.equal(A.uniEmail("a.b@gbpuat-tech.ac.in"), "a.b@gbpuat-tech.ac.in");
+  for (const e of ["a@gmail.com", "x@gbpuat.ac.in.evil.com", "x@evilgbpuat.ac.in", "x@y@gbpuat.ac.in", ""]) assert.equal(A.uniEmail(e), "");
+  assert.deepEqual([1, 1.5, 2, 3].map((l) => A.mayConfirm("hostel", l)), [false, true, true, true]);
+  assert.deepEqual([1, 2, 3].map((l) => A.mayConfirm("class", l)), [false, false, true]);
+  assert.equal(A.mayConfirm("society", 3), false);
+  assert.ok(!A.rooms("hostel", 1.5).includes("staff") && !A.seesItem({ room: "complaints", by: "Asha" }, 1.5, "Counsellor"));
+  const me = A.cleanMe({ name: "Asha" });
+  assert.equal(A.isIn(me, []), false); assert.equal(A.isIn(me, [{ mine: true, state: "waiting" }]), false); assert.equal(A.isIn(me, [{ mine: false, state: "approved" }]), false);
+  assert.equal(A.isIn(me, [{ mine: true, state: "approved" }]), true); assert.equal(A.isIn(A.cleanMe({ name: "Asha", email: "1234@gbpuat.ac.in" }), []), true);
+});

@@ -5,6 +5,10 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   let storage;
   try { storage = window.localStorage; storage.getItem("x"); } catch { storage = { getItem: () => null, setItem() { throw new Error("no storage"); } }; }
+  // The example campus (for showing the idea to others) lives in memory: it never touches what is saved on this phone.
+  const real = storage;
+  let example = null;
+  storage = { getItem: (k) => (example ? (example.has(k) ? example.get(k) : null) : real.getItem(k)), setItem: (k, v) => { if (example) example.set(k, v); else real.setItem(k, v); } };
   const db = A.createStore(storage), web = /^http/.test(location.protocol);
   const day = (t) => (t ? new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
   const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -147,7 +151,7 @@
   // --- My groups (model in groups.js) ----------------------------------------------------------------------
   const MEKEY = "pantnagar-app:v1:me";
   const getMe = () => { try { return A.cleanMe(JSON.parse(storage.getItem(MEKEY))); } catch { return null; } };
-  const PREVIEW = '<div class="note">Preview, on this phone only. Nobody else is in these groups yet, and nothing you write is sent.</div>';
+  const preview = () => (example ? '<div class="note"><b>Example campus.</b> Made-up people and messages. <a href="#example/off">Leave the example</a></div>' : '<div class="note">Preview, on this phone only. Nobody else is in these groups yet, and nothing you write is sent.</div>');
   const HOSTELS = ["Gandhi Bhawan", "General Bipin Rawat Bhawan", "Golden Jubilee Bhawan", "Mandakini Bhawan", "Patel Bhawan", "Rudraksh Bhawan", "Sarojini Bhawan", "Saraswati Bhawan", "Shastri Bhawan", "Silver Jubilee Hostel", "Subhash Bhawan", "Tagore Bhawan", "Tarai Bhawan", "Visvesarayya Bhawan", "Yamunotri Bhawan"];
   const initials = (s) => s.replace(/^(College|Department) of /i, "").split(/\s+/).map((w) => w[0]).filter((c) => /[\p{L}\d]/u.test(c || "")).slice(0, 2).join("").toUpperCase();
   const ORDER = Object.keys(A.TYPES);
@@ -155,25 +159,66 @@
   const bindStates = (after) => { for (const b of app.querySelectorAll("[data-state]")) b.onclick = () => { const t = db.get("tasks", b.dataset.state); if (t) { db.put("tasks", { ...t, state: A.nextState(t.state) }); after(); } }; };
   S.groups = () => {
     const me = getMe();
-    if (!me) { S["groups/me"](); return; }
+    if (!me) { S.signin(); return; }
+    const reqs = db.all("requests"), inside = A.isIn(me, reqs), mineReq = reqs.find((r) => r.mine);
     const all = db.all("groups").sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || a.at - b.at), tasks = db.all("tasks"), due = A.dueTasks(tasks, today()), items = db.all("items");
-    page("My groups", `${PREVIEW}${due.length ? `<h2>Due today</h2><ul class="rows">${due.map((t) => taskRow(t, "", all)).join("")}</ul><h2>Groups</h2>` : ""}
-      <ul class="rows">${all.map((g) => { const n = tasks.filter((t) => t.state !== "done" && (t.group === g.id || t.to === g.id)).length, last = items.find((i) => i.group === g.id && (i.room === "talk" || i.room === "posts")); return `<li><a href="#groups/${g.id}"><span class="ava" style="background:${A.TYPES[g.type].color}" aria-hidden="true">${esc(initials(g.name))}</span><span class="mid"><b>${esc(g.name)}</b><small>${A.TYPES[g.type].label}${last ? " · " + esc(last.text.slice(0, 40)) : ""}</small></span>${n ? `<span class="tag w">${n} to do</span>` : '<span class="go" aria-hidden="true">›</span>'}</a></li>`; }).join("")}</ul>
-      <div class="acts"><a class="btn" href="#groups/new">Add a group</a><a class="btn" href="#groups/me">My details</a></div>`);
+    page("My groups", `${preview()}${inside ? `<p class="tag g">✓ ${me.email ? "University email: " + esc(me.email) : "Confirmed by " + esc((reqs.find((r) => r.mine && r.state === "approved") || {}).by)}</p>` : waitCard(mineReq, all)}${inside && due.length ? `<h2>Due today</h2><ul class="rows">${due.map((t) => taskRow(t, "", all)).join("")}</ul><h2>Groups</h2>` : ""}
+      <ul class="rows">${all.map((g) => { const n = !inside ? 0 : tasks.filter((t) => t.state !== "done" && (t.group === g.id || t.to === g.id)).length, last = items.find((i) => i.group === g.id && (i.room === "posts" || (inside && i.room === "talk"))); return `<li><a href="#groups/${g.id}"><span class="ava" style="background:${A.TYPES[g.type].color}" aria-hidden="true">${esc(initials(g.name))}</span><span class="mid"><b>${esc(g.name)}</b><small>${A.TYPES[g.type].label}${last ? " · " + esc(last.text.slice(0, 40)) : ""}</small></span>${n ? `<span class="tag w">${n} to do</span>` : '<span class="go" aria-hidden="true">›</span>'}</a></li>`; }).join("")}</ul>
+      <div class="acts"><a class="btn" href="#groups/new">Add a group</a><a class="btn" href="#groups/me">My details</a>${example ? "" : '<a class="btn" href="#example">See an example</a>'}</div>`);
     bindStates(S.groups);
+    const see = $("[data-see]");
+    if (see) see.onclick = () => { Object.assign(VIEW, { group: see.dataset.see, room: "requests", level: +see.dataset.lv }); location.hash = "#groups/" + see.dataset.see; };
   };
+  // Signing in. Nothing is checked yet: the page says so, and never asks for a password.
+  const askTo = (all) => all.flatMap((g) => (g.type === "hostel" ? [[g, 2], [g, 1.5]] : g.type === "class" ? [[g, 3]] : []));
+  function waitCard(r, all) {
+    const g = r && all.find((x) => x.id === r.group);
+    if (r && g && r.state === "waiting") { const lv = A.TYPES[g.type].confirm === 1.5 ? 2 : 3; return `<div class="card"><b>Waiting to be confirmed</b><p>Your request is with ${esc(r.by)}. Until then you can read public posts only.</p><button class="btn" data-see="${g.id}" data-lv="${lv}">Preview what they see</button></div>`; }
+    return `<div class="card"><b>${r && r.state === "refused" ? "Not confirmed" : "One step left"}</b><p>${r && r.state === "refused" ? esc(r.by) + " did not confirm you. Ask someone else." : "Show who you are, and your groups open."}</p><a class="btn" href="#signin/request">Ask to be confirmed</a> <a class="btn" href="#signin">Use a university email</a></div>`;
+  }
+  S.signin = () => {
+    const me = getMe();
+    page("Sign in", `${preview()}<div class="card"><b>With your university email</b><p class="dim">The quickest way. In the real app a code is sent to this address. In this preview nothing is sent.</p><form><label>University email<input name="email" type="email" inputmode="email" autocomplete="off" placeholder="12345@gbpuat.ac.in" value="${esc(me ? me.email : "")}"></label><p class="err" role="alert"></p><button class="btn main">Continue</button></form></div><div class="card"><b>I have no university email</b><p class="dim">Your advisor, warden or wing counsellor confirms you.</p><a class="btn" href="#signin/request">Ask to be confirmed</a></div>${example ? "" : '<p class="dim">Showing this to someone? <a href="#example">Open the example campus</a></p>'}`);
+    onForm((v) => { const e = A.uniEmail(v.email); if (!e) return "Use an address ending in @gbpuat.ac.in or @gbpuat-tech.ac.in."; if (me) { storage.setItem(MEKEY, JSON.stringify({ ...me, email: e })); location.hash = "#groups"; } else { S.signin.email = e; S["groups/me"](); } return ""; });
+  };
+  S["signin/id"] = () => {
+    const me = getMe();
+    if (!me) { S.signin.email = ""; S.signin.ask = true; S["groups/me"](); return; }
+    const who = askTo(db.all("groups"));
+    if (!who.length) { page("Who can confirm you?", '<p>Add your hostel, or your programme and batch, to your details first.</p><a class="btn main" href="#groups/me">My details</a>', "#groups"); return; }
+    page("Who can confirm you?", `${preview()}<form><label>Ask<select name="who">${opts(who.map(([g, l]) => [g.id + "|" + l, `${A.levelName(g.type, l)}, ${g.name}`]), "")}</select></label><label>Student ID<input name="roll" maxlength="20" autocomplete="off" required></label><p class="dim">They see your name and student ID, and approve only if they know you.</p><p class="err" role="alert"></p><button class="btn main">Make the request</button></form>`, "#groups");
+    onForm((v) => { const [group, l] = v.who.split("|"), g = db.get("groups", group); if (!A.text(v.roll)) return "Write your student ID."; for (const r of db.all("requests")) if (r.mine) db.remove("requests", r.id); if (save("requests", { id: A.newId("Q"), at: Date.now(), group, name: me.name, roll: v.roll, mine: true, state: "waiting", by: `${A.levelName(g.type, +l)}, ${g.name}` })) location.hash = "#groups"; return ""; });
+  };
+
+  // A made-up campus to show the whole idea in a few minutes.
+  S.example = () => {
+    example = new Map(); VIEW.group = "";
+    const t = Date.now(), d = (n) => { const x = new Date(t + n * 864e5); return new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }, put = (l, r) => db.put(l, { at: t, ...r });
+    const people = ["Asha", "Ravi", "Meena", "Kabir", "Sana", "Dev"], G = [["G-CLASS", "class", "B.Tech Example 2023–27"], ["G-DEPT", "department", "Example Department"], ["G-COLL", "college", "College of Basic Sciences & Humanities"], ["G-HOST", "hostel", "Example Bhawan"], ["G-SOC", "society", "Music society"]];
+    storage.setItem(MEKEY, JSON.stringify({ name: "Asha", programme: "B.Tech Example", from: 2023, to: 2027, department: "Example Department", college: "Basic Sciences & Humanities", hostel: "Example Bhawan", societies: ["Music society"] }));
+    G.forEach(([id, type, name], i) => put("groups", { id, type, name, members: people, at: t + i }));
+    [["G-HOST", "posts", "Warden", "Water supply will stop on Sunday, 10 am to 1 pm."], ["G-HOST", "talk", "Meena", "Anyone going to the library after dinner?"], ["G-HOST", "complaints", "Ravi", "Light not working, first-floor corridor."], ["G-HOST", "complaints", "Asha", "Tap leaking near room 12."], ["G-HOST", "staff", "Chief warden", "Please close open complaints before the exams."], ["G-SOC", "posts", "Coordinator", "Auditions on Friday, 5 pm. Everyone is welcome."], ["G-DEPT", "posts", "Faculty", "Seminar on Thursday at 3 pm. Brochure at the office."], ["G-CLASS", "talk", "Kabir", "Notes for unit 3 are ready."], ["G-CLASS", "staff", "Advisor", "Two students need extra help before the exam."]].forEach(([group, room, by, text], i) => put("items", { id: "I-EX" + (10 + i), group, room, by, text, at: t - i * 36e5 }));
+    put("tasks", { id: "K-EX1", group: "G-HOST", to: "G-COLL", title: "Repair the reading room fans", who: "Warden", due: d(0), state: "doing" }); put("tasks", { id: "K-EX2", group: "G-CLASS", title: "Collect lab records", who: "Asha", due: d(1), state: "todo" }); put("tasks", { id: "K-EX3", group: "G-SOC", title: "Book the auditorium", who: "Sana", due: d(3), state: "todo" });
+    put("rolls", { id: "L-EX1", group: "G-HOST", title: "Night roll call", day: d(-1), names: people, present: ["Asha", "Ravi", "Meena", "Dev"] }); put("rolls", { id: "L-EX2", group: "G-CLASS", title: "Lecture", day: d(-1), names: people, present: ["Asha", "Meena", "Kabir", "Sana", "Dev"] }); put("rolls", { id: "L-EX3", group: "G-CLASS", title: "Practical", day: d(-2), names: people, present: ["Ravi", "Meena", "Kabir"] });
+    put("requests", { id: "Q-EX2", group: "G-HOST", name: "Nikhil", roll: "00002", state: "waiting", by: "Wing counsellor, Example Bhawan" }); put("requests", { id: "Q-EX1", group: "G-HOST", name: "Asha", roll: "00001", mine: true, state: "waiting", by: "Warden, Example Bhawan" });
+    location.replace("#groups");
+  };
+  S["example/id"] = () => { example = null; VIEW.group = ""; location.replace("#home"); };
+
   S["groups/me"] = () => {
     const me = getMe() || { societies: [] }, f = (n, l, h = "", more = "") => `<label>${l}${h ? ` <small>${h}</small>` : ""}<input name="${n}" value="${esc(me[n])}" maxlength="80" autocomplete="off" ${more}></label>`;
-    page("Who are you on campus?", `<p class="dim">Fill this once and your groups are made for you. It stays on this phone.</p><form>${f("name", "Your name", "", "required")}<label>College<select name="college"><option value="">Choose</option>${opts(A.COLLEGES.map((c) => [c, c]), me.college)}</select></label>${f("programme", "Programme", "for example B.Tech Biotechnology")}<div class="two">${f("from", "Batch from", "", 'type="number" inputmode="numeric" min="1960" max="2100"')}${f("to", "To", "", 'type="number" inputmode="numeric" min="1960" max="2100"')}</div>${f("department", "Department")}${f("lab", "Lab", "(optional)")}<label>Hostel<select name="hostel"><option value="">Day scholar or not listed</option>${opts(HOSTELS.map((h) => [h, h]), me.hostel)}</select></label><label>Societies <small>(one on each line)</small><textarea name="societies">${esc(me.societies.join("\n"))}</textarea></label><p class="err" role="alert"></p><button class="btn main">Make my groups</button></form>`, getMe() ? "#groups" : "#home");
+    page("Who are you on campus?", `<p class="dim">Fill this once and your groups are made for you. It stays on this phone.</p><form>${f("name", "Your name", "", "required")}<label>College<select name="college"><option value="">Choose</option>${opts(A.COLLEGES.map((c) => [c, c]), me.college)}</select></label>${f("programme", "Programme", "for example B.Tech Biotechnology")}<div class="two">${f("from", "Batch from", "", 'type="number" inputmode="numeric" min="1960" max="2100"')}${f("to", "To", "", 'type="number" inputmode="numeric" min="1960" max="2100"')}</div>${f("department", "Department")}${f("lab", "Lab", "(optional)")}<label>Hostel<select name="hostel"><option value="">Day scholar or not listed</option>${opts(HOSTELS.map((h) => [h, h]), me.hostel)}</select></label><label>Societies <small>(one on each line)</small><textarea name="societies">${esc(me.societies.join("\n"))}</textarea></label><p class="err" role="alert"></p><button class="btn main">Make my groups</button></form>`, getMe() ? "#groups" : "#signin");
     onForm((v) => {
-      const m = A.cleanMe(v);
+      const had = getMe(), m = A.cleanMe({ ...v, email: had ? had.email : S.signin.email });
       if (!m) return "Write your name.";
       if (m.from && m.to && m.to < m.from) return "The batch ends before it starts.";
       const more = A.missingGroups(m, db.all("groups"));
       if (!more.length && !db.all("groups").length) return "Fill in at least one of programme, department, college, hostel or society.";
       try { storage.setItem(MEKEY, JSON.stringify(m)); } catch { return "Could not save on this phone."; }
       more.forEach((g, i) => db.put("groups", { id: A.newId("G"), at: Date.now() + i, ...g, members: [m.name] }));
-      if (location.hash === "#groups") S.groups(); else location.hash = "#groups";
+      const next = S.signin.ask ? "#signin/request" : "#groups";
+      S.signin.ask = false;
+      if (location.hash === next) go(); else location.hash = next;
       return "";
     });
   };
@@ -186,9 +231,9 @@
     const g = db.get("groups", id), me = getMe();
     if (!g || !me) { S.groups(); return; }
     if (VIEW.group !== id) Object.assign(VIEW, { group: id, room: "talk", level: 1 });
-    const type = A.TYPES[g.type], rooms = A.rooms(g.type, VIEW.level), all = db.all("groups"), again = () => S["groups/id"](id);
-    if (!rooms.includes(VIEW.room)) VIEW.room = "talk";
-    const room = VIEW.room, may = A.mayWrite(room, VIEW.level), as = VIEW.level === 1 ? me.name : type.levels[VIEW.level - 1];
+    const inside = A.isIn(me, db.all("requests")), level = VIEW.level === 1 && !inside ? 0 : VIEW.level, type = A.TYPES[g.type], rooms = A.rooms(g.type, level), all = db.all("groups"), again = () => S["groups/id"](id);
+    if (!rooms.includes(VIEW.room)) VIEW.room = rooms.includes("talk") ? "talk" : "posts";
+    const room = VIEW.room, may = A.mayWrite(room, level), as = VIEW.level === 1 ? me.name : A.levelName(g.type, VIEW.level);
     let body = "", bind = () => {};
     if (["talk", "posts", "complaints", "staff"].includes(room)) {
       const items = db.all("items").filter((i) => i.group === id && i.room === room && A.seesItem(i, VIEW.level, me.name)), W = { talk: "Write a message", posts: "Write a post: event, brochure, news", complaints: "What is wrong, and where?", staff: "Write to " + type.staff.toLowerCase() };
@@ -197,13 +242,17 @@
         if (may) onForm((v) => { if (!A.text(v.text)) return "Write something first."; if (save("items", { id: A.newId("I"), at: Date.now(), group: id, room, by: as, text: v.text })) again(); return ""; });
         for (const b of app.querySelectorAll("[data-fix]")) b.onclick = () => { const i = db.get("items", b.dataset.fix); db.put("items", { ...i, state: i.state === "fixed" ? "open" : "fixed" }); again(); };
       };
+    } else if (room === "requests") {
+      const list = db.all("requests").filter((r) => r.group === id).sort((a, b) => (a.state !== "waiting") - (b.state !== "waiting"));
+      body = list.length ? list.map((r) => `<div class="card"><b>${esc(r.name)}</b><p class="dim">Student ID ${esc(r.roll)} · asked ${esc(r.by)}</p>${r.state === "waiting" ? `<div class="acts" style="margin-bottom:0"><button class="btn" data-ok="${r.id}">Approve</button><button class="btn stop" data-no="${r.id}">Not mine</button></div>` : `<span class="tag ${r.state === "approved" ? "g" : "s"}">${r.state === "approved" ? "Approved" : "Not confirmed"} · ${esc(r.by)}</span>`}</div>`).join("") : '<p class="dim">No requests.</p>';
+      bind = () => { const set = (rid, state) => { db.put("requests", { ...db.get("requests", rid), state, by: `${as}, ${g.name}`, decided: Date.now() }); toast(state === "approved" ? "Approved. They are in as a member." : "Marked as not confirmed."); again(); }; for (const b of app.querySelectorAll("[data-ok]")) b.onclick = () => set(b.dataset.ok, "approved"); for (const b of app.querySelectorAll("[data-no]")) b.onclick = () => set(b.dataset.no, "refused"); };
     } else if (room === "tasks") {
       const list = db.all("tasks").filter((t) => t.group === id || t.to === id).sort((a, b) => (a.state === "done") - (b.state === "done") || (a.due || "9").localeCompare(b.due || "9"));
       body = `<form><label>New task<input name="title" maxlength="160" required autocomplete="off"></label><div class="two"><label>Who<input name="who" maxlength="60" list="mem" autocomplete="off"></label><label>Due<input name="due" type="date"></label></div><datalist id="mem">${g.members.map((m) => `<option value="${esc(m)}">`).join("")}</datalist><label>Send to another group <small>(optional)</small><select name="to"><option value="">No, keep it in this group</option>${opts(all.filter((x) => x.id !== id).map((x) => [x.id, x.name]), "")}</select></label><p class="err" role="alert"></p><button class="btn main" style="margin-top:12px">Add task</button></form>${list.length ? `<ul class="rows" style="margin-top:16px">${list.map((t) => taskRow(t, id, all)).join("")}</ul>` : ""}`;
       bind = () => { onForm((v) => { if (!A.text(v.title)) return "Write the task."; if (save("tasks", { ...v, id: A.newId("K"), at: Date.now(), group: id })) again(); return ""; }); bindStates(again); };
     } else {
       const rolls = db.all("rolls").filter((r) => r.group === id), p = A.presence(rolls), mine = p.find((x) => x.name === me.name);
-      if (VIEW.level === 1) body = mine ? `<div class="card"><div class="big">${mine.here} of ${mine.of}</div><div>you were present</div></div>` : '<p class="dim">No attendance taken yet.</p>';
+      if (VIEW.level < 2) body = mine ? `<div class="card"><div class="big">${mine.here} of ${mine.of}</div><div>you were present</div></div>` : '<p class="dim">No attendance taken yet.</p>';
       else {
         body = `<form><label>For what?<input name="title" maxlength="80" placeholder="Class, meeting or night roll call" autocomplete="off"></label><p class="dim">Tap everyone who is here.</p><div class="chips" data-roll>${g.members.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(m)}</button>`).join("")}</div><p class="err" role="alert"></p><button class="btn main">Save attendance</button></form><h2>Names</h2><label>One on each line<textarea data-names rows="5">${esc(g.members.join("\n"))}</textarea></label><div class="acts"><button class="btn" data-savenames>Save names</button>${p.length ? '<button class="btn" data-csv2>Excel (CSV)</button>' : ""}</div>${p.length ? `<h2>So far</h2><ul class="rows">${p.map((x) => `<li><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.here} of ${x.of}</span></div></li>`).join("")}</ul>` : ""}`;
         bind = () => {
@@ -216,7 +265,7 @@
         };
       }
     }
-    page(g.name, `<label class="as">Preview as<select data-as>${opts(type.levels.map((l, i) => [String(i + 1), l]), String(VIEW.level))}</select></label><div class="tabs" role="tablist">${rooms.map((r) => `<button role="tab" data-room="${r}" aria-selected="${r === room}">${esc(A.roomName(g.type, r))}</button>`).join("")}</div><p class="dim">${A.ROOMS[room].who}</p>${body}<div class="acts" style="margin-top:30px"><button class="btn stop" data-del>Delete</button></div><p class="dim">Preview on this phone. The levels show how it will work; they do not protect anything yet.</p>`, "#groups");
+    page(g.name, `<label class="as">Preview as<select data-as>${opts(A.levelList(g.type).map((l) => [String(l), A.levelName(g.type, l)]), String(VIEW.level))}</select></label><div class="tabs" role="tablist">${rooms.map((r) => `<button role="tab" data-room="${r}" aria-selected="${r === room}">${esc(A.roomName(g.type, r))}</button>`).join("")}</div>${level === 0 ? '<div class="note">You are not confirmed yet, so only public posts are open. <a href="#groups">What to do</a></div>' : ""}<p class="dim">${A.ROOMS[room].who}</p>${body}<div class="acts" style="margin-top:30px"><button class="btn stop" data-del>Delete</button></div><p class="dim">Preview on this phone. The levels show how it will work; they do not protect anything yet.</p>`, "#groups");
     $("[data-as]").onchange = (e) => { VIEW.level = +e.target.value; again(); };
     for (const b of app.querySelectorAll("[data-room]")) b.onclick = () => { VIEW.room = b.dataset.room; again(); };
     const tabs = $(".tabs"), on = $("[data-room][aria-selected=true]");
@@ -386,7 +435,7 @@
 
   function go() {
     const [path, query = ""] = location.hash.slice(1).split("?"), [a, b] = path.split("/");
-    const f = b ? (b === "new" ? S[a + "/new"] : S[a + "/id"]) : S[a];
+    const f = b ? S[a + "/" + b] || S[a + "/id"] : S[a];
     document.getElementById("pick").hidden = true;
     app.onclick = null;
     (f || S.home)(b, new URLSearchParams(query));

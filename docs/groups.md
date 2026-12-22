@@ -15,6 +15,19 @@
 | Hostel | Resident | Warden | Chief warden | Wardens |
 | Society | Member | Coordinator | Staff counsellor | Coordinators |
 
+## Two ways to sign in
+
+1. **University email** (`@gbpuat.ac.in`, `@gbpuat-tech.ac.in`). A code sent to the address proves who the student is.
+2. **No university email.** The student sends a request with name and student ID to their advisor, warden or wing counsellor, who approves it if they know the student. Until then only public posts are open.
+
+Either way a person comes in as an ordinary member. Higher levels are given only by someone above. A wing counsellor can confirm residents, but does not see the wardens' room or other people's complaints.
+
+The app shows both ways as a preview: no code is sent and no address is checked. The institution has to decide who may approve, who appoints the approvers, and who sees a complaint about a warden.
+
+## Showing it
+
+Open `/app/#example`: a made-up campus kept in memory only, so it never mixes with what is saved on the phone. As Asha, a student without a university email: she waits with only public posts open; **Preview what they see** opens the warden's side; **Approve**; switch back to Resident, and her rooms open. Then compare Complaints and the Wardens' room at each level.
+
 ## Rooms
 
 | Room | Who reads | Who writes |
@@ -30,7 +43,7 @@ A task sent to another group shows in both. That is the link *between* groups; t
 
 ## What it needs to become real
 
-1. **Sign-in**, so a person is who they say.
+1. **Sign-in** that really checks, in the two ways above.
 2. **Someone who confirms levels.** Nobody may choose "Warden" for themselves. A head confirms those in charge; those in charge confirm members.
 3. **A database with access rules on the server** (Supabase tables with row-level security), tested by trying to read what one should not.
 4. **Rules for people's data**: who can read complaints, how long talk and attendance are kept, how to leave, how to report abuse, and a privacy page. Access levels are not encryption: whoever runs the database can technically read it, and people must be told so.

@@ -4,7 +4,7 @@
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {});
   const KEY = "pantnagar-app:v1:";
-  const LISTS = ["reports", "trees", "meals", "bikes", "dues", "groups", "items", "tasks", "rolls"];
+  const LISTS = ["reports", "trees", "meals", "bikes", "dues", "groups", "items", "tasks", "rolls", "requests"];
   A.LISTS = LISTS;
 
   const text = (v, max = 200) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
@@ -44,6 +44,7 @@
     if (!okId(r.group)) return null;
     if (list === "items") return { ...base, group: r.group, room: one(r.room, ["talk", "posts", "complaints", "staff"]), by: text(r.by, 60), text: text(r.text, 1000), state: one(r.state, ["open", "fixed"]) };
     if (list === "tasks") return { ...base, group: r.group, to: okId(r.to) ? r.to : "", title: text(r.title, 160) || "Task", who: text(r.who, 60), due: /^\d{4}-\d\d-\d\d$/.test(r.due) ? r.due : "", state: one(r.state, ["todo", "doing", "done"]) };
+    if (list === "requests") return { ...base, group: r.group, name: text(r.name, 60), roll: text(r.roll, 20), mine: r.mine === true, state: one(r.state, ["waiting", "approved", "refused"]), by: text(r.by, 90), decided: stamp(r.decided) };
     if (list === "rolls") { const all = names(r.names); return { ...base, group: r.group, title: text(r.title, 80), day: /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : "", names: all, present: names(r.present).filter((n) => all.includes(n)) }; }
     return null;
   };
