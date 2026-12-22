@@ -22,7 +22,8 @@
   A.HEALTH = ["Good", "Fair", "Poor"];
   A.BIKE = { repair: "Needs repair", ready: "Ready", out: "Lent out" };
   A.SPECIES = ["Amaltas (Cassia fistula)", "Arjun (Terminalia arjuna)", "Ashoka, tall (Monoon longifolium)", "Banyan (Ficus benghalensis)", "Eucalyptus (Eucalyptus sp.)", "Gulmohar (Delonix regia)", "Jamun (Syzygium cumini)", "Litchi (Litchi chinensis)", "Mango (Mangifera indica)", "Neem (Azadirachta indica)", "Peepal (Ficus religiosa)", "Poplar (Populus deltoides)", "Semal (Bombax ceiba)", "Shisham (Dalbergia sissoo)", "Teak (Tectona grandis)"];
-  A.OFFICES = ["Library", "Hostel", "Mess", "Department", "Sports", "Accounts"];
+  // The signatures on the College of Technology's B.Tech no-dues form.
+  A.OFFICES = ["Parent department", "Other departments of the college", "College library", "Engineering and Technology Society", "Central Computing Facility", "Basic Sciences & Humanities", "Physical Education"];
 
   const place = (p) => (p && num(p.lat, -90, 90) != null && num(p.lng, -180, 180) != null ? { lat: num(p.lat, -90, 90), lng: num(p.lng, -180, 180), name: text(p.name, 80) } : null);
   // Cleans one record. Used for typed input, restored backups and scanned tags alike, so nothing unchecked is ever stored.
@@ -90,6 +91,16 @@
     const need = v.people * v.flush + v.garden * v.gardenRate, reused = Math.min(treated, need);
     return { used, treated, need, reused, saved: used ? reused / used : 0, tank: Math.ceil(reused / 1000), year: (reused * 365) / 1000 };
   };
+
+  // --- Exams: rows are [code, name, date, meeting] ---
+  const plain = (s) => String(s).toUpperCase().replace(/[\s-]/g, "");
+  A.findExams = (rows, query, max = 20) => {
+    const q = plain(query), words = String(query).toLowerCase().trim().split(/\s+/);
+    if (q.length < 2) return [];
+    const byCode = rows.filter((r) => plain(r[0]).includes(q)).sort((a, b) => plain(a[0]).indexOf(q) - plain(b[0]).indexOf(q));
+    return [...byCode, ...rows.filter((r) => !byCode.includes(r) && words.every((w) => r[1].toLowerCase().includes(w)))].slice(0, max);
+  };
+  A.myExams = (rows, codes) => rows.filter((r) => codes.includes(r[0])).sort((a, b) => (a[2] + a[3] < b[2] + b[3] ? -1 : 1));
 
   A.duesState = (d) => { const n = d.steps.length, clear = d.steps.filter((s) => s.state === "clear").length, held = d.steps.filter((s) => s.state === "held").length; return { n, clear, held, all: n > 0 && clear === n }; };
 })();

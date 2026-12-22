@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-vm.runInContext(fs.readFileSync(path.join(root, "campus/app/logic.js"), "utf8"), box);
+for (const f of ["logic.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -73,4 +73,26 @@ test("no dues is complete only when every office has cleared", () => {
 test("GeoJSON has longitude first and only records with a place", () => {
   const g = JSON.parse(A.geojson([{ id: "a", place }, { id: "b", place: null }]));
   assert.equal(g.features.length, 1); assert.deepEqual(g.features[0].geometry.coordinates, [79.49, 29.02]);
+});
+test("exam data is complete, in range and holds no student IDs, rooms or teachers", () => {
+  const E = box.CAMPUS_EXAMS;
+  assert.equal(E.rows.length, 668);
+  for (const [code, name, date, meeting] of E.rows) {
+    assert.match(code, /^[A-Z][A-Z0-9/]+$/); assert.ok(name.length > 3 && !/Deptt|\bDr\b|\d{5}/.test(name), name);
+    assert.ok(date >= "2026-12-28" && date <= "2027-01-13" && new Date(date).getUTCDay() !== 0 && E.times[meeting], code + date);
+  }
+});
+test("exams are found by code however it is typed, and by name", () => {
+  const R = box.CAMPUS_EXAMS.rows, first = (q) => A.findExams(R, q)[0];
+  for (const q of ["TME322", "tme 322", "TME-322"]) assert.deepEqual([...first(q)], ["TME322", "Kinematics of Machines", "2026-12-29", 1]);
+  assert.equal(first("kinematics machines")[0], "TME322");
+  assert.equal(first("BBC218")[0], "AGP218/BBC218");
+  assert.equal(A.findExams(R, "t").length, 0); assert.equal(A.findExams(R, "zzzz").length, 0);
+  assert.equal(A.myExams(R, ["TIT308"]).length, 2);
+  const mine = A.myExams(R, ["TME416", "AECN202", "TIT308"]).map((r) => r[2]); assert.deepEqual([...mine], [...mine].sort());
+});
+test("services link only to known official sites over https, and phone numbers are numbers", () => {
+  const V = box.CAMPUS_SERVICES, hosts = new Set(["gbpuat.ac.in", "ifmspantnagar.org", "auams.gbpuat.org.in", "www.gbpuat-tech.ac.in", "nad.digilocker.gov.in", "scholarships.gov.in", "www.onos.gov.in", "krishikosh.egranth.ac.in", "shodhganga.inflibnet.ac.in"]);
+  for (const [, , u] of [...V.papers, ...V.study, ...V.library, ...V.help, ...V.fees.more, ["", "", V.fees.pay], ["", "", V.fees.steps]]) { const x = new URL(u); assert.ok(x.protocol === "https:" && hosts.has(x.host), u); }
+  for (const [, , n] of [...V.urgent, ...V.phones]) assert.match(n, /^(112|\+?\d{10,13})$/);
 });

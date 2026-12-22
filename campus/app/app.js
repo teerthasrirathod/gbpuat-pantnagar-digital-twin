@@ -92,6 +92,8 @@
     const open = db.all("reports").filter((r) => !r.done).length, count = (l, w) => { const n = db.all(l).length; return n ? `${n} ${n === 1 ? w : w + "s"}` : ""; };
     page("Pantnagar Campus", `<p class="dim">Made by students. Not an official university service.</p>
       <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("../", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
+      <h2>Student services</h2>
+      <ul class="rows">${EX ? link("#exams", "Exam dates", "परीक्षा · Find yours by course code", nextExam(), "g") : ""}${link("#fees", "Fees and receipts", "फीस और रसीद · Pay on the university site")}${link("#papers", "Certificates and forms", "प्रमाण पत्र · Transcript, bonafide, leave, no dues")}${link("#study", "Registration and notices", "रजिस्ट्रेशन · Calendar, holidays, scholarships")}${link("#library", "Library", "पुस्तकालय · Journals and theses")}${link("#help", "Phone numbers and help", "मदद · Hospital, anti-ragging, wardens")}</ul>
       <h2>Tools to try</h2>
       <ul class="rows">${link("#report", "Report a problem", "समस्या बताएं · Bins, lights, Wi-Fi, monkeys", open ? open + " open" : "", "w")}${link("#trees", "Tree tags", "पेड़ · Record a tree, print its QR", count("trees", "tree"))}${link("#food", "Food waste", "खाना · Weigh it, cook the right amount", count("meals", "meal"))}${link("#water", "Water reuse", "पानी · Estimate for one hostel")}${link("#bikes", "Shared bicycles", "साइकिल · Repair, lend, return", count("bikes", "bicycle"))}${link("#dues", "No dues", "नो ड्यूज़ · Demo of a paperless process", "Demo", "w")}</ul>
       <p class="dim">These tools keep what you enter on this phone only.</p>
@@ -99,6 +101,46 @@
     const b = $("#install");
     b.hidden = !installer;
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
+  };
+
+  // --- Student services: the university's own pages, opened outside the app (services.js) -----------------
+  const SV = window.CAMPUS_SERVICES, EX = window.CAMPUS_EXAMS;
+  const OUT = '<div class="note">These open the university\'s own sites. This app never asks for your student ID, password or card. If a page looks different or a link is dead, start from <a href="https://gbpuat.ac.in/" target="_blank" rel="noopener">gbpuat.ac.in</a>.</div>';
+  const site = ([t, s, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><span><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="go" aria-hidden="true">↗</span></a></li>`;
+  const showTel = (n) => (n.length < 5 ? n : n.startsWith("+91") ? n.slice(3, 8) + " " + n.slice(8) : n.startsWith("1800") ? "1800-180-5522" : n.startsWith("05944") ? "05944-" + n.slice(5) : n.slice(0, 5) + " " + n.slice(5));
+  const tel = ([t, s, n]) => `<li><a href="tel:${esc(n)}"><span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span><span class="tag g">${esc(showTel(n))}</span></a></li>`;
+  const ul = (html) => `<ul class="rows">${html}</ul>`;
+  const checked = `<p class="dim">Links and numbers checked on ${SV.checked}.</p>`;
+  S.fees = () => page("Fees and receipts", `${OUT}<a class="btn main" href="${SV.fees.pay}" target="_blank" rel="noopener">Pay fees on the university site ↗</a>
+    <p>Have your student ID ready. The page lists the programmes that can pay today, with last dates. Check your card's payment limit first.</p>
+    <p><b>B.Tech:</b> the university's Student Corner says this link is not for B.Tech students, yet the payment page gives a College of Technology helpline. Call that number before paying.</p>
+    <h2>Your receipt</h2><p>Go on until the page says the payment was successful, then press <b>Print Receipt</b> and save it as a PDF. Note the transaction number too.</p><p><a href="${SV.fees.steps}" target="_blank" rel="noopener">See the six steps in pictures (PDF)</a></p>
+    <h2>Money gone but no receipt?</h2><p>Do not pay again yet. Email your student ID and a screenshot of the bank entry. The university says it normally takes 24 to 48 hours.</p>
+    ${ul(SV.fees.help.map(([c, , m]) => `<li><a href="mailto:${m}?subject=${encodeURIComponent("Fee paid but no receipt")}&body=${encodeURIComponent("Student ID: \nName: \nProgramme and semester: \nAmount and date: \nTransaction number: \n\nThe amount was deducted but the fee receipt was not generated. The bank screenshot is attached.")}"><span><b>Email: ${c}</b><small>${m}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join(""))}
+    <h2>Fee helpline</h2>${ul(SV.fees.help.map(([c, n]) => tel([c, "9:30 am to 5:30 pm", n])).join(""))}<h2>More</h2>${ul(SV.fees.more.map(site).join(""))}${checked}`);
+  S.papers = () => page("Certificates and forms", `${OUT}${ul(SV.papers.map(site).join(""))}<p class="dim">Check every detail before you submit a document request. The university does not allow changes once it is verified.</p>${checked}`);
+  S.study = () => page("Registration and notices", `${OUT}${ul(SV.study.map(site).join(""))}${checked}`);
+  S.library = () => page("Library", `${OUT}${ul(SV.library.map(site).join("") + tel(["Call the library", "", "05944233557"]))}${checked}`);
+  S.help = () => page("Phone numbers and help", `<h2 style="margin-top:8px">Urgent</h2>${ul(SV.urgent.map(tel).join(""))}<h2>University offices</h2>${ul(SV.phones.map(tel).join(""))}<h2>More</h2>${ul(SV.help.map(site).join(""))}${checked}`);
+
+  // Exams: chosen course codes are kept on this phone.
+  const EXKEY = "pantnagar-app:v1:my-exams";
+  const myCodes = () => { try { const v = JSON.parse(storage.getItem(EXKEY)); return Array.isArray(v) ? v.filter((c) => typeof c === "string").slice(0, 40) : []; } catch { return []; } };
+  const dayName = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  function nextExam() { const n = A.myExams(EX.rows, myCodes()).find((r) => r[2] >= today()); return n ? "Next " + dayName(n[2]) : ""; }
+  S.exams = () => {
+    page("Exam dates", `<div class="note">Final exams, ${esc(EX.title)}. Copied from the university's PDF on ${SV.checked}. <b>Rooms are not shown here:</b> open the PDF and search for your student ID. Check notices again the day before.</div>
+      <div class="acts"><a class="btn" href="${esc(EX.source)}" target="_blank" rel="noopener">Official PDF ↗</a><a class="btn" href="https://gbpuat.ac.in/student_corner/index.html" target="_blank" rel="noopener">Notices ↗</a></div>
+      <label>Course code or name<input type="search" data-q placeholder="TME322 or Machines" autocomplete="off" autocapitalize="characters"></label><div data-found></div><h2>My exams</h2><div data-mine></div>`);
+    const line = (r, on) => `<li><div class="row"><span><b>${esc(r[0])}</b><small>${esc(r[1])}</small><small><b>${dayName(r[2])}, ${esc(EX.times[r[3]].replace(/^0/, "").replace("12:00 NOON", "12 noon").replace(/:00/g, ""))}</b></small></span><button class="btn${on ? " stop" : ""}" data-code="${esc(r[0])}">${on ? "Remove" : "Add"}</button></div></li>`;
+    const q = $("[data-q]"), draw = () => {
+      const mine = myCodes(), hit = A.findExams(EX.rows, q.value), my = A.myExams(EX.rows, mine);
+      $("[data-found]").innerHTML = hit.length ? ul(hit.map((r) => line(r, mine.includes(r[0]))).join("")) : q.value.trim().length > 1 ? '<p class="dim">Not found. Try only the letters and numbers of the code, or look in the PDF.</p>' : "";
+      $("[data-mine]").innerHTML = my.length ? ul(my.map((r) => line(r, true)).join("")) : '<p class="dim">Search for a course above and press Add.</p>';
+    };
+    q.oninput = draw;
+    app.onclick = (e) => { const b = e.target.closest("[data-code]"); if (!b) return; const c = b.dataset.code, m = myCodes(); try { storage.setItem(EXKEY, JSON.stringify(m.includes(c) ? m.filter((x) => x !== c) : [...m, c])); } catch { toast("Could not save on this phone."); } draw(); };
+    draw();
   };
 
   const RCOLS = [["ID", (r) => r.id], ["Date", (r) => new Date(r.at).toISOString()], ["Problem", (r) => A.KINDS[r.kind][0]], ["Detail", (r) => r.detail], ["Note", (r) => r.note], ...PLACE_COLS, ["Status", (r) => (r.done ? "Fixed" : "Open")]];
@@ -218,11 +260,11 @@
   const DCOLS = [["Name", (r) => r.name], ["ID", (r) => r.roll], ["Started", (r) => new Date(r.at).toISOString()], ["Cleared", (r) => { const s = A.duesState(r); return `${s.clear} of ${s.n}`; }], ["Held by", (r) => r.steps.filter((s) => s.state === "held").map((s) => s.office + (s.why ? ": " + s.why : "")).join("; ")]];
   S.dues = () => {
     const all = db.all("dues");
-    page("No dues", `${DEMO}<p>One request goes to every office at once. The student sees which office is waiting and why.</p><a class="btn main" href="#dues/new">Start a demo request</a>${rows(all.map((d) => { const s = A.duesState(d); return link("#dues/" + d.id, d.name, d.roll || d.id, s.held ? `${s.held} on hold` : `${s.clear} of ${s.n}`, s.held ? "s" : s.all ? "g" : "w"); }), "No requests yet.")}${exportBar("dues")}`);
+    page("No dues", `${DEMO}<p>For the real form, see <a href="#papers">Certificates and forms</a>.</p><p>One request goes to every office at once. The student sees which office is waiting and why.</p><a class="btn main" href="#dues/new">Start a demo request</a>${rows(all.map((d) => { const s = A.duesState(d); return link("#dues/" + d.id, d.name, d.roll || d.id, s.held ? `${s.held} on hold` : `${s.clear} of ${s.n}`, s.held ? "s" : s.all ? "g" : "w"); }), "No requests yet.")}${exportBar("dues")}`);
     bindExport("dues", "no-dues-demo", DCOLS);
   };
   S["dues/new"] = () => {
-    page("Demo request", `${DEMO}<form><label>Name <small>(a made-up one is fine)</small><input name="name" maxlength="80" required autocomplete="off"></label><label>Student ID <small>(optional)</small><input name="roll" maxlength="30" autocomplete="off"></label><label>Offices, one on each line<textarea name="offices" rows="6">${A.OFFICES.join("\n")}</textarea></label><p class="dim">This list is an example. Replace it with the real offices from the paper form.</p><p class="err" role="alert"></p><button class="btn main">Start</button></form>`, "#dues");
+    page("Demo request", `${DEMO}<form><label>Name <small>(a made-up one is fine)</small><input name="name" maxlength="80" required autocomplete="off"></label><label>Student ID <small>(optional)</small><input name="roll" maxlength="30" autocomplete="off"></label><label>Offices, one on each line<textarea name="offices" rows="6">${A.OFFICES.join("\n")}</textarea></label><p class="dim">These are the signatures on the College of Technology form for B.Tech. Change them for other colleges.</p><p class="err" role="alert"></p><button class="btn main">Start</button></form>`, "#dues");
     onForm((f) => { const steps = [...new Set(f.offices.split("\n").map((s) => s.trim()).filter(Boolean))].map((office) => ({ office, state: "waiting" })); if (!A.text(f.name)) return "Write a name."; if (!steps.length) return "Add at least one office."; const d = { id: A.newId("D"), at: Date.now(), name: f.name, roll: f.roll, steps }; if (save("dues", d)) location.hash = "#dues/" + d.id; return ""; });
   };
   S["dues/id"] = (id) => {
@@ -252,7 +294,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Student services are links to the university's own sites, and exam dates are copied from its PDF. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
@@ -264,6 +306,7 @@
     const [path, query = ""] = location.hash.slice(1).split("?"), [a, b] = path.split("/");
     const f = b ? (b === "new" ? S[a + "/new"] : S[a + "/id"]) : S[a];
     document.getElementById("pick").hidden = true;
+    app.onclick = null;
     (f || S.home)(b, new URLSearchParams(query));
     scrollTo(0, 0);
     if (go.ran) { const h = $("h1"); if (h) h.focus({ preventScroll: true }); }
