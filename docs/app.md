@@ -23,6 +23,27 @@ Themes from the university's competition notice of October 2026. "Plan" means th
 
 The tuk-tuk radar is outside the 12 themes and is the only part that shares live data between phones.
 
+## Against the competition notice (pages 3 and 4)
+
+The notice gives 20 October 2026 as the last date. That date has passed; no extension has been verified, and nothing here assumes the project is still eligible or was entered. The notice also asks for teams of 3 to 5 students.
+
+| Criterion | What supports it today | What is missing |
+| --- | --- | --- |
+| Innovativeness | Campus twin with simulation and budgets, a live tuk-tuk trial, tree tags that carry their own record | A check of similar projects elsewhere |
+| Feasibility | The software runs and is tested | Field tests, Wi-Fi and light measurements, any university office taking part |
+| Replicability | Built from open data by one pipeline; the app needs no server | Never tried on a second campus; no LICENSE file, so others have no clear right to reuse the code |
+| Cost-effectiveness | No hosting cost at trial size; every plan has a cost estimate | Quotations, and one measured saving |
+
+| Suggested proposal part | In [add-value-proposal.md](add-value-proposal.md) |
+| --- | --- |
+| Title, problem, objectives | Written |
+| Proposed solution | Written before this app; says the tool serves "every suggested theme", which was not true. Use the table above |
+| Methodology | Written, but its weeks have passed. Add the tuk-tuk field test |
+| Estimated budget | Draft, 1,82,600 rupees; rates not checked against quotations |
+| Expected outcomes | Written; they are simulation results, not measurements |
+| Sustainability and replicability | Written; claims an MIT licence that is not in the repository |
+| Team details | **Blank** |
+
 ## How it works
 
 - `logic.js`: storage, cleaning of every record, calculations. `app.js`: screens. `sw.js`: opening without internet. The map and place names come from `campus/tuktuk`.
