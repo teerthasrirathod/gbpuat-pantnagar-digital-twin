@@ -23,6 +23,7 @@ Most of the base data comes from open sources, and fixing the source fixes the t
 | 3D viewer and street view | `campus/js/campus.js` |
 | Plan mode (tools, 3D items, panels, report) | `campus/js/plan.js` |
 | Tuk-tuk radar (sync, light map, student and driver screens) | `campus/tuktuk`, `tools/tuktuk_site.mjs` |
+| Campus app (reports, trees, food, water, bicycles, no dues) | `campus/app`, `tools/app_site.mjs` |
 
 Build and run:
 

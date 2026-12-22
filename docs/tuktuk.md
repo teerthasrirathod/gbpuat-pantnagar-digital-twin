@@ -1,8 +1,8 @@
 # Tuk-tuk radar
 
-## Switch on the live connection
+## The live connection
 
-Until this is done the pages work, but only tabs of the same browser see each other, and the status says "Not live yet".
+Connected since 22 December 2026. These steps are for a copy of the project or a new Supabase project. Without them only tabs of the same browser see each other, and the status says "Not live yet".
 
 1. Make a free project at [supabase.com](https://supabase.com). Region: Mumbai (`ap-south-1`). No tables are needed.
 2. In the project, copy two values: the **Project URL** (`https://xxxx.supabase.co`) and the **publishable** key (`sb_publishable_...`, or the older `anon` key). Never the secret or `service_role` key: the build stops if it finds one.

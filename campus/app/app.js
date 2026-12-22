@@ -1,0 +1,277 @@
+/* Pantnagar Campus app: the screens. Calculations and storage are in logic.js; the map comes from ../tuktuk. */
+(() => {
+  "use strict";
+  const A = window.CampusApp, app = document.getElementById("app"), $ = (s, r = app) => r.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  let storage;
+  try { storage = window.localStorage; storage.getItem("x"); } catch { storage = { getItem: () => null, setItem() { throw new Error("no storage"); } }; }
+  const db = A.createStore(storage), web = /^http/.test(location.protocol);
+  const day = (t) => (t ? new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
+  const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const n0 = (v) => Math.round(v).toLocaleString("en-IN");
+  const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  const LOCAL = '<div class="note">Trial version. What you enter stays on this phone. Nobody at the university receives it.</div>';
+
+  let toastT = 0;
+  const toast = (s) => { const t = document.getElementById("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500); };
+  const save = (list, r) => { const ok = db.put(list, r); toast(ok ? "Saved on this phone" : "Could not save. This browser is blocking storage or it is full."); return ok; };
+  const page = (title, html, back = "#home") => { app.innerHTML = `<div class="head${back ? "" : " home"}">${back ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1></div>${html}`; };
+  const rows = (items, empty) => (items.length ? `<ul class="rows">${items.join("")}</ul>` : `<p class="dim">${empty}</p>`);
+  const link = (href, title, sub, tag = "", cls = "") => `<li><a href="${esc(href)}"><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${tag ? `<span class="tag ${cls}">${esc(tag)}</span>` : '<span class="go" aria-hidden="true">›</span>'}</a></li>`;
+  const opts = (list, on) => list.map((v) => `<option value="${esc(v[0])}"${v[0] === on ? " selected" : ""}>${esc(v[1])}</option>`).join("");
+  function download(name, type, body) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  async function share(title, body) {
+    try { if (navigator.share) { await navigator.share({ title, text: body }); return; } await navigator.clipboard.writeText(body); toast("Copied. Paste it in a message."); } catch (e) { if (e.name !== "AbortError") toast("Sharing did not work on this phone."); }
+  }
+  // Two taps to delete, on the same button, instead of a dialog.
+  const removeBtn = (b, fn) => { b.onclick = () => { if (b.dataset.sure) fn(); else { b.dataset.sure = 1; b.textContent = "Tap again to delete"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Delete"; }, 3500); } }; };
+
+  // --- Choosing a place: search, own location or a tap on the map ------------------------------------
+  let map = null, loading = null;
+  const mapData = () => (loading = loading || new Promise((res, rej) => { if (window.CAMPUS) { res(window.CAMPUS); return; } const s = document.createElement("script"); s.src = "../tuktuk/campus-lite.js"; s.onload = () => res(window.CAMPUS); s.onerror = () => { loading = null; rej(new Error("The map could not be loaded.")); }; document.head.append(s); }));
+  async function openMap({ at = null, pins = [], choose = true }) {
+    const box = document.getElementById("pick");
+    let D; try { D = await mapData(); } catch (e) { toast(e.message); return null; }
+    if (!map) {
+      box.innerHTML = '<canvas aria-label="Campus map"></canvas><div class="pins"></div><div class="top"><input type="search" placeholder="Search a bhawan, college or place" aria-label="Search places" autocomplete="off"><ul class="rows" hidden></ul></div><div class="bot"><div data-t></div><div class="acts"><button class="btn" data-c>Close</button><button class="btn" data-me>Where I am</button><button class="btn main" data-ok>Use this</button></div></div>';
+      box.hidden = false;
+      map = window.TukTuk.createLightMap($("canvas", box), D);
+    } else { box.hidden = false; dispatchEvent(new Event("resize")); }
+    const geo = map.geo, T = $("[data-t]", box), input = $("input", box), list = $("ul", box), ok = $("[data-ok]", box), layer = $(".pins", box);
+    let cur = null, on = true;
+    const before = document.activeElement;
+    const set = (x, z, name) => { const [lat, lng] = geo.toLL(x, z); cur = { x, z, lat, lng, name: name || geo.placeName(x, z) }; T.textContent = cur.name; ok.disabled = false; };
+    $(".top", box).hidden = !choose; ok.hidden = !choose; input.value = ""; list.hidden = true; ok.disabled = true;
+    T.textContent = choose ? "Tap the map where it is" : `${pins.length} on the map`;
+    const show = pins.filter((p) => p.place).map((p) => { const [x, z] = geo.toXZ(p.place.lat, p.place.lng); return { x, z, old: p.old }; });
+    layer.replaceChildren();
+    const els = show.map((p) => { const d = document.createElement("div"); d.className = "pin" + (p.old ? " old" : ""); layer.append(d); return d; }), mine = document.createElement("div");
+    mine.className = "pin"; mine.hidden = true; layer.append(mine);
+    const put = (el, p) => { const s = p && map.project(p.x, p.z); el.hidden = !s; if (s) el.style.transform = `translate(${s[0]}px,${s[1]}px) rotate(-45deg)`; };
+    (function loop() { if (!on) return; els.forEach((el, i) => put(el, show[i])); put(mine, cur); requestAnimationFrame(loop); })();
+    if (at) { const [x, z] = geo.toXZ(at.lat, at.lng); set(x, z, at.name); map.focus({ x, z, dist: 900 }); } else map.focus(show[0] ? { ...show[0], dist: 1500 } : { x: -330, z: -250, dist: 2300 });
+    return new Promise((res) => {
+      const end = (v) => { on = false; box.hidden = true; removeEventListener("keydown", key); if (before && before.focus) before.focus(); res(v); };
+      const key = (e) => { if (e.key === "Escape") end(null); };
+      addEventListener("keydown", key);
+      map.onTap((x, z) => { if (choose && on) set(x, z); });
+      input.oninput = () => {
+        const q = input.value.trim().toLowerCase().replace(/bhavan/g, "bhawan"), hit = q ? geo.places.filter((p) => p.name.toLowerCase().replace(/bhavan/g, "bhawan").includes(q)).slice(0, 8) : [];
+        list.hidden = !hit.length;
+        list.innerHTML = hit.map((p, i) => `<li><button class="row" data-i="${i}">${esc(p.name)}</button></li>`).join("");
+        list.onclick = (e) => { const p = hit[(e.target.closest("[data-i]") || { dataset: {} }).dataset.i]; if (p) { set(p.x, p.z, p.name); map.focus({ x: p.x, z: p.z, dist: 700 }); list.hidden = true; input.blur(); } };
+      };
+      $("[data-me]", box).onclick = () => {
+        if (!navigator.geolocation) { T.textContent = "This phone gives no location. Tap the map."; return; }
+        T.textContent = "Finding you…";
+        navigator.geolocation.getCurrentPosition((p) => { if (!on) return; const { latitude: a, longitude: o } = p.coords; if (!geo.inside(a, o)) { T.textContent = "You are outside Pantnagar. Tap the map."; return; } const [x, z] = geo.toXZ(a, o); if (choose) set(x, z); map.focus({ x, z, dist: 700 }); if (!choose) T.textContent = "You are here"; }, () => { T.textContent = "Location not available. Tap the map."; }, { enableHighAccuracy: true, timeout: 12000 });
+      };
+      $("[data-c]", box).onclick = () => end(null);
+      ok.onclick = () => end(cur && { lat: +cur.lat.toFixed(6), lng: +cur.lng.toFixed(6), name: cur.name });
+    });
+  }
+  const placeField = (p) => `<label>Where<button type="button" class="btn" data-where style="width:100%;justify-content:flex-start;margin-top:5px;min-height:52px">${esc(p ? p.name || "Chosen on the map" : "Choose on the map")}</button></label>`;
+  const bindPlace = (state) => { $("[data-where]").onclick = async (e) => { const b = e.currentTarget, p = await openMap({ at: state.place }); if (p) { state.place = p; b.textContent = p.name; } }; };
+  const onForm = (fn) => { $("form").onsubmit = (e) => { e.preventDefault(); const err = $(".err"), msg = fn(Object.fromEntries(new FormData(e.target))); if (msg) { err.textContent = msg; err.scrollIntoView({ block: "center" }); } }; };
+  const exportBar = (list) => (db.all(list).length ? `<div class="acts noprint"><button class="btn" data-map>Show on the map</button><button class="btn" data-csv>Excel (CSV)</button>${list === "meals" || list === "dues" ? "" : '<button class="btn" data-geo>Map file (GeoJSON)</button>'}</div>` : "");
+  const bindExport = (list, name, cols, old = () => false) => {
+    const all = db.all(list), m = $("[data-map]"), c = $("[data-csv]"), g = $("[data-geo]");
+    if (m) { m.hidden = !all.some((r) => r.place); m.onclick = () => openMap({ choose: false, pins: all.filter((r) => r.place).map((r) => ({ place: r.place, old: old(r) })) }); }
+    if (c) c.onclick = () => download(name + ".csv", "text/csv", A.csv(db.all(list), cols));
+    if (g) { g.hidden = !all.some((r) => r.place); g.onclick = () => download(name + ".geojson", "application/geo+json", A.geojson(db.all(list))); }
+  };
+  const PLACE_COLS = [["Place", (r) => r.place && r.place.name], ["Latitude", (r) => r.place && r.place.lat], ["Longitude", (r) => r.place && r.place.lng]];
+
+  // --- Screens ---------------------------------------------------------------------------------------
+  const S = {};
+  S.home = () => {
+    const open = db.all("reports").filter((r) => !r.done).length, count = (l, w) => { const n = db.all(l).length; return n ? `${n} ${n === 1 ? w : w + "s"}` : ""; };
+    page("Pantnagar Campus", `<p class="dim">Made by students. Not an official university service.</p>
+      <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("../", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
+      <h2>Tools to try</h2>
+      <ul class="rows">${link("#report", "Report a problem", "समस्या बताएं · Bins, lights, Wi-Fi, monkeys", open ? open + " open" : "", "w")}${link("#trees", "Tree tags", "पेड़ · Record a tree, print its QR", count("trees", "tree"))}${link("#food", "Food waste", "खाना · Weigh it, cook the right amount", count("meals", "meal"))}${link("#water", "Water reuse", "पानी · Estimate for one hostel")}${link("#bikes", "Shared bicycles", "साइकिल · Repair, lend, return", count("bikes", "bicycle"))}${link("#dues", "No dues", "नो ड्यूज़ · Demo of a paperless process", "Demo", "w")}</ul>
+      <p class="dim">These tools keep what you enter on this phone only.</p>
+      <div class="acts"><a class="btn" href="#about">What is real</a><a class="btn" href="#backup">Backup</a><button class="btn" id="install" hidden>Install the app</button></div>`, "");
+    const b = $("#install");
+    b.hidden = !installer;
+    b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
+  };
+
+  const RCOLS = [["ID", (r) => r.id], ["Date", (r) => new Date(r.at).toISOString()], ["Problem", (r) => A.KINDS[r.kind][0]], ["Detail", (r) => r.detail], ["Note", (r) => r.note], ...PLACE_COLS, ["Status", (r) => (r.done ? "Fixed" : "Open")]];
+  const reportText = (r) => `${A.KINDS[r.kind][0]}${r.detail ? " (" + r.detail + ")" : ""}\n${r.place ? `${r.place.name}\nhttps://www.openstreetmap.org/?mlat=${r.place.lat}&mlon=${r.place.lng}#map=18/${r.place.lat}/${r.place.lng}\n` : ""}${r.note ? r.note + "\n" : ""}${day(r.at)}`;
+  S.report = () => {
+    const all = db.all("reports");
+    page("Report a problem", `${LOCAL}<a class="btn main" href="#report/new">New report</a><h2>On this phone</h2>${rows(all.map((r) => link("#report/" + r.id, A.KINDS[r.kind][0], `${r.place ? r.place.name : "No place"} · ${day(r.at)}`, r.done ? "Fixed" : "Open", r.done ? "g" : "w")), "No reports yet.")}${exportBar("reports")}`);
+    bindExport("reports", "pantnagar-reports", RCOLS, (r) => r.done);
+  };
+  S["report/new"] = () => {
+    const st = { kind: "", place: null };
+    page("New report", `<form><div class="chips" role="group" aria-label="What is wrong?">${Object.entries(A.KINDS).map(([k, [en, hi]]) => `<button type="button" data-k="${k}" aria-pressed="false">${en}<br><small>${hi}</small></button>`).join("")}</div><div class="note" data-bite hidden>Bitten or scratched? Wash the wound with soap and running water for 15 minutes and go to a hospital straight away. Do not feed or chase the animal.</div>${placeField(null)}<label><span data-dl>Detail</span> <small>(optional)</small><input name="detail" maxlength="60"></label><label>Note <small>(optional)</small><textarea name="note" maxlength="400"></textarea></label><p class="err" role="alert"></p><button class="btn main">Save report</button></form>`, "#report");
+    const ASK = { wifi: "Building, floor and speed", animal: "Which animal, and how many", light: "Pole number", bike: "Colour or make", waste: "Type of waste" };
+    $(".chips").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; st.kind = b.dataset.k; for (const o of app.querySelectorAll("[data-k]")) o.setAttribute("aria-pressed", o === b); $("[data-dl]").textContent = ASK[st.kind] || "Detail"; $("[data-bite]").hidden = st.kind !== "animal"; };
+    bindPlace(st);
+    onForm((f) => { if (!st.kind) return "Choose what is wrong."; if (!st.place) return "Choose where it is."; const r = { ...f, ...st, id: A.newId("R"), at: Date.now() }; if (save("reports", r)) location.hash = "#report/" + r.id; return ""; });
+  };
+  S["report/id"] = (id) => {
+    const r = db.get("reports", id);
+    if (!r) { S.report(); return; }
+    page(A.KINDS[r.kind][0], `<div class="card"><b>${esc(r.place ? r.place.name : "No place")}</b><p>${esc(r.detail)}</p><p>${esc(r.note)}</p><p class="dim">${day(r.at)} · ${r.id} · ${r.done ? "Fixed " + day(r.done) : "Open"}</p></div><p class="dim">Saving does not send this to anyone. To tell someone, share it.</p><div class="acts"><button class="btn" data-share>Share</button><button class="btn" data-map>Map</button><button class="btn" data-done>${r.done ? "Open again" : "Mark as fixed"}</button><button class="btn stop" data-del>Delete</button></div>`, "#report");
+    $("[data-share]").onclick = () => share("Campus problem", reportText(r));
+    $("[data-map]").onclick = () => openMap({ choose: false, pins: [{ place: r.place }] });
+    $("[data-done]").onclick = () => { save("reports", { ...r, done: r.done ? 0 : Date.now() }); S["report/id"](id); };
+    removeBtn($("[data-del]"), () => { db.remove("reports", id); location.hash = "#report"; });
+  };
+
+  const TCOLS = [["Tag", (r) => r.id], ["Date", (r) => new Date(r.at).toISOString()], ["Species", (r) => r.species], ["Girth cm", (r) => r.girth], ["Height m", (r) => r.height], ["Health", (r) => r.health], ["Note", (r) => r.note], ...PLACE_COLS];
+  const treeCard = (t) => `<div class="card"><b>${esc(t.species || "Species not recorded")}</b><p>${[t.girth && `Girth ${t.girth} cm`, t.height && `Height ${t.height} m`, "Health: " + t.health].filter(Boolean).join(" · ")}</p>${t.note ? `<p>${esc(t.note)}</p>` : ""}<p class="dim">Tag ${esc(t.id)}${t.place && t.place.name ? " · " + esc(t.place.name) : ""}${t.at ? " · " + day(t.at) : ""}</p></div>`;
+  S.trees = () => {
+    const all = db.all("trees");
+    page("Tree tags", `${LOCAL}<a class="btn main" href="#trees/new">Record a tree</a><h2>On this phone</h2>${rows(all.map((t) => link("#trees/" + t.id, t.species || "Species not recorded", `${t.id} · ${t.place ? t.place.name : "No place"}`, t.health, t.health === "Good" ? "g" : t.health === "Fair" ? "w" : "s")), "No trees yet.")}${exportBar("trees")}`);
+    bindExport("trees", "pantnagar-trees", TCOLS);
+  };
+  S["trees/new"] = () => {
+    const st = { place: null };
+    page("Record a tree", `<form><label>Species<input name="species" maxlength="80" list="sp" autocomplete="off"></label><datalist id="sp">${A.SPECIES.map((s) => `<option value="${esc(s)}">`).join("")}</datalist><p class="dim">Not sure? Leave it empty and ask a botanist.</p><div class="two"><label>Girth, cm <small>at chest height</small><input name="girth" type="number" inputmode="decimal" min="1" max="3000" step="any"></label><label>Height, m <small>estimate</small><input name="height" type="number" inputmode="decimal" min="0.1" max="80" step="any"></label></div><label>Health<select name="health">${opts(A.HEALTH.map((h) => [h, h]), "Good")}</select></label>${placeField(null)}<label>Note <small>(optional)</small><textarea name="note" maxlength="400"></textarea></label><p class="err" role="alert"></p><button class="btn main">Save tree</button></form>`, "#trees");
+    bindPlace(st);
+    onForm((f) => { if (!st.place) return "Choose where the tree is."; const t = { ...f, ...st, id: A.newId("T"), at: Date.now() }; if (save("trees", t)) location.hash = "#trees/" + t.id; return ""; });
+  };
+  const qr = (url) => { const q = window.qrcode(0, "M"); q.addData(url); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</div>`; };
+  S["trees/id"] = (id) => {
+    const t = db.get("trees", id);
+    if (!t) { S.trees(); return; }
+    page("Tree " + t.id, `${treeCard(t)}${qr(location.href.replace(/#.*$/, "") + A.tagHash(t))}<p class="dim noprint">The QR holds the record itself, so any phone can read it. If the record changes, print a new tag.</p><div class="acts noprint"><button class="btn" data-print>Print the tag</button><button class="btn" data-map>Map</button><button class="btn stop" data-del>Delete</button></div>`, "#trees");
+    $("[data-print]").onclick = () => print();
+    $("[data-map]").onclick = () => openMap({ choose: false, pins: [{ place: t.place }] });
+    removeBtn($("[data-del]"), () => { db.remove("trees", id); location.hash = "#trees"; });
+  };
+  S.tag = (_, q) => {
+    const t = A.readTag(q);
+    if (!t) { page("Tree tag", "<p>This tag could not be read.</p>"); return; }
+    const have = db.get("trees", t.id);
+    page("Tree " + t.id, `${treeCard(t)}<p class="dim">Read from the tag. Recorded by a student, not checked by the university.</p><div class="acts">${t.place ? '<button class="btn" data-map>Map</button>' : ""}${have ? "" : '<button class="btn" data-keep>Keep on this phone</button>'}</div>`);
+    if (t.place) $("[data-map]").onclick = () => openMap({ choose: false, pins: [{ place: t.place }] });
+    if (!have) $("[data-keep]").onclick = () => { if (save("trees", t)) location.hash = "#trees/" + t.id; };
+  };
+
+  const FCOLS = [["Date", (r) => r.day], ["Mess", (r) => r.mess], ["Meal", (r) => r.meal], ["People", (r) => r.people], ["Cooked kg", (r) => r.cooked], ["Left in pots kg", (r) => r.left], ["Plate waste kg", (r) => r.plate], ["Waste per person g", (r) => Math.round(((r.left + r.plate) * 1000) / r.people)]];
+  S.food = () => {
+    const all = db.all("meals").sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.at - a.at)), messes = [...new Set(all.map((m) => m.mess))], pick = messes.includes(S.food.mess) ? S.food.mess : messes[0], mine = all.filter((m) => m.mess === pick), s = A.foodStats(mine.slice(0, 21));
+    page("Food waste", `${LOCAL}<a class="btn main" href="#food/new">Add a meal</a>${s ? `${messes.length > 1 ? `<label>Mess<select data-mess>${opts(messes.map((m) => [m, m || "No name"]), pick)}</select></label>` : ""}<div class="card"><div class="big">${n0(s.gramsEach)} g</div><div>wasted per person, per meal</div><p class="dim">${Math.round(s.share * 100)}% of what was cooked · ${n0(s.waste)} kg in ${s.meals} ${s.meals === 1 ? "meal" : "meals"}${messes.length > 1 ? " · " + esc(pick) : ""}</p></div><h2>How much to cook next</h2><label>People expected<input type="number" inputmode="numeric" min="1" max="20000" data-exp value="${mine[0].people}"></label><p><b data-kg></b> <span class="dim">What people took on average, plus 5%. Based on ${s.meals} ${s.meals === 1 ? "meal, so treat it as a rough guide" : "meals"}.</span></p><h2>Meals</h2>` : ""}${rows(all.map((m) => `<li><div class="row"><span><b>${esc(m.meal)}${m.mess ? " · " + esc(m.mess) : ""}</b><small>${esc(m.day)} · ${n0(m.people)} people · ${n0(((m.left + m.plate) * 1000) / m.people)} g each</small></span><button class="btn stop" data-del="${m.id}">Delete</button></div></li>`), "Weigh what is left in the pots and what comes back on plates.")}${exportBar("meals")}`);
+    bindExport("meals", "pantnagar-food", FCOLS);
+    for (const b of app.querySelectorAll("[data-del]")) removeBtn(b, () => { db.remove("meals", b.dataset.del); S.food(); });
+    if (!s) return;
+    const sel = $("[data-mess]"), exp = $("[data-exp]"), calc = () => { const k = A.cookFor(mine.slice(0, 21), A.num(exp.value, 1, 20000)); $("[data-kg]").textContent = k ? `Cook about ${n0(k)} kg.` : ""; };
+    if (sel) sel.onchange = () => { S.food.mess = sel.value; S.food(); };
+    exp.oninput = calc; calc();
+  };
+  S["food/new"] = () => {
+    const last = db.all("meals")[0] || {}, f = (n, l, h = "") => `<label>${l}${h ? ` <small>${h}</small>` : ""}<input name="${n}" type="number" inputmode="decimal" min="0" step="any" required></label>`;
+    page("Add a meal", `<form><label>Mess<input name="mess" maxlength="60" value="${esc(last.mess)}" required></label><div class="two"><label>Date<input name="day" type="date" value="${today()}" max="${today()}" required></label><label>Meal<select name="meal">${opts(["Breakfast", "Lunch", "Dinner"].map((m) => [m, m]), "Lunch")}</select></label></div><div class="two">${f("people", "People who ate")}${f("cooked", "Cooked, kg")}${f("left", "Left in pots, kg")}${f("plate", "Plate waste, kg")}</div><p class="err" role="alert"></p><button class="btn main">Save meal</button></form>`, "#food");
+    onForm((v) => { const m = { ...v, id: A.newId("F"), at: Date.now() }; if (!A.clean("meals", m)) return "Check the numbers: people and cooked must be more than 0, and waste cannot be more than what was cooked."; if (save("meals", m)) { S.food.mess = A.text(v.mess, 60); location.hash = "#food"; } return ""; });
+  };
+
+  S.water = () => {
+    const W = A.WATER, f = (n, l, h = "") => `<label>${l}${h ? ` <small>${h}</small>` : ""}<input name="${n}" type="number" inputmode="decimal" min="0" step="any" value="${W[n]}"></label>`;
+    page("Water reuse", `<div class="note">A planning estimate, not a measurement. Nothing is installed. Read the hostel's water meter before spending money.</div><label>Hostel<select data-h><option value="">Enter the numbers myself</option></select></label><form><div class="two">${f("people", "Residents")}${f("perPerson", "Water used", "litres a person a day")}</div><div class="card" aria-live="polite"><div class="big" data-save></div><div>less fresh water</div><p data-out></p></div><h2>Assumptions</h2><div class="two">${f("greyShare", "Bath and wash water", "% of use")}${f("recover", "Recovered after treatment", "%")}${f("flush", "Toilet flushing", "litres a person a day")}${f("garden", "Garden", "square metres")}${f("gardenRate", "Garden water", "litres a sq m a day")}</div></form><p class="dim">135 litres a person a day is a common Indian design figure for homes with sewers. The other values are starting guesses: change them to what you measure. Reuse only for flushing and gardens, never for drinking, cooking or washing, and have the treated water tested.</p>`);
+    const form = $("form"), calc = () => { const v = {}; for (const [k, x] of new FormData(form)) v[k] = A.num(x, 0, /Share|recover/.test(k) ? 100 : 1e6, 0); const r = A.water(v); $("[data-save]").textContent = Math.round(r.saved * 100) + "%"; $("[data-out]").textContent = `Uses ${n0(r.used)} litres a day. About ${n0(r.treated)} litres could be treated; flushing and the garden need ${n0(r.need)}. Reusing ${n0(r.reused)} litres a day saves about ${n0(r.year)} thousand litres a year and needs a tank of about ${r.tank} thousand litres.`; };
+    form.oninput = calc; form.onsubmit = (e) => e.preventDefault(); calc();
+    mapData().then((D) => {
+      const sel = app.querySelector("[data-h]");
+      if (!sel || !form.isConnected) return;
+      const area = (p) => { let s = 0; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length; s += p[i] * p[j + 1] - p[j] * p[i + 1]; } return Math.abs(s / 2); };
+      // Residents from floor area at 12 square metres each, the same rule the Sandbox uses.
+      const hs = D.buildings.filter((b) => b.t === "hostel" && b.n && b.f).map((b) => ({ n: b.n, p: Math.round((area(b.r[0]) * b.f) / 12 / 10) * 10 })).filter((h) => h.p >= 50).sort((a, b) => a.n.localeCompare(b.n));
+      sel.insertAdjacentHTML("beforeend", hs.map((h) => `<option value="${h.p}">${esc(h.n)} (about ${h.p})</option>`).join(""));
+      sel.onchange = () => { if (sel.value) { form.people.value = sel.value; calc(); toast("Residents guessed from the floor area. Correct it if you know."); } };
+    }).catch(() => {});
+  };
+
+  const BCOLS = [["Bicycle", (r) => r.id], ["State", (r) => A.BIKE[r.state]], ["Lent to", (r) => r.who], ["Since", (r) => (r.since ? new Date(r.since).toISOString() : "")], ["Trips", (r) => r.trips], ["Note", (r) => r.note], ...PLACE_COLS];
+  S.bikes = () => {
+    const all = db.all("bikes"), c = (s) => all.filter((b) => b.state === s).length;
+    page("Shared bicycles", `${LOCAL}<p class="dim">For one lending desk with one phone. There are no locks, docks or payments behind it. Ask the university before taking any abandoned bicycle.</p><a class="btn main" href="#bikes/new">Add a bicycle</a>${all.length ? `<h2>${c("ready")} ready · ${c("out")} lent · ${c("repair")} to repair</h2>` : ""}${rows(all.map((b) => link("#bikes/" + b.id, b.note || b.id, b.state === "out" ? `${b.who} · since ${new Date(b.since).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : b.place ? b.place.name : b.id, A.BIKE[b.state], { ready: "g", out: "w", repair: "s" }[b.state])), "No bicycles yet.")}${exportBar("bikes")}`);
+    bindExport("bikes", "pantnagar-bicycles", BCOLS);
+  };
+  S["bikes/new"] = () => {
+    const st = { place: null };
+    page("Add a bicycle", `<form><label>Colour, make or frame number<input name="note" maxlength="100" required></label><label>State<select name="state">${opts([["repair", "Needs repair"], ["ready", "Ready to lend"]], "repair")}</select></label>${placeField(null)}<p class="err" role="alert"></p><button class="btn main">Save bicycle</button></form>`, "#bikes");
+    bindPlace(st);
+    onForm((f) => { if (!st.place) return "Choose where it is kept."; const b = { ...f, ...st, id: A.newId("B"), at: Date.now(), trips: 0 }; if (save("bikes", b)) location.hash = "#bikes/" + b.id; return ""; });
+  };
+  S["bikes/id"] = (id) => {
+    const b = db.get("bikes", id);
+    if (!b) { S.bikes(); return; }
+    const go = (p) => { save("bikes", { ...b, ...p }); S["bikes/id"](id); };
+    page(b.note || b.id, `<div class="card"><b>${A.BIKE[b.state]}</b>${b.state === "out" ? `<p>${esc(b.who)}</p>` : ""}<p class="dim">${b.id} · ${b.place ? esc(b.place.name) : ""} · ${b.trips} ${b.trips === 1 ? "trip" : "trips"}</p></div>${b.state === "ready" ? '<form><label>Lend to<input name="who" maxlength="60" placeholder="Name and room" required autocomplete="off"></label><p class="err" role="alert"></p><button class="btn main">Lend it</button></form>' : ""}<div class="acts">${b.state === "out" ? '<button class="btn main" data-back>Returned here</button>' : ""}${b.state === "repair" ? '<button class="btn main" data-ok>Repaired and safe to ride</button>' : '<button class="btn" data-bad>Needs repair</button>'}<button class="btn stop" data-del>Delete</button></div>`, "#bikes");
+    if (b.state === "ready") onForm((f) => { if (!A.text(f.who)) return "Write who is taking it."; go({ state: "out", who: f.who, since: Date.now() }); return ""; });
+    if (b.state === "out") $("[data-back]").onclick = async () => { const p = await openMap({ at: b.place }); if (p) go({ state: "ready", who: "", since: 0, place: p, trips: b.trips + 1 }); };
+    if (b.state === "repair") $("[data-ok]").onclick = () => go({ state: "ready" });
+    else $("[data-bad]").onclick = () => go({ state: "repair", who: "", since: 0, trips: b.trips + (b.state === "out" ? 1 : 0) });
+    removeBtn($("[data-del]"), () => { db.remove("bikes", id); location.hash = "#bikes"; });
+  };
+
+  const DEMO = '<div class="note demo">Demo only. This is not the university\'s no-dues system, no office is connected, and nothing here is a certificate.</div>';
+  const DCOLS = [["Name", (r) => r.name], ["ID", (r) => r.roll], ["Started", (r) => new Date(r.at).toISOString()], ["Cleared", (r) => { const s = A.duesState(r); return `${s.clear} of ${s.n}`; }], ["Held by", (r) => r.steps.filter((s) => s.state === "held").map((s) => s.office + (s.why ? ": " + s.why : "")).join("; ")]];
+  S.dues = () => {
+    const all = db.all("dues");
+    page("No dues", `${DEMO}<p>One request goes to every office at once. The student sees which office is waiting and why.</p><a class="btn main" href="#dues/new">Start a demo request</a>${rows(all.map((d) => { const s = A.duesState(d); return link("#dues/" + d.id, d.name, d.roll || d.id, s.held ? `${s.held} on hold` : `${s.clear} of ${s.n}`, s.held ? "s" : s.all ? "g" : "w"); }), "No requests yet.")}${exportBar("dues")}`);
+    bindExport("dues", "no-dues-demo", DCOLS);
+  };
+  S["dues/new"] = () => {
+    page("Demo request", `${DEMO}<form><label>Name <small>(a made-up one is fine)</small><input name="name" maxlength="80" required autocomplete="off"></label><label>Student ID <small>(optional)</small><input name="roll" maxlength="30" autocomplete="off"></label><label>Offices, one on each line<textarea name="offices" rows="6">${A.OFFICES.join("\n")}</textarea></label><p class="dim">This list is an example. Replace it with the real offices from the paper form.</p><p class="err" role="alert"></p><button class="btn main">Start</button></form>`, "#dues");
+    onForm((f) => { const steps = [...new Set(f.offices.split("\n").map((s) => s.trim()).filter(Boolean))].map((office) => ({ office, state: "waiting" })); if (!A.text(f.name)) return "Write a name."; if (!steps.length) return "Add at least one office."; const d = { id: A.newId("D"), at: Date.now(), name: f.name, roll: f.roll, steps }; if (save("dues", d)) location.hash = "#dues/" + d.id; return ""; });
+  };
+  S["dues/id"] = (id) => {
+    const d = db.get("dues", id);
+    if (!d) { S.dues(); return; }
+    const s = A.duesState(d), NAME = { waiting: ["Waiting", "w"], clear: ["Cleared", "g"], held: ["On hold", "s"] };
+    page(d.name, `${DEMO}<div class="card"><div class="big">${s.clear} of ${s.n}</div><div>${s.all ? "All offices cleared (demo)" : s.held ? "Something needs settling" : "offices cleared"}</div></div><ul class="rows">${d.steps.map((x, i) => `<li><div class="row"><span><b>${esc(x.office)}</b><small>${esc(x.why)}${x.at ? (x.why ? " · " : "") + day(x.at) : ""}</small></span><span class="tag ${NAME[x.state][1]}">${NAME[x.state][0]}</span></div><div class="acts noprint" style="margin:0 16px 12px">${x.state === "clear" ? "" : `<button class="btn" data-i="${i}" data-to="clear">Clear</button>`}${x.state === "held" ? "" : `<button class="btn" data-i="${i}" data-to="held">Hold</button>`}</div></li>`).join("")}</ul><div data-why hidden><label>Reason for the hold<input maxlength="160" autocomplete="off"></label><button class="btn main" data-hold>Put on hold</button></div><div class="acts noprint"><button class="btn stop" data-del>Delete</button></div>`, "#dues");
+    let at = -1;
+    const set = (i, state, why) => { d.steps[i] = { ...d.steps[i], state, why, at: Date.now() }; save("dues", d); S["dues/id"](id); };
+    for (const b of app.querySelectorAll("[data-to]")) b.onclick = () => { const i = +b.dataset.i; if (b.dataset.to === "clear") { set(i, "clear", ""); return; } at = i; const w = $("[data-why]"); w.hidden = false; $("input", w).focus(); w.scrollIntoView({ block: "center" }); };
+    $("[data-hold]").onclick = () => set(at, "held", $("[data-why] input").value || "Reason not given");
+    removeBtn($("[data-del]"), () => { db.remove("dues", id); location.hash = "#dues"; });
+  };
+
+  // The 12 suggested themes of the university's ADD VALUE 2026 notice, and what this project really has for each.
+  const THEMES = [
+    ["Waste recycling", "Plan bins on the map; report full bins. No collection or recycling."],
+    ["Wi-Fi in hostels", "Estimate coverage and access points; note weak spots. No equipment installed, no measurements yet."],
+    ["Vending machines", "Plan where they go and who can reach them. No machines."],
+    ["Water recycling", "Estimate for one hostel. No treatment plant."],
+    ["Bicycle sharing", "Plan docks; a lending list for one desk. No bicycles, docks or locks."],
+    ["Landscaping", "Draw gardens and trees in 3D. Nothing planted."],
+    ["No dues", "A demo on one phone. Not connected to any office."],
+    ["Campus lighting", "Estimate light on roads; report broken lights. Lamps shown in 3D are illustrations."],
+    ["Tree tagging", "Record trees and print QR tags. Trees in 3D come from satellite data and have no species."],
+    ["Clean and green", "Reports and tree lists on this phone. No cleaning team is connected."],
+    ["Food waste", "Weighing log and cooking estimate. No food is collected."],
+    ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
+  ];
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.backup = () => {
+    page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
+    $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
+    const f = $("input"); $("[data-in]").onclick = () => f.click();
+    f.onchange = async () => { const file = f.files[0]; f.value = ""; if (!file) return; const n = file.size > 2e7 ? null : db.restore(await file.text()); toast(n == null ? "That file could not be added." : `${n} new ${n === 1 ? "record" : "records"} added`); };
+  };
+
+  function go() {
+    const [path, query = ""] = location.hash.slice(1).split("?"), [a, b] = path.split("/");
+    const f = b ? (b === "new" ? S[a + "/new"] : S[a + "/id"]) : S[a];
+    document.getElementById("pick").hidden = true;
+    (f || S.home)(b, new URLSearchParams(query));
+    scrollTo(0, 0);
+    if (go.ran) { const h = $("h1"); if (h) h.focus({ preventScroll: true }); }
+    go.ran = true;
+  }
+  let installer = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; const b = document.getElementById("install"); if (b) b.hidden = false; });
+  addEventListener("hashchange", go);
+  go();
+  if ("serviceWorker" in navigator && web) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();

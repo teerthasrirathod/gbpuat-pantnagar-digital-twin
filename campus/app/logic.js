@@ -1,0 +1,95 @@
+/* Pantnagar Campus app: storage and calculations, without any DOM code, so tools/app.test.mjs can run it in Node.
+   Everything here stays in this browser. Nothing is sent to a server or to the university. */
+(() => {
+  "use strict";
+  const A = (window.CampusApp = window.CampusApp || {});
+  const KEY = "pantnagar-app:v1:";
+  const LISTS = ["reports", "trees", "meals", "bikes", "dues"];
+  A.LISTS = LISTS;
+
+  const text = (v, max = 200) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
+  const num = (v, lo, hi, dflt = null) => { const n = typeof v === "string" && v.trim() === "" ? NaN : Number(v); return v != null && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dflt; };
+  const one = (v, list) => (list.includes(v) ? v : list[0]);
+  const stamp = (v) => num(v, 0, 4e12, 0);
+  const okId = (v) => typeof v === "string" && /^[A-Za-z0-9-]{3,24}$/.test(v);
+  A.text = text; A.num = num;
+  A.newId = (prefix) => prefix + "-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => "23456789ABCDEFGHJKMNPQRSTUVWXYZ"[b % 31]).join("");
+
+  A.KINDS = {
+    waste: ["Bin full or litter", "कूड़ा"], light: ["Street light not working", "लाइट खराब"], wifi: ["Weak Wi-Fi", "कमज़ोर वाई-फ़ाई"],
+    water: ["Water leak", "पानी का रिसाव"], animal: ["Monkeys or stray animals", "बंदर / आवारा पशु"], bike: ["Abandoned bicycle", "लावारिस साइकिल"], green: ["Tree, garden or path", "पेड़ / बगीचा"],
+  };
+  A.HEALTH = ["Good", "Fair", "Poor"];
+  A.BIKE = { repair: "Needs repair", ready: "Ready", out: "Lent out" };
+  A.SPECIES = ["Amaltas (Cassia fistula)", "Arjun (Terminalia arjuna)", "Ashoka, tall (Monoon longifolium)", "Banyan (Ficus benghalensis)", "Eucalyptus (Eucalyptus sp.)", "Gulmohar (Delonix regia)", "Jamun (Syzygium cumini)", "Litchi (Litchi chinensis)", "Mango (Mangifera indica)", "Neem (Azadirachta indica)", "Peepal (Ficus religiosa)", "Poplar (Populus deltoides)", "Semal (Bombax ceiba)", "Shisham (Dalbergia sissoo)", "Teak (Tectona grandis)"];
+  A.OFFICES = ["Library", "Hostel", "Mess", "Department", "Sports", "Accounts"];
+
+  const place = (p) => (p && num(p.lat, -90, 90) != null && num(p.lng, -180, 180) != null ? { lat: num(p.lat, -90, 90), lng: num(p.lng, -180, 180), name: text(p.name, 80) } : null);
+  // Cleans one record. Used for typed input, restored backups and scanned tags alike, so nothing unchecked is ever stored.
+  A.clean = (list, r) => {
+    if (!r || typeof r !== "object" || !okId(r.id)) return null;
+    const base = { id: r.id, at: stamp(r.at), note: text(r.note, 400) };
+    if (list === "reports") return { ...base, kind: one(r.kind, Object.keys(A.KINDS)), place: place(r.place), detail: text(r.detail, 60), done: stamp(r.done) };
+    if (list === "trees") return { ...base, species: text(r.species, 80), girth: num(r.girth, 1, 3000), height: num(r.height, 0.1, 80), health: one(r.health, A.HEALTH), place: place(r.place) };
+    if (list === "meals") {
+      const m = { ...base, day: /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : "", mess: text(r.mess, 60), meal: one(r.meal, ["Lunch", "Dinner", "Breakfast"]), people: num(r.people, 1, 20000), cooked: num(r.cooked, 0.1, 50000), left: num(r.left, 0, 50000, 0), plate: num(r.plate, 0, 50000, 0) };
+      return m.day && m.people && m.cooked && m.left + m.plate <= m.cooked ? m : null;
+    }
+    if (list === "bikes") return { ...base, state: one(r.state, Object.keys(A.BIKE)), place: place(r.place), who: r.state === "out" ? text(r.who, 60) : "", since: stamp(r.since), trips: Math.round(num(r.trips, 0, 1e6, 0)) };
+    if (list === "dues") return { ...base, name: text(r.name, 80), roll: text(r.roll, 30), steps: (Array.isArray(r.steps) ? r.steps : []).slice(0, 20).map((s) => ({ office: text(s && s.office, 60), state: one(s && s.state, ["waiting", "clear", "held"]), why: text(s && s.why, 160), at: stamp(s && s.at) })).filter((s) => s.office) };
+    return null;
+  };
+
+  // storage: anything with getItem and setItem. A failed write (private mode, storage full) is reported, never hidden.
+  A.createStore = (storage) => {
+    const read = (list) => { try { const v = JSON.parse(storage.getItem(KEY + list)); return Array.isArray(v) ? v.map((r) => A.clean(list, r)).filter(Boolean) : []; } catch { return []; } };
+    const write = (list, rows) => { try { storage.setItem(KEY + list, JSON.stringify(rows)); return true; } catch { return false; } };
+    return {
+      all: read,
+      get: (list, id) => read(list).find((r) => r.id === id) || null,
+      put(list, r) { const c = A.clean(list, r); if (!c) return false; const rows = read(list), i = rows.findIndex((x) => x.id === c.id); if (i < 0) rows.unshift(c); else rows[i] = c; return write(list, rows); },
+      remove: (list, id) => write(list, read(list).filter((r) => r.id !== id)),
+      backup: () => JSON.stringify({ app: "pantnagar-campus", version: 1, ...Object.fromEntries(LISTS.map((l) => [l, read(l)])) }, null, 1),
+      // Adds the records of another phone's backup. A record already here is kept as it is.
+      restore(json) {
+        let d; try { d = JSON.parse(json); } catch { return null; }
+        if (!d || d.app !== "pantnagar-campus") return null;
+        let added = 0;
+        for (const l of LISTS) {
+          const rows = read(l), have = new Set(rows.map((r) => r.id)), more = [];
+          for (const r of (Array.isArray(d[l]) ? d[l] : []).slice(0, 5000)) { const c = A.clean(l, r); if (c && !have.has(c.id)) { have.add(c.id); more.push(c); } }
+          if (more.length) { if (!write(l, [...rows, ...more])) return null; added += more.length; }
+        }
+        return added;
+      },
+    };
+  };
+
+  // --- Export ---
+  // A cell starting with = + - or @ would run as a formula in Excel, so it gets a leading apostrophe.
+  const cell = (v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  A.csv = (rows, cols) => "\ufeff" + [cols.map((c) => cell(c[0])).join(","), ...rows.map((r) => cols.map((c) => cell(c[1](r))).join(","))].join("\r\n") + "\r\n";
+  A.geojson = (rows) => JSON.stringify({ type: "FeatureCollection", features: rows.filter((r) => r.place).map(({ place: p, ...r }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lng, p.lat] }, properties: { ...r, place: p.name } })) });
+
+  // --- Tree tags: the QR code carries the record itself, so a tag can be read on any phone without a server. ---
+  A.tagHash = (t) => "#tag?" + new URLSearchParams(Object.entries({ i: t.id, s: t.species, g: t.girth, h: t.height, c: t.health, a: t.place && t.place.lat.toFixed(5), o: t.place && t.place.lng.toFixed(5), t: t.at }).filter(([, v]) => v != null && v !== "")).toString();
+  A.readTag = (q) => A.clean("trees", { id: q.get("i"), species: q.get("s"), girth: q.get("g"), height: q.get("h"), health: q.get("c"), at: q.get("t"), place: q.has("a") && q.has("o") ? { lat: q.get("a"), lng: q.get("o"), name: "" } : null });
+
+  // --- Food: waste per person, and how much to cook next time ---
+  A.foodStats = (meals) => {
+    const sum = (k) => meals.reduce((n, m) => n + m[k], 0), people = sum("people"), cooked = sum("cooked"), left = sum("left"), plate = sum("plate");
+    return meals.length ? { meals: meals.length, waste: left + plate, gramsEach: ((left + plate) * 1000) / people, share: (left + plate) / cooked, takenEach: (cooked - left) / people } : null;
+  };
+  // What people actually took, plus a margin, for the number expected.
+  A.cookFor = (meals, people, margin = 0.05) => { const s = A.foodStats(meals); return s && people > 0 ? s.takenEach * people * (1 + margin) : null; };
+
+  // --- Water: a planning estimate for reusing bath and wash water in one hostel ---
+  A.WATER = { people: 200, perPerson: 135, greyShare: 60, recover: 80, flush: 30, garden: 500, gardenRate: 4 };
+  A.water = (i) => {
+    const v = { ...A.WATER, ...i }, used = v.people * v.perPerson, treated = used * (v.greyShare / 100) * (v.recover / 100);
+    const need = v.people * v.flush + v.garden * v.gardenRate, reused = Math.min(treated, need);
+    return { used, treated, need, reused, saved: used ? reused / used : 0, tank: Math.ceil(reused / 1000), year: (reused * 365) / 1000 };
+  };
+
+  A.duesState = (d) => { const n = d.steps.length, clear = d.steps.filter((s) => s.state === "clear").length, held = d.steps.filter((s) => s.state === "held").length; return { n, clear, held, all: n > 0 && clear === n }; };
+})();

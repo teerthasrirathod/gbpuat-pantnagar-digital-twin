@@ -537,6 +537,8 @@
     <div class="pane" id="pane-explore">
       <h3>Views</h3>
       <div class="chips" id="views"></div>
+      <p id="app-link" hidden style="margin:10px 0 0"><a href="app/" style="color:inherit;font-weight:600">Campus app: reports, tree tags, food and water</a></p>
+      <script>if (/^http/.test(location.protocol)) document.getElementById("app-link").hidden = false;</script>
       <h3>Buildings by type <span class="note">(click to highlight)</span></h3>
       <div class="legend" id="type-legend"></div>
       <p class="note">A type is shown only when there is evidence for it: an OSM tag, a name, a place inside the building, or a mapped land-use area. Types guessed from size and shape are shown as "Type not confirmed" (Layers can show the guesses). Farm outlines come from OpenStreetMap; individual crop fields are not mapped yet.</p>

@@ -1,0 +1,50 @@
+# Pantnagar Campus app
+
+A trial app made by students. It is not an official university service.
+
+## The 12 ADD VALUE themes: what exists
+
+Themes from the university's competition notice of October 2026. "Plan" means the Sandbox in the 3D twin: it calculates the effect of things that are **not** installed. "App" means the tools in `campus/app`. Nothing below is physical infrastructure.
+
+| Theme | Plan (simulation) | App (data on one phone) | Still missing |
+| --- | --- | --- | --- |
+| 1 Waste recycling | Bin places, walking reach, cost | Report a full bin | Segregation, collection, recycling, a team that receives reports |
+| 2 Hostel Wi-Fi | Coverage per floor, access points, cost | Note weak spots | Measurements in hostels, a record of existing access points |
+| 3 Vending machines | Places, reach, cost | - | Machines, stock, demand |
+| 4 Water recycling | Rainwater only | Estimate of reuse for one hostel | Meter readings, treatment plant, water testing |
+| 5 Bicycle sharing | Dock places, reach, cost | Lending list for one desk; report an abandoned bicycle | Bicycles, permission to use them, locks, several desks |
+| 6 Landscaping | Gardens, trees, benches in 3D | - | Planting plan, upkeep |
+| 7 No dues | - | Demo of all offices working at once | Student records, sign-in, authority from the university |
+| 8 Campus lighting | Light on roads against IS 1944, cost | Report a broken light | Map of the real lights, lux readings |
+| 9 Tree tagging | Species, girth and health in a plan | Tree record, printable QR tag | Checked species, one shared register, weatherproof tags |
+| 10 Clean and green | Trees, solar, rainwater | Reports and tree list | Cleaning and garden teams connected |
+| 11 Food waste | - | Weighing log, waste per person, amount to cook | A mess that takes part, redistribution partner |
+| 12 Monkeys and stray animals | - | Sighting notes, bite first aid | Animal-care team, a humane plan |
+
+The tuk-tuk radar is outside the 12 themes and is the only part that shares live data between phones.
+
+## How it works
+
+- `logic.js`: storage, cleaning of every record, calculations. `app.js`: screens. `sw.js`: opening without internet. The map and place names come from `campus/tuktuk`.
+- Records are kept in the browser's local storage. **Backup** saves them to a file and adds a file from another phone. Clearing the browser deletes them.
+- A tree tag's QR code holds the whole record in the link, so it can be read without a server. It also means a tag must be printed again when the record changes, and that anyone could print a false one. Tree IDs are random and do not depend on the twin's tree list.
+- **Water:** used = residents × litres. Treated = used × share of bath and wash water × share recovered. Reused = the smaller of treated and what flushing and the garden need. 135 litres a person a day is a common Indian design figure; 60%, 80%, 30 litres and 4 litres per m² are starting guesses to replace with measurements. Residents are guessed at 12 m² of floor each, as in the Sandbox.
+- **Food:** waste per person = (left in pots + plate waste) ÷ people. Next amount = (cooked − left in pots) ÷ people × people expected + 5%, from up to 21 latest meals.
+- `node --test tools/app.test.mjs` checks the logic; `node tools/make_site.mjs` builds `site/app/`.
+
+## Making it an app
+
+| Way | What you get | Needs | Cost |
+| --- | --- | --- | --- |
+| **Install from the browser** (built) | Icon, full screen, opens without internet, on Android and iPhone | Publishing the site | None |
+| **Android package of the site** (Trusted Web Activity) | An APK or a Play Store listing showing the same site; updates by itself | Android tools, a signing key, a check file at the root of `teerthasrirathod.github.io` (a second repository) | Play Store developer fee, only for a listing |
+| **Android app with native parts** (Capacitor) | The same screens, plus location that keeps working when a driver locks the phone | Android tools, a signing key, new code for background location, a privacy policy; Google reviews background location | As above |
+| **iPhone app** | App Store listing | A Mac, an Apple developer account; Apple often refuses apps that only show a website | Apple's yearly fee |
+
+Suggested order: install from the browser now; a Capacitor app for **drivers** only if the field test shows that locked phones are the real problem.
+
+## Before others rely on it
+
+1. Reports reach nobody. A shared list needs a database, a person at the university who owns it, and rules for who can read it.
+2. No dues must not be used for real without the university: it needs student records and authority.
+3. Names in the bicycle and no-dues lists are personal data. They stay on the phone, but are in the backup file.

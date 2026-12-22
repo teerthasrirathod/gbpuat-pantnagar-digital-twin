@@ -10,7 +10,7 @@ export function liteCampus(D) {
   const named = (o) => (o.n ? { n: o.n } : {});
   return {
     meta: { origin: D.meta.origin, bbox: D.meta.bbox, bounds: D.meta.bounds },
-    buildings: D.buildings.filter((b) => b.a >= 25 || b.n).map((b) => ({ t: b.n || b.t === "hostel" || b.t === "academic" ? b.t : "b", ...named(b), r: [one(b)] })),
+    buildings: D.buildings.filter((b) => b.a >= 25 || b.n).map((b) => ({ t: b.n || b.t === "hostel" || b.t === "academic" ? b.t : "b", ...named(b), ...(b.n && b.t === "hostel" ? { f: b.f } : {}), r: [one(b)] })),
     areas: D.areas.filter((a) => a.n || /grass|park|stadium|pitch|orchard|forest|wood/.test(a.k)).map((a) => ({ k: a.k, ...named(a), r: [one(a)] })),
     water: { areas: D.water.areas.map((a) => ({ r: [one(a)] })) },
     roads: D.roads.map((r) => ({ c: r.c, ...named(r), p: ring(r.p) })),

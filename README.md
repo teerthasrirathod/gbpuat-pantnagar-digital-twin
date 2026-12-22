@@ -28,7 +28,11 @@ Students see electric tuk-tuks moving on the campus map (direction, seats, dista
 
 - Light map for phones: [/tuktuk/](https://teerthasrirathod.github.io/gbpuat-pantnagar-digital-twin/tuktuk/) (add `#driver` for drivers). In the 3D twin: the **Tuk-tuk** button, or `#student` / `#driver`.
 - QR stickers to print: [/tuktuk/qr.html](https://teerthasrirathod.github.io/gbpuat-pantnagar-digital-twin/tuktuk/qr.html).
-- Phones see each other only after a Supabase project is connected. Setup, limits and how it works: [docs/tuktuk.md](docs/tuktuk.md).
+- Live positions go through a Supabase project, which is connected. It is a trial and has not been field-tested yet. Setup, limits and how it works: [docs/tuktuk.md](docs/tuktuk.md).
+
+## Pantnagar Campus app (trial)
+
+A phone app at `/app/` with problem reports, tree tags with QR codes, a food-waste log, a water-reuse estimate, a bicycle lending list and a no-dues demo, next to the tuk-tuk map and the 3D twin. It installs from the browser and opens without internet. **Everything entered stays on that phone; no university office is connected.** What is real for each of the 12 ADD VALUE themes, and the ways to package it as an app: [docs/app.md](docs/app.md).
 
 ## Pantnagar Sandbox: try changes before spending (new in v2.0)
 

@@ -1,0 +1,17 @@
+// Builds site/app/: the Pantnagar Campus app (scripts inlined, installable, opens offline). Used by make_site.mjs.
+// Its map data is site/tuktuk/campus-lite.js, so buildTukTuk must run too.
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+export function buildApp(root, out) {
+  const src = path.join(root, "campus/app");
+  fs.mkdirSync(out, { recursive: true });
+  const html = fs.readFileSync(path.join(src, "index.html"), "utf8").replace(/<script src="([^"]+)"><\/script>/g, (_, s) =>
+    "<script>\n" + fs.readFileSync(path.join(src, s), "utf8").replaceAll("</script", "<\\/script") + "\n</script>");
+  fs.writeFileSync(path.join(out, "index.html"), html);
+  for (const f of ["manifest.json", "icon-192.png", "icon-512.png"]) fs.copyFileSync(path.join(src, f), path.join(out, f));
+  const version = crypto.createHash("sha256").update(html).digest("hex").slice(0, 12);
+  fs.writeFileSync(path.join(out, "sw.js"), fs.readFileSync(path.join(src, "sw.js"), "utf8").replace("__VERSION__", version));
+  console.log(`site/app/  ${(html.length / 1e3).toFixed(0)} kB, version ${version}`);
+}

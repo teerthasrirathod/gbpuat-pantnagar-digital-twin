@@ -9,6 +9,8 @@ on:
       - "GBPUAT-Pantnagar-Digital-Twin.html"
       - "tools/make_site.mjs"
       - "tools/tuktuk_site.mjs"
+      - "tools/app_site.mjs"
+      - "campus/app/**"
       - "campus/tuktuk/**"
       - "apps/web/**"
       - "package-lock.json"
@@ -35,8 +37,8 @@ jobs:
         run: |
           npm ci
           npm run build
-      - name: Check the tuk-tuk radar
-        run: node --test tools/tuktuk.test.mjs
+      - name: Check the tuk-tuk radar and the campus app
+        run: node --test tools/tuktuk.test.mjs tools/app.test.mjs
       - name: Build the site
         # Optional: these win over campus/tuktuk/config.json. Use the publishable (anon) key, never a secret one.
         env:

@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildApp } from "./app_site.mjs";
 import { buildTukTuk } from "./tuktuk_site.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const site = path.join(root, "site");
@@ -20,4 +21,6 @@ if (fs.existsSync(path.join(next, "index.html"))) {
 } else console.log("apps/web/dist not found: the new viewer is not included (run npm run build first)");
 // the tuk-tuk radar: light map, QR stickers and live-sync settings under /tuktuk/
 buildTukTuk(root, path.join(site, "tuktuk"));
+// the Pantnagar Campus app under /app/
+buildApp(root, path.join(site, "app"));
 for (const f of ["index.html", "area/index.html"]) console.log(`site/${f}  ${(fs.statSync(path.join(site, f)).size / 1e6).toFixed(2)} MB`);
