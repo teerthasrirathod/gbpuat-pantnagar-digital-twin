@@ -45,6 +45,10 @@
     #pick .top { position: absolute; top: calc(10px + env(safe-area-inset-top,0px)); left: 10px; right: 10px; max-width: 480px; } #pick .top input { margin: 0; box-shadow: 0 2px 10px rgba(0,0,0,.2); } #pick .rows { max-height: 45vh; overflow: auto; margin-top: 6px; } #pick .rows .row { min-height: 50px; }
     #pick .bot { position: absolute; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom,0px)); max-width: 480px; background: var(--card); border-radius: 16px; padding: 12px 14px; box-shadow: 0 2px 14px rgba(0,0,0,.25); } #pick .bot .acts { margin: 8px 0 0; } #pick .bot .btn { flex: 1; } #pick .bot .main { margin: 0; font-size: 17px; min-height: 48px; width: auto; }
     .pin { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -26px 0 0 -13px; background: var(--stop); border: 3px solid #fff; border-radius: 50% 50% 50% 0; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.4); } .pin.old { background: #6b746d; }
+    .ava { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; } .rows .mid { flex: 1; min-width: 0; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 10px -16px 0; padding: 4px 16px 10px; scrollbar-width: none; } .tabs button { flex: none; min-height: 44px; padding: 0 15px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; } .tabs [aria-selected=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+    .msg { background: var(--card); border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; padding: 10px 14px; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; } .msg small { display: block; color: var(--dim); font-size: 14px; }
+    .as { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-weight: 400; color: var(--dim); font-size: 15px; } .as select { width: auto; min-height: 44px; margin: 0; }
     .qr { background: #fff; border-radius: 12px; padding: 6px; max-width: 260px; } .qr svg { display: block; width: 100%; height: auto; }
     @media print { body { background: #fff; color: #000; } .noprint, .head .back, #toast { display: none !important; } main { padding: 0; } .card, .rows { border-color: #999; } .demo { border: 3px solid #000 !important; font-weight: 800; } }
   </style>
@@ -58,6 +62,7 @@
   <script src="../tuktuk/radarGeo.js"></script>
   <script src="../tuktuk/lightMap.js"></script>
   <script src="logic.js"></script>
+  <script src="groups.js"></script>
   <script src="exams.js"></script>
   <script src="services.js"></script>
   <script src="app.js"></script>

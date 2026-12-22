@@ -4,7 +4,7 @@
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {});
   const KEY = "pantnagar-app:v1:";
-  const LISTS = ["reports", "trees", "meals", "bikes", "dues"];
+  const LISTS = ["reports", "trees", "meals", "bikes", "dues", "groups", "items", "tasks", "rolls"];
   A.LISTS = LISTS;
 
   const text = (v, max = 200) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
@@ -38,6 +38,13 @@
     }
     if (list === "bikes") return { ...base, state: one(r.state, Object.keys(A.BIKE)), place: place(r.place), who: r.state === "out" ? text(r.who, 60) : "", since: stamp(r.since), trips: Math.round(num(r.trips, 0, 1e6, 0)) };
     if (list === "dues") return { ...base, name: text(r.name, 80), roll: text(r.roll, 30), steps: (Array.isArray(r.steps) ? r.steps : []).slice(0, 20).map((s) => ({ office: text(s && s.office, 60), state: one(s && s.state, ["waiting", "clear", "held"]), why: text(s && s.why, 160), at: stamp(s && s.at) })).filter((s) => s.office) };
+    // groups.js: items are posts, talk, complaints and staff messages.
+    const names = (v) => [...new Set((Array.isArray(v) ? v : String(v || "").split("\n")).map((n) => text(n, 60)).filter(Boolean))].slice(0, 400);
+    if (list === "groups") return { ...base, type: one(r.type, ["class", "department", "lab", "college", "hostel", "society"]), name: text(r.name, 90) || "Group", members: names(r.members) };
+    if (!okId(r.group)) return null;
+    if (list === "items") return { ...base, group: r.group, room: one(r.room, ["talk", "posts", "complaints", "staff"]), by: text(r.by, 60), text: text(r.text, 1000), state: one(r.state, ["open", "fixed"]) };
+    if (list === "tasks") return { ...base, group: r.group, to: okId(r.to) ? r.to : "", title: text(r.title, 160) || "Task", who: text(r.who, 60), due: /^\d{4}-\d\d-\d\d$/.test(r.due) ? r.due : "", state: one(r.state, ["todo", "doing", "done"]) };
+    if (list === "rolls") { const all = names(r.names); return { ...base, group: r.group, title: text(r.title, 80), day: /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : "", names: all, present: names(r.present).filter((n) => all.includes(n)) }; }
     return null;
   };
 

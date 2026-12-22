@@ -32,7 +32,7 @@ Students see electric tuk-tuks moving on the campus map (direction, seats, dista
 
 ## Pantnagar Campus app (trial)
 
-A phone app at `/app/` with problem reports, tree tags with QR codes, a food-waste log, a water-reuse estimate, a bicycle lending list and a no-dues demo, next to the tuk-tuk map and the 3D twin. It installs from the browser and opens without internet. **Everything entered stays on that phone; no university office is connected.** What is real for each of the 12 ADD VALUE themes, and the ways to package it as an app: [docs/app.md](docs/app.md).
+A phone app at `/app/` with student services (fees, documents, phone numbers), exam dates by course code, a preview of campus groups ([docs/groups.md](docs/groups.md)), problem reports, tree tags with QR codes, a food-waste log, a water-reuse estimate, a bicycle lending list and a no-dues demo, next to the tuk-tuk map and the 3D twin. It installs from the browser and opens without internet. **Everything entered stays on that phone; no university office is connected.** What is real for each of the 12 ADD VALUE themes, and the ways to package it as an app: [docs/app.md](docs/app.md).
 
 ## Pantnagar Sandbox: try changes before spending (new in v2.0)
 

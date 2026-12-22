@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -95,4 +95,28 @@ test("services link only to known official sites over https, and phone numbers a
   const V = box.CAMPUS_SERVICES, hosts = new Set(["gbpuat.ac.in", "ifmspantnagar.org", "auams.gbpuat.org.in", "www.gbpuat-tech.ac.in", "nad.digilocker.gov.in", "scholarships.gov.in", "www.onos.gov.in", "krishikosh.egranth.ac.in", "shodhganga.inflibnet.ac.in"]);
   for (const [, , u] of [...V.papers, ...V.study, ...V.library, ...V.help, ...V.fees.more, ["", "", V.fees.pay], ["", "", V.fees.steps]]) { const x = new URL(u); assert.ok(x.protocol === "https:" && hosts.has(x.host), u); }
   for (const [, , n] of [...V.urgent, ...V.phones]) assert.match(n, /^(112|\+?\d{10,13})$/);
+});
+test("groups follow from who a student is, and are not made twice", () => {
+  const me = A.cleanMe({ name: "Demo", college: "Basic Sciences & Humanities", programme: "B.Tech Biotechnology", from: "2023", to: "2027", department: "Molecular Biology & Genetic Engineering", hostel: "Tagore Bhawan", lab: "Lab 1", societies: "Dance\n\nQuiz" });
+  const g = A.groupsFor(me);
+  assert.deepEqual(plain(g.map((x) => x.type)), ["class", "department", "lab", "college", "hostel", "society", "society"]);
+  assert.equal(g[0].name, "B.Tech Biotechnology 2023–27");
+  assert.equal(A.missingGroups(me, [{ type: "hostel", name: "tagore bhawan" }]).length, 6);
+  assert.equal(A.missingGroups(me, g).length, 0);
+  assert.equal(A.cleanMe({ name: " " }), null);
+});
+test("a student never gets the staff room or another student's complaint, at any kind of group", () => {
+  for (const t of Object.keys(A.TYPES)) { assert.ok(!A.rooms(t, 1).includes("staff")); assert.ok(A.rooms(t, 2).includes("staff") && A.rooms(t, 3).includes("staff")); assert.deepEqual(plain(A.rooms(t, 0)), ["posts"]); }
+  const c = { room: "complaints", by: "Asha" };
+  assert.equal(A.seesItem(c, 1, "Asha"), true); assert.equal(A.seesItem(c, 1, "Ravi"), false); assert.equal(A.seesItem(c, 2, "Warden"), true);
+  assert.equal(A.seesItem({ room: "staff", by: "Asha" }, 1, "Asha"), false);
+  assert.equal(A.mayWrite("posts", 1), false); assert.equal(A.mayWrite("complaints", 1), true); assert.equal(A.mayWrite("roll", 1), false);
+});
+test("attendance counts and task states", () => {
+  const db = A.createStore(memory());
+  db.put("rolls", { id: "L-1111", group: "G-1111", day: "2026-12-23", names: ["A", "B"], present: ["A", "Z"] }); db.put("rolls", { id: "L-2222", group: "G-1111", day: "2026-12-24", names: ["A", "B", "C"], present: ["A", "B"] });
+  assert.deepEqual(plain(A.presence(db.all("rolls"))), [{ name: "A", here: 2, of: 2 }, { name: "B", here: 1, of: 2 }, { name: "C", here: 0, of: 1 }]);
+  assert.deepEqual(["todo", "doing", "done"].map(A.nextState), ["doing", "done", "todo"]);
+  assert.equal(A.dueTasks([{ state: "todo", due: "2026-12-22" }, { state: "done", due: "2026-12-22" }, { state: "todo", due: "" }, { state: "doing", due: "2026-12-25" }], "2026-12-23").length, 1);
+  assert.equal(db.put("tasks", { id: "K-1111", title: "x" }), false);
 });

@@ -92,6 +92,7 @@
     const open = db.all("reports").filter((r) => !r.done).length, count = (l, w) => { const n = db.all(l).length; return n ? `${n} ${n === 1 ? w : w + "s"}` : ""; };
     page("Pantnagar Campus", `<p class="dim">Made by students. Not an official university service.</p>
       <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("../", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
+      <ul class="rows">${link("#groups", "My groups", "मेरे ग्रुप · Class, department, hostel, societies", "Preview", "w")}</ul>
       <h2>Student services</h2>
       <ul class="rows">${EX ? link("#exams", "Exam dates", "परीक्षा · Find yours by course code", nextExam(), "g") : ""}${link("#fees", "Fees and receipts", "फीस और रसीद · Pay on the university site")}${link("#papers", "Certificates and forms", "प्रमाण पत्र · Transcript, bonafide, leave, no dues")}${link("#study", "Registration and notices", "रजिस्ट्रेशन · Calendar, holidays, scholarships")}${link("#library", "Library", "पुस्तकालय · Journals and theses")}${link("#help", "Phone numbers and help", "मदद · Hospital, anti-ragging, wardens")}</ul>
       <h2>Tools to try</h2>
@@ -111,7 +112,7 @@
   const tel = ([t, s, n]) => `<li><a href="tel:${esc(n)}"><span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span><span class="tag g">${esc(showTel(n))}</span></a></li>`;
   const ul = (html) => `<ul class="rows">${html}</ul>`;
   const checked = `<p class="dim">Links and numbers checked on ${SV.checked}.</p>`;
-  S.fees = () => page("Fees and receipts", `${OUT}<a class="btn main" href="${SV.fees.pay}" target="_blank" rel="noopener">Pay fees on the university site ↗</a>
+  S.fees = () => page("Fees and receipts", `${OUT}<a class="btn main" href="${SV.fees.pay}" target="_blank" rel="noopener">Open the fee page ↗</a>
     <p>Have your student ID ready. The page lists the programmes that can pay today, with last dates. Check your card's payment limit first.</p>
     <p><b>B.Tech:</b> the university's Student Corner says this link is not for B.Tech students, yet the payment page gives a College of Technology helpline. Call that number before paying.</p>
     <h2>Your receipt</h2><p>Go on until the page says the payment was successful, then press <b>Print Receipt</b> and save it as a PDF. Note the transaction number too.</p><p><a href="${SV.fees.steps}" target="_blank" rel="noopener">See the six steps in pictures (PDF)</a></p>
@@ -141,6 +142,87 @@
     q.oninput = draw;
     app.onclick = (e) => { const b = e.target.closest("[data-code]"); if (!b) return; const c = b.dataset.code, m = myCodes(); try { storage.setItem(EXKEY, JSON.stringify(m.includes(c) ? m.filter((x) => x !== c) : [...m, c])); } catch { toast("Could not save on this phone."); } draw(); };
     draw();
+  };
+
+  // --- My groups (model in groups.js) ----------------------------------------------------------------------
+  const MEKEY = "pantnagar-app:v1:me";
+  const getMe = () => { try { return A.cleanMe(JSON.parse(storage.getItem(MEKEY))); } catch { return null; } };
+  const PREVIEW = '<div class="note">Preview, on this phone only. Nobody else is in these groups yet, and nothing you write is sent.</div>';
+  const HOSTELS = ["Gandhi Bhawan", "General Bipin Rawat Bhawan", "Golden Jubilee Bhawan", "Mandakini Bhawan", "Patel Bhawan", "Rudraksh Bhawan", "Sarojini Bhawan", "Saraswati Bhawan", "Shastri Bhawan", "Silver Jubilee Hostel", "Subhash Bhawan", "Tagore Bhawan", "Tarai Bhawan", "Visvesarayya Bhawan", "Yamunotri Bhawan"];
+  const initials = (s) => s.replace(/^(College|Department) of /i, "").split(/\s+/).map((w) => w[0]).filter((c) => /[\p{L}\d]/u.test(c || "")).slice(0, 2).join("").toUpperCase();
+  const ORDER = Object.keys(A.TYPES);
+  const taskRow = (t, here, all) => { const other = t.to && all.find((g) => g.id === (here === t.to ? t.group : t.to)), late = t.state !== "done" && t.due && t.due < today(); return `<li><div class="row"><span class="mid"><b>${esc(t.title)}</b><small>${[t.who && esc(t.who), t.due && `<span class="${late ? "err" : ""}">${late ? "Was due " : "Due "}${dayName(t.due)}</span>`, other && (here === t.to ? "Asked by " : "Sent to ") + esc(other.name)].filter(Boolean).join(" · ")}</small></span><button class="btn" data-state="${t.id}" aria-label="${esc(t.title)}: ${A.STATES[t.state]}. Tap to change">${t.state === "done" ? "✓ " : ""}${A.STATES[t.state]}</button></div></li>`; };
+  const bindStates = (after) => { for (const b of app.querySelectorAll("[data-state]")) b.onclick = () => { const t = db.get("tasks", b.dataset.state); if (t) { db.put("tasks", { ...t, state: A.nextState(t.state) }); after(); } }; };
+  S.groups = () => {
+    const me = getMe();
+    if (!me) { S["groups/me"](); return; }
+    const all = db.all("groups").sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || a.at - b.at), tasks = db.all("tasks"), due = A.dueTasks(tasks, today()), items = db.all("items");
+    page("My groups", `${PREVIEW}${due.length ? `<h2>Due today</h2><ul class="rows">${due.map((t) => taskRow(t, "", all)).join("")}</ul><h2>Groups</h2>` : ""}
+      <ul class="rows">${all.map((g) => { const n = tasks.filter((t) => t.state !== "done" && (t.group === g.id || t.to === g.id)).length, last = items.find((i) => i.group === g.id && (i.room === "talk" || i.room === "posts")); return `<li><a href="#groups/${g.id}"><span class="ava" style="background:${A.TYPES[g.type].color}" aria-hidden="true">${esc(initials(g.name))}</span><span class="mid"><b>${esc(g.name)}</b><small>${A.TYPES[g.type].label}${last ? " · " + esc(last.text.slice(0, 40)) : ""}</small></span>${n ? `<span class="tag w">${n} to do</span>` : '<span class="go" aria-hidden="true">›</span>'}</a></li>`; }).join("")}</ul>
+      <div class="acts"><a class="btn" href="#groups/new">Add a group</a><a class="btn" href="#groups/me">My details</a></div>`);
+    bindStates(S.groups);
+  };
+  S["groups/me"] = () => {
+    const me = getMe() || { societies: [] }, f = (n, l, h = "", more = "") => `<label>${l}${h ? ` <small>${h}</small>` : ""}<input name="${n}" value="${esc(me[n])}" maxlength="80" autocomplete="off" ${more}></label>`;
+    page("Who are you on campus?", `<p class="dim">Fill this once and your groups are made for you. It stays on this phone.</p><form>${f("name", "Your name", "", "required")}<label>College<select name="college"><option value="">Choose</option>${opts(A.COLLEGES.map((c) => [c, c]), me.college)}</select></label>${f("programme", "Programme", "for example B.Tech Biotechnology")}<div class="two">${f("from", "Batch from", "", 'type="number" inputmode="numeric" min="1960" max="2100"')}${f("to", "To", "", 'type="number" inputmode="numeric" min="1960" max="2100"')}</div>${f("department", "Department")}${f("lab", "Lab", "(optional)")}<label>Hostel<select name="hostel"><option value="">Day scholar or not listed</option>${opts(HOSTELS.map((h) => [h, h]), me.hostel)}</select></label><label>Societies <small>(one on each line)</small><textarea name="societies">${esc(me.societies.join("\n"))}</textarea></label><p class="err" role="alert"></p><button class="btn main">Make my groups</button></form>`, getMe() ? "#groups" : "#home");
+    onForm((v) => {
+      const m = A.cleanMe(v);
+      if (!m) return "Write your name.";
+      if (m.from && m.to && m.to < m.from) return "The batch ends before it starts.";
+      const more = A.missingGroups(m, db.all("groups"));
+      if (!more.length && !db.all("groups").length) return "Fill in at least one of programme, department, college, hostel or society.";
+      try { storage.setItem(MEKEY, JSON.stringify(m)); } catch { return "Could not save on this phone."; }
+      more.forEach((g, i) => db.put("groups", { id: A.newId("G"), at: Date.now() + i, ...g, members: [m.name] }));
+      if (location.hash === "#groups") S.groups(); else location.hash = "#groups";
+      return "";
+    });
+  };
+  S["groups/new"] = () => {
+    page("Add a group", `<form><label>Name<input name="name" maxlength="90" required autocomplete="off"></label><label>What is it?<select name="type">${opts(ORDER.map((t) => [t, A.TYPES[t].label]), "society")}</select></label><p class="err" role="alert"></p><button class="btn main">Add group</button></form>`, "#groups");
+    onForm((v) => { const me = getMe(), g = { ...v, id: A.newId("G"), at: Date.now(), members: me ? [me.name] : [] }; if (save("groups", g)) location.hash = "#groups/" + g.id; return ""; });
+  };
+  const VIEW = { group: "", room: "talk", level: 1 };
+  S["groups/id"] = (id) => {
+    const g = db.get("groups", id), me = getMe();
+    if (!g || !me) { S.groups(); return; }
+    if (VIEW.group !== id) Object.assign(VIEW, { group: id, room: "talk", level: 1 });
+    const type = A.TYPES[g.type], rooms = A.rooms(g.type, VIEW.level), all = db.all("groups"), again = () => S["groups/id"](id);
+    if (!rooms.includes(VIEW.room)) VIEW.room = "talk";
+    const room = VIEW.room, may = A.mayWrite(room, VIEW.level), as = VIEW.level === 1 ? me.name : type.levels[VIEW.level - 1];
+    let body = "", bind = () => {};
+    if (["talk", "posts", "complaints", "staff"].includes(room)) {
+      const items = db.all("items").filter((i) => i.group === id && i.room === room && A.seesItem(i, VIEW.level, me.name)), W = { talk: "Write a message", posts: "Write a post: event, brochure, news", complaints: "What is wrong, and where?", staff: "Write to " + type.staff.toLowerCase() };
+      body = `${may ? `<form><label>${W[room]}<textarea name="text" maxlength="1000" required></textarea></label><p class="err" role="alert"></p><button class="btn main" style="margin-top:10px">${{ talk: "Save message", posts: "Save post", complaints: "Save complaint", staff: "Save message" }[room]}</button></form>` : ""}${items.map((i) => `<div class="msg">${esc(i.text)}<small>${esc(i.by)} · ${day(i.at)}${room === "complaints" ? ` · <span class="tag ${i.state === "fixed" ? "g" : "w"}">${i.state === "fixed" ? "Fixed" : "Open"}</span>` : ""}</small>${room === "complaints" && VIEW.level >= 2 ? `<button class="btn" data-fix="${i.id}" style="margin-top:8px">${i.state === "fixed" ? "Open again" : "Mark as fixed"}</button>` : ""}</div>`).join("") || '<p class="dim">Nothing here yet.</p>'}`;
+      bind = () => {
+        if (may) onForm((v) => { if (!A.text(v.text)) return "Write something first."; if (save("items", { id: A.newId("I"), at: Date.now(), group: id, room, by: as, text: v.text })) again(); return ""; });
+        for (const b of app.querySelectorAll("[data-fix]")) b.onclick = () => { const i = db.get("items", b.dataset.fix); db.put("items", { ...i, state: i.state === "fixed" ? "open" : "fixed" }); again(); };
+      };
+    } else if (room === "tasks") {
+      const list = db.all("tasks").filter((t) => t.group === id || t.to === id).sort((a, b) => (a.state === "done") - (b.state === "done") || (a.due || "9").localeCompare(b.due || "9"));
+      body = `<form><label>New task<input name="title" maxlength="160" required autocomplete="off"></label><div class="two"><label>Who<input name="who" maxlength="60" list="mem" autocomplete="off"></label><label>Due<input name="due" type="date"></label></div><datalist id="mem">${g.members.map((m) => `<option value="${esc(m)}">`).join("")}</datalist><label>Send to another group <small>(optional)</small><select name="to"><option value="">No, keep it in this group</option>${opts(all.filter((x) => x.id !== id).map((x) => [x.id, x.name]), "")}</select></label><p class="err" role="alert"></p><button class="btn main" style="margin-top:12px">Add task</button></form>${list.length ? `<ul class="rows" style="margin-top:16px">${list.map((t) => taskRow(t, id, all)).join("")}</ul>` : ""}`;
+      bind = () => { onForm((v) => { if (!A.text(v.title)) return "Write the task."; if (save("tasks", { ...v, id: A.newId("K"), at: Date.now(), group: id })) again(); return ""; }); bindStates(again); };
+    } else {
+      const rolls = db.all("rolls").filter((r) => r.group === id), p = A.presence(rolls), mine = p.find((x) => x.name === me.name);
+      if (VIEW.level === 1) body = mine ? `<div class="card"><div class="big">${mine.here} of ${mine.of}</div><div>you were present</div></div>` : '<p class="dim">No attendance taken yet.</p>';
+      else {
+        body = `<form><label>For what?<input name="title" maxlength="80" placeholder="Class, meeting or night roll call" autocomplete="off"></label><p class="dim">Tap everyone who is here.</p><div class="chips" data-roll>${g.members.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(m)}</button>`).join("")}</div><p class="err" role="alert"></p><button class="btn main">Save attendance</button></form><h2>Names</h2><label>One on each line<textarea data-names rows="5">${esc(g.members.join("\n"))}</textarea></label><div class="acts"><button class="btn" data-savenames>Save names</button>${p.length ? '<button class="btn" data-csv2>Excel (CSV)</button>' : ""}</div>${p.length ? `<h2>So far</h2><ul class="rows">${p.map((x) => `<li><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.here} of ${x.of}</span></div></li>`).join("")}</ul>` : ""}`;
+        bind = () => {
+          const here = new Set();
+          $("[data-roll]").onclick = (e) => { const b = e.target.closest("[data-i]"); if (!b) return; const n = g.members[b.dataset.i]; here.has(n) ? here.delete(n) : here.add(n); b.setAttribute("aria-pressed", here.has(n)); };
+          onForm((v) => { if (!g.members.length) return "Add the names first."; if (save("rolls", { id: A.newId("L"), at: Date.now(), group: id, title: v.title, day: today(), names: g.members, present: [...here] })) again(); return ""; });
+          $("[data-savenames]").onclick = () => { if (save("groups", { ...g, members: $("[data-names]").value.split("\n") })) again(); };
+          const c = $("[data-csv2]");
+          if (c) c.onclick = () => download("attendance.csv", "text/csv", A.csv(rolls.flatMap((r) => r.names.map((n) => ({ day: r.day, title: r.title, n, here: r.present.includes(n) }))), [["Date", (r) => r.day], ["For", (r) => r.title], ["Name", (r) => r.n], ["Present", (r) => (r.here ? "Yes" : "No")]]));
+        };
+      }
+    }
+    page(g.name, `<label class="as">Preview as<select data-as>${opts(type.levels.map((l, i) => [String(i + 1), l]), String(VIEW.level))}</select></label><div class="tabs" role="tablist">${rooms.map((r) => `<button role="tab" data-room="${r}" aria-selected="${r === room}">${esc(A.roomName(g.type, r))}</button>`).join("")}</div><p class="dim">${A.ROOMS[room].who}</p>${body}<div class="acts" style="margin-top:30px"><button class="btn stop" data-del>Delete</button></div><p class="dim">Preview on this phone. The levels show how it will work; they do not protect anything yet.</p>`, "#groups");
+    $("[data-as]").onchange = (e) => { VIEW.level = +e.target.value; again(); };
+    for (const b of app.querySelectorAll("[data-room]")) b.onclick = () => { VIEW.room = b.dataset.room; again(); };
+    const tabs = $(".tabs"), on = $("[data-room][aria-selected=true]");
+    tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2;
+    bind();
+    removeBtn($("[data-del]"), () => { for (const l of ["items", "tasks", "rolls"]) for (const r of db.all(l)) if (r.group === id) db.remove(l, r.id); db.remove("groups", id); location.hash = "#groups"; });
   };
 
   const RCOLS = [["ID", (r) => r.id], ["Date", (r) => new Date(r.at).toISOString()], ["Problem", (r) => A.KINDS[r.kind][0]], ["Detail", (r) => r.detail], ["Note", (r) => r.note], ...PLACE_COLS, ["Status", (r) => (r.done ? "Fixed" : "Open")]];
@@ -294,7 +376,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Student services are links to the university's own sites, and exam dates are copied from its PDF. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. My groups is a preview on your own phone: there is no sign-in and nobody else is in them. Student services are links to the university's own sites, and exam dates are copied from its PDF. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());

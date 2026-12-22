@@ -2,6 +2,12 @@
 
 A trial app made by students. It is not an official university service.
 
+## Student services and exam dates
+
+- `services.js` holds links to the university's own pages (fees, documents, registration, scholarships, library) and phone numbers, checked on 23 December 2026. The app opens them; it never asks for a student ID, password or card.
+- `exams.js` holds the dates of 668 course sittings from the university's final examination PDF for 2026-27, I Sem. `tools/exam_schedule.py` makes it and stops if a room's date, or a college's printed course total, does not agree. Student IDs, rooms and teachers are left out on purpose. **Make it again if the university publishes a new schedule**, and update it every semester.
+- My groups is a preview: see [groups.md](groups.md).
+
 ## The 12 ADD VALUE themes: what exists
 
 Themes from the university's competition notice of October 2026. "Plan" means the Sandbox in the 3D twin: it calculates the effect of things that are **not** installed. "App" means the tools in `campus/app`. Nothing below is physical infrastructure.
