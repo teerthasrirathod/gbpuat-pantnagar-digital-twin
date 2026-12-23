@@ -110,11 +110,15 @@
         <a class="tile wide t-m" href="#market" style="min-height:150px">${icon("market")}<b>Campus market</b><small>Skills, things, services by students · preview</small></a>
         ${tile("#fees", "fee", "Fees", "Pay, get the receipt", "t-o")}${tile("#help", "phone", "Help", "Phone numbers", "t-r")}${tile("#asks", "ask", "Ask", "Anything · preview", "t-p")}${tile("#groups", "group", "My groups", "Class, hostel · preview", "t-c")}</div>
       <div class="acts"><a class="btn" href="#more">Everything else</a><button class="btn" data-reel>▶ What is inside</button><button class="btn" id="install" hidden>Install the app</button></div>${clubCard()}
-      <p class="dim">Made by students. Not an official university service. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`, "");
+      <p class="dim">Made by students. Not an official university service. The picture at the top is made with AI. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`, "");
     $("[data-reel]").onclick = reel;
     const b = $("#install");
     b.hidden = !installer;
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
+    const h = $(".head");
+    h.classList.add("hero");
+    h.insertAdjacentHTML("afterbegin", '<img src="icon-192.png" alt="" width="60" height="60">');
+    h.insertAdjacentHTML("beforeend", "<small>One app for Pantnagar</small>");
   };
   S.more = () => {
     const open = db.all("reports").filter((r) => !r.done).length, pill = (h, t) => `<a class="btn big" href="${h}">${t}</a>`;

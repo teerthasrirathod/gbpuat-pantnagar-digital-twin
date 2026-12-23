@@ -81,3 +81,7 @@ Suggested order: install from the browser now; a Capacitor app for **drivers** o
 1. Reports reach nobody. A shared list needs a database, a person at the university who owns it, and rules for who can read it.
 2. No dues must not be used for real without the university: it needs student records and authority.
 3. Names in the bicycle and no-dues lists are personal data. They stay on the phone, but are in the backup file.
+
+## Logo and pictures
+
+`icon-192.png` and `icon-512.png` are the P-shaped road with a blue tuk-tuk. `scene.jpg` (top of the home screen) and `og.jpg` (the preview when the link is shared) are AI-made: the building follows CBSH and the statue follows the campus statue of Govind Ballabh Pant, but they do not stand together like this.
