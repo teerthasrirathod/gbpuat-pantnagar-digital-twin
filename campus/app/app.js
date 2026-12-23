@@ -194,10 +194,18 @@
   const MKT = '<div class="note"><b>Preview.</b> Your offer stays on this phone. Others see it when you send them its link.</div>';
   const offerCard = (o, href, full) => `<${full ? "div" : `a href="${href}"`} class="offer ${o.kind}${o.open ? "" : " off"}${full ? " full" : ""}"><div class="pic2">${o.photo ? `<img src="${o.photo}" alt="">` : icon(o.kind)}</div><b>${esc(o.title)}</b><strong>${o.open ? A.priceText(o) : A.OFFER[o.kind][2]}</strong><small>${full ? A.OFFER[o.kind][0] + " · " : ""}${esc(o.by)}</small></${full ? "div" : "a"}>`;
   const kindBar = (on, any) => `<div class="kinds" role="group" aria-label="Kind of offer">${Object.entries(A.OFFER).map(([k, v]) => `<button type="button" class="${k}" data-kind="${k}"${any && !on ? "" : ` aria-pressed="${on === k}"`}><b>${v[0]}</b><small>${v[1]}</small></button>`).join("")}</div>`;
+  // A search that finds nothing becomes an ask, and an ask shows the offers that fit it.
+  A.askInstead = (q) => `<div class="card"><b>Nobody offers this yet</b><p>Ask the campus. Someone may be able to help.</p><a class="btn" href="#asks/new?t=${encodeURIComponent(A.text(q, 80))}">Ask for “${esc(A.text(q, 40))}”</a></div>`;
+  const showFits = async (ask) => {
+    const box = $("[data-fits]"); if (!box) return;
+    const run = (box.run = (box.run || 0) + 1); let l = [];
+    if (A.askWords(ask).size) try { l = example ? A.fitOffers(A.OFFER_EXAMPLES.map((o) => A.clean("offers", o)), ask) : await A.cloudFit(ask); } catch { /* no internet: the ask works without it */ }
+    if (box.isConnected && box.run === run) box.innerHTML = l.length ? `<h2>In the campus market</h2><div class="offers">${l.map((o) => offerCard(o, "#market/" + o.id)).join("")}</div>` : "";
+  };
   S.market = () => {
     const st = S.market.st || (S.market.st = { kind: "", q: "" }), all = db.all("offers");
     page("Campus market", `${MKT}<a class="btn main" href="#market/new">Offer something</a>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list></div>`);
-    const draw = () => { const mine = A.findOffers(all, st.kind, st.q), ex = A.findOffers(A.OFFER_EXAMPLES.map((o) => A.clean("offers", o)), st.kind, st.q); $("[data-list]").innerHTML = `${mine.length ? `<h2>On this phone</h2><div class="offers">${mine.map((o) => offerCard(o, "#market/" + o.id)).join("")}</div>` : ""}<h2>Examples</h2><p class="dim">Made up, to show how it looks.</p><div class="offers">${ex.map((o) => offerCard(o, "#market/" + o.id)).join("") || '<p class="dim">None match.</p>'}</div>`; };
+    const draw = () => { const none = !A.findOffers([...all, ...A.OFFER_EXAMPLES.map((o) => A.clean("offers", o))], st.kind, st.q).length, mine = A.findOffers(all, st.kind, st.q), ex = A.findOffers(A.OFFER_EXAMPLES.map((o) => A.clean("offers", o)), st.kind, st.q); $("[data-list]").innerHTML = none && st.q.trim() ? A.askInstead(st.q) : `${mine.length ? `<h2>On this phone</h2><div class="offers">${mine.map((o) => offerCard(o, "#market/" + o.id)).join("")}</div>` : ""}<h2>Examples</h2><p class="dim">Made up, to show how it looks.</p><div class="offers">${ex.map((o) => offerCard(o, "#market/" + o.id)).join("") || '<p class="dim">None match.</p>'}</div>`; };
     $("[data-q]").oninput = (e) => { st.q = e.target.value; draw(); };
     for (const b of app.querySelectorAll("[data-kind]")) b.onclick = () => { st.kind = st.kind === b.dataset.kind ? "" : b.dataset.kind; S.market(); };
     draw();
@@ -416,12 +424,13 @@
     $("[data-q]").oninput = (e) => { st.q = e.target.value; draw(); };
     draw();
   };
-  S["asks/new"] = () => {
-    const me = getMe(), all = db.all("asks"); let kind = "need";
-    page("Ask something", `<form><label>What do you want to ask?<input name="title" maxlength="120" required autocomplete="off" placeholder="Say it in one line"></label><div data-similar></div><div class="chips" data-kind role="group" aria-label="Kind">${Object.entries(A.ASK_KINDS).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div><label>Where <small>(optional)</small><input name="place" maxlength="60" list="pl" autocomplete="off"></label><datalist id="pl">${HOSTELS.map((h) => `<option value="${esc(h)}">`).join("")}</datalist><label>More details <small>(optional)</small><textarea name="note" maxlength="400"></textarea></label><h2>Ask as</h2>${byChips(me)}<p class="dim">Anonymous hides your name from everyone reading. Do not write other people's names or numbers. In danger or unwell? Use <a href="#help">Phone numbers</a>.</p><p class="err" role="alert"></p><button class="btn main">Ask</button></form>`, "#asks");
+  S["asks/new"] = (_, query) => {
+    const me = getMe(), all = db.all("asks"), start = A.text(query && query.get("t"), 120); let kind = "need", wait = 0;
+    page("Ask something", `<form><label>What do you want to ask?<input name="title" maxlength="120" required autocomplete="off" placeholder="Say it in one line" value="${esc(start)}"></label><div data-similar></div><div data-fits aria-live="polite"></div><div class="chips" data-kind role="group" aria-label="Kind">${Object.entries(A.ASK_KINDS).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div><label>Where <small>(optional)</small><input name="place" maxlength="60" list="pl" autocomplete="off"></label><datalist id="pl">${HOSTELS.map((h) => `<option value="${esc(h)}">`).join("")}</datalist><label>More details <small>(optional)</small><textarea name="note" maxlength="400"></textarea></label><h2>Ask as</h2>${byChips(me)}<p class="dim">Anonymous hides your name from everyone reading. Do not write other people's names or numbers. In danger or unwell? Use <a href="#help">Phone numbers</a>.</p><p class="err" role="alert"></p><button class="btn main">Ask</button></form>`, "#asks");
     const by = bindBy(me);
     $("[data-kind]").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k; for (const o of app.querySelectorAll("[data-k]")) o.setAttribute("aria-pressed", o === b); };
-    $("[name=title]").oninput = (e) => { const s = A.similarAsks(all, e.target.value); $("[data-similar]").innerHTML = s.length ? `<p class="dim" style="margin-bottom:0">Already asked? Open it and press “I want this too”.</p>${ul(s.map(askRow).join(""))}` : ""; };
+    const typed = () => { const t = $("[name=title]").value, s = A.similarAsks(all, t); clearTimeout(wait); wait = setTimeout(showFits, 400, t); $("[data-similar]").innerHTML = s.length ? `<p class="dim" style="margin-bottom:0">Already asked? Open it and press “I want this too”.</p>${ul(s.map(askRow).join(""))}` : ""; };
+    $("[name=title]").oninput = typed; if (start) typed();
     onForm((v) => { if (!A.text(v.title)) return "Write what you want to ask."; const x = { ...v, id: A.newId("A"), at: Date.now(), kind, by: by.named ? me.name : "", mine: true, state: "open" }; if (save("asks", x)) location.hash = "#asks/" + x.id; return ""; });
   };
   S["asks/id"] = (id) => {
@@ -433,8 +442,9 @@
       ${solved ? `<div class="card" style="border-color:var(--go)"><span class="tag g">✓ Answer</span><p style="margin-bottom:0"><b>${esc(x.answer)}</b></p></div>` : `<div class="acts"><button class="btn" data-same aria-pressed="${x.sameMine}">${x.sameMine ? "✓ " : ""}I want this too${x.same ? " · " + x.same : ""}</button><button class="btn" data-offer>I can help</button></div>`}
       ${replies.length ? `<h2>${solved ? "How it was solved" : "Replies"}</h2>` : ""}${replies.map((r) => `<div class="msg">${r.offer ? '<span class="tag g">Can help</span>\n' : ""}${esc(r.text)}<small>${esc(whoAsked(r))} · ${day(r.at)}</small></div>`).join("")}
       ${solved ? "" : `<form><label><span data-rl>Reply</span><textarea name="text" maxlength="600" required></textarea></label>${byChips(me)}<p class="err" role="alert"></p><button class="btn main" style="margin-top:6px">Save reply</button></form>`}
-      ${x.mine && !solved ? `<h2>This is your ask</h2>${groups.length ? `<label>Give it to a group as a task<select data-group><option value="">Choose a group</option>${opts(groups.map((g) => [g.id, g.name]), "")}</select></label>` : ""}<label>Solved? Write the answer in one line<input data-answer maxlength="200" autocomplete="off" placeholder="So the next person finds it"></label><button class="btn" data-solve style="margin-top:10px">Mark as solved</button>` : ""}
+      ${solved || x.kind === "give" ? "" : "<div data-fits></div>"}${x.mine && !solved ? `<h2>This is your ask</h2>${groups.length ? `<label>Give it to a group as a task<select data-group><option value="">Choose a group</option>${opts(groups.map((g) => [g.id, g.name]), "")}</select></label>` : ""}<label>Solved? Write the answer in one line<input data-answer maxlength="200" autocomplete="off" placeholder="So the next person finds it"></label><button class="btn" data-solve style="margin-top:10px">Mark as solved</button>` : ""}
       ${x.mine ? `<div class="acts" style="margin-top:24px">${solved ? '<button class="btn" data-reopen>Open again</button>' : ""}<button class="btn stop" data-del>Delete</button></div>` : ""}<p class="dim">Preview on this phone. Others cannot see this yet.</p>`, "#asks");
+    showFits(x.title);
     if (x.mine) removeBtn($("[data-del]"), () => { for (const r of replies) db.remove("replies", r.id); db.remove("asks", id); location.hash = "#asks"; });
     if (solved) { if (x.mine) $("[data-reopen]").onclick = () => set({ state: "open", answer: "", helper: "" }); return; }
     let offer = false;

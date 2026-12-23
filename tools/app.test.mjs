@@ -204,3 +204,10 @@ test("market: an offer survives its link without the photo, phone numbers are ca
   assert.equal(A.readOffer(new URLSearchParams("t=x")), null);
   assert.equal(A.findOffers(A.OFFER_EXAMPLES.map((e) => A.clean("offers", e)), "skill", "guitar").length, 1);
 });
+
+test("market and asks: an ask finds offers that fit, not unrelated, closed or own ones", () => {
+  const o = (title, more = {}) => ({ title, note: "", kind: "service", open: true, mine: false, at: 1, ...more });
+  const all = [o("3D printing from your file"), o("Guitar for beginners"), o("Printing notes", { open: false }), o("Printing cards", { mine: true })];
+  assert.deepEqual(plain(A.fitOffers(all, "Where can I print at night?").map((x) => x.title)), ["3D printing from your file"]);
+  assert.equal(A.fitOffers(all, "Need a blanket for a dog").length, 0);
+});

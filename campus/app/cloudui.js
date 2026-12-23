@@ -55,7 +55,7 @@
         try {
           const r = await C.offers({ ...st, from: more ? all.length : 0 }); if (n !== run || !box.isConnected) return;
           all = more ? [...all, ...r.list.filter((x) => !all.some((y) => y.id === x.id))] : r.list;
-          box.innerHTML = all.length ? `<div class="offers">${all.map((o) => card(o)).join("")}</div>${r.more ? '<button class="btn" data-more style="width:100%;margin-top:12px">Show more</button>' : ""}` : st.q || st.kind ? '<p>Nothing like that yet.</p>' : '<p><b>Be the first.</b> Offer a skill, a thing or a service, and everyone on campus sees it.</p>';
+          box.innerHTML = all.length ? `<div class="offers">${all.map((o) => card(o)).join("")}</div>${r.more ? '<button class="btn" data-more style="width:100%;margin-top:12px">Show more</button>' : ""}` : st.q ? A.askInstead(st.q) : st.kind ? '<p>Nothing like that yet.</p>' : '<p><b>Be the first.</b> Offer a skill, a thing or a service, and everyone on campus sees it.</p>';
           const m = box.querySelector("[data-more]"); if (m) m.onclick = () => draw(true);
         } catch (e) { if (n === run && box.isConnected) failed(box, e, () => draw()); }
       };
@@ -65,6 +65,9 @@
     };
     const badge = async (el) => { if (!el || !live()) return; try { const n = await C.unread(); if (el.isConnected) { el.hidden = !n; el.textContent = n > 99 ? "99+" : n; } } catch { /* shown next time */ } };
     A.badge = badge;
+
+    // Shared offers that could answer an ask. The search needs all its words, so each word is looked up alone.
+    A.cloudFit = async (ask) => { if (!live()) return []; const w = [...A.askWords(ask)].sort((a, b) => b.length - a.length).slice(0, 3), seen = new Map(); for (const r of await Promise.all(w.map((q) => C.offers({ q })))) for (const o of r.list) seen.set(o.id, o); return A.fitOffers([...seen.values()], ask); };
 
     S["market/new"] = async (x, q) => {
       if (!live()) { old.new(x, q); return; }
