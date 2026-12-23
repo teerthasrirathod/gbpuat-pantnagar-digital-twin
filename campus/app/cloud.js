@@ -1,13 +1,14 @@
 /* Sign-in and the shared market: talks to Supabase with plain requests. No screens here (cloudui.js has them).
    The key in ../tuktuk/config.json is public. What a person may read or change is decided in the database
-   (supabase/migrations), never here. Everything stays off until Google sign-in is enabled in the project. */
+   (supabase/migrations), never here. Everything stays off until the project allows registering with a password
+   without a confirmation email, or Google. */
 (() => {
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {});
-  const KEY = "pantnagar-app:v1:session", ON = "pantnagar-app:v1:cloud", WHO = "pantnagar-app:v1:profile", VER = "pantnagar-app:v1:verifier", BACK = "pantnagar-app:v1:back";
+  const KEY = "pantnagar-app:v1:session", ON = "pantnagar-app:v1:cloud", WHO = "pantnagar-app:v1:profile", VER = "pantnagar-app:v1:verifier", BACK = "pantnagar-app:v1:back", WAYS = "pantnagar-app:v1:ways";
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is blocked: signed in until the page closes */ } };
-  const C = (A.cloud = { on: read(ON) === true, session: read(KEY), profile: read(WHO), error: "", busy: false });
+  const C = (A.cloud = { on: read(ON) === true, session: read(KEY), profile: read(WHO), error: "", busy: false, ways: read(WAYS) || {} });
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   let cfg = null, renewing = null;
   C.isId = (s) => UUID.test(String(s));
@@ -52,14 +53,31 @@
         try { keep(await plain("/auth/v1/token?grant_type=pkce", { method: "POST", body: { auth_code: code, code_verifier: secret || "" } })); C.on = true; write(ON, true); } catch (e) { C.error = e.offline ? "No internet. Try again." : "Sign-in did not finish. Try again."; }
       }
     }
-    try { const s = await plain("/auth/v1/settings"); C.on = !!(s && s.external && s.external.google); write(ON, C.on); } catch { /* offline: keep what was known */ }
-    if (C.on && C.session) {
-      try {
-        const now = new Date().toISOString(), me = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { last_seen: now, ...(installed ? { installed: true } : {}) } });
-        if (me && me[0]) { C.profile = me[0]; write(WHO, C.profile); } else { C.forget(); }
-      } catch { /* offline: the last known profile is used */ }
-    }
+    try { const s = await plain("/auth/v1/settings"); const x = (s && s.external) || {}; C.ways = { google: !!x.google, password: !!(x.email && s.mailer_autoconfirm && !s.disable_signup) }; C.on = C.ways.google || C.ways.password; write(ON, C.on); write(WAYS, C.ways); } catch { /* offline: keep what was known */ }
+    if (C.on && C.session) { try { await load(installed); } catch { /* offline: the last known profile is used */ } }
   };
+  const load = async (installed) => {
+    const me = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { last_seen: new Date().toISOString(), ...(installed ? { installed: true } : {}) } });
+    if (me && me[0]) { C.profile = me[0]; write(WHO, C.profile); } else C.forget();
+  };
+  // --- Register and log in with a password. The password goes to Supabase only and is never kept here. ---
+  const COMMON = /^(.)\1+$|^(password|pantnagar|gbpuat|qwerty|iloveyou|welcome|abcdefgh|abcd1234|12345678|123456789|1234567890|87654321)\d*$/i;
+  // The first thing wrong with a registration, in words, or "".
+  C.badJoin = ({ name, email, password, college, year }) => {
+    const n = A.text(name, 60), e = String(email || "").trim(), p = String(password || "");
+    if ((n.match(/\p{L}/gu) || []).length < 3) return "Write your full name.";
+    if (!college || !year) return "Choose your college and year.";
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e)) return "That email does not look right.";
+    if (p.length < 8) return "Use at least 8 characters for the password.";
+    if (COMMON.test(p) || p.toLowerCase() === e.split("@")[0].toLowerCase()) return "That password is too easy to guess.";
+    return "";
+  };
+  C.join = async ({ name, email, password, college, year }) => {
+    const v = await plain("/auth/v1/signup", { method: "POST", body: { email: email.trim().toLowerCase(), password } });
+    if (!v || !v.access_token) throw new Error("no session");
+    keep(v); await C.saveProfile({ name: A.text(name, 60), college, year });
+  };
+  C.enter = async (email, password) => { keep(await plain("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email.trim().toLowerCase(), password } })); await load(false); };
   C.saveProfile = async (v) => { const r = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { ...v, ready: true } }); C.profile = r[0]; write(WHO, C.profile); };
   C.signOut = async () => { try { await call("/auth/v1/logout?scope=local", { method: "POST" }); } catch { /* gone anyway */ } C.forget(); };
   C.deleteMe = async () => {
@@ -101,5 +119,5 @@
   C.seen = (o, buyer) => call(`/rest/v1/messages?offer=eq.${o}&buyer=eq.${buyer}&read=is.false&sender=neq.${C.uid()}`, { method: "PATCH", body: { read: true } });
 
   // What went wrong, in words a person can act on.
-  C.say = (e) => { const m = String(e && e.message); return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
+  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "This email is already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong email or password."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
 })();

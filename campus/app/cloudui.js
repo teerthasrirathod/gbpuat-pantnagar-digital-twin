@@ -19,20 +19,36 @@
 
     // --- Sign in, and who you are -----------------------------------------------------------------------------
     // The screen to show first, or null when the person may go on.
-    A.gate = () => (!C.on ? null : !C.session ? S.login : !(C.profile && C.profile.ready) ? S.me : null);
+    // Phone numbers for emergencies never need an account.
+    A.gate = () => (!C.on || ["#help", "#about"].includes(location.hash) ? null : !C.session ? S.login : !(C.profile && C.profile.ready) ? S.me : null);
+    const about = (p) => `<div class="two"><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label></div>`;
+    const ways = { mode: "join", v: {} };
     S.login = () => {
-      app.innerHTML = `<div class="land login"><header><img src="logo-p-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
-        <p class="err" role="alert">${esc(C.error)}</p>${inapp ? `<a class="btn main" href="${esc(chrome())}">Open in Chrome to sign in</a><p class="dim">Google does not allow sign-in inside this app's browser.</p>` : `<button class="btn google" data-in>${G}<span>Continue with Google</span></button>`}
-        <p class="dim">Use your university Google account if you have one. We keep your name, email, college and year, and show others only your name. You can delete your account at any time.</p></div>`;
+      const join = ways.mode === "join", v = ways.v, W = C.ways;
+      app.innerHTML = `<div class="land login"><header class="low"><img src="logo-road-192.png" alt="" width="76" height="76"><h1 tabindex="-1">Pantnagar Campus</h1></header>
+        ${W.password ? `<div class="tabs two-tabs" role="tablist"><button type="button" role="tab" data-mode="join" aria-selected="${join}">Register</button><button type="button" role="tab" data-mode="enter" aria-selected="${!join}">Log in</button></div>
+        <form novalidate>${join ? `<label>Full name<input name="name" maxlength="60" autocomplete="name" required value="${esc(v.name)}"></label>${about(v)}` : ""}<label>Email<input name="email" type="email" inputmode="email" maxlength="120" autocomplete="${join ? "email" : "username"}" autocapitalize="off" required value="${esc(v.email)}"></label><label>Password${join ? " <small>(8 or more characters)</small>" : ""}<span class="pw"><input name="password" type="password" maxlength="72" autocomplete="${join ? "new" : "current"}-password" required><button type="button" data-eye aria-pressed="false">Show</button></span></label><p class="err" role="alert">${esc(C.error)}</p><button class="btn main">${join ? "Create my account" : "Log in"}</button></form>` : `<p class="err" role="alert">${esc(C.error)}</p>`}
+        ${W.google ? (inapp ? `<a class="btn" href="${esc(chrome())}">Open in Chrome to use Google</a>` : `<button class="btn google" data-in>${G}<span>Continue with Google</span></button>`) : ""}
+        <p class="dim">${join || !W.password ? "Others see your name. Your email, college and year stay private, and you can delete your account at any time." : 'Forgot your password? <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%3A%20password">Write to us</a>'}</p><p><a href="#help">Emergency phone numbers</a></p></div>`;
       C.error = "";
-      const b = $("[data-in]"); if (b) b.onclick = async () => { b.disabled = true; try { await C.signIn(); } catch { b.disabled = false; $(".err").textContent = "No internet. Try again."; } };
+      const g = $("[data-in]"); if (g) g.onclick = async () => { g.disabled = true; try { await C.signIn(); } catch { g.disabled = false; $(".err").textContent = "No internet. Try again."; } };
+      if (!W.password) return;
+      const f = $("form"), hold = () => { const x = Object.fromEntries(new FormData(f)); delete x.password; Object.assign(v, x); };
+      for (const b of app.querySelectorAll("[data-mode]")) b.onclick = () => { hold(); ways.mode = b.dataset.mode; S.login(); };
+      const eye = $("[data-eye]"); eye.onclick = () => { const i = $("[name=password]"), on = i.type === "password"; i.type = on ? "text" : "password"; eye.textContent = on ? "Hide" : "Show"; eye.setAttribute("aria-pressed", on); };
+      onForm((x) => {
+        const bad = join ? C.badJoin(x) : !x.email.trim() || !x.password ? "Write your email and password." : ""; if (bad) return bad;
+        const b = $("form .main"), was = b.textContent; b.disabled = true; b.textContent = "One moment…"; $(".err").textContent = "";
+        (join ? C.join(x) : C.enter(x.email, x.password)).then(() => { ways.v = {}; toast("Welcome, " + ((C.profile && C.profile.name) || "").split(" ")[0]); go(); }).catch((e) => { if (C.session) { go(); return; } b.disabled = false; b.textContent = was; hold(); if (/already registered/.test(C.say(e))) { C.error = C.say(e); ways.mode = "enter"; S.login(); } else $(".err").textContent = C.say(e); });
+        return "";
+      });
     };
     S.me = () => {
       if (!C.on || !C.session) { S.login(); return; }
       const p = C.profile || {}, first = !p.ready;
       page(first ? "Who are you?" : "My account", `<p class="dim">${esc(C.session.email)}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p><form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(p.name)}"></label><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label><p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>${first ? "" : `<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>`}`, first ? "" : "#home");
       onForm((v) => {
-        if (!A.text(v.name) || !v.college || !v.year) return "Fill in all three.";
+        if ((v.name.match(/\p{L}/gu) || []).length < 3 || !v.college || !v.year) return "Write your full name, and choose college and year.";
         const b = $("form .main"); b.disabled = true;
         C.saveProfile({ name: A.text(v.name, 60), college: v.college, year: v.year }).then(() => { toast(first ? "Welcome, " + C.profile.name.split(" ")[0] : "Saved"); if (first) go(); else location.hash = "#home"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); });
         return "";

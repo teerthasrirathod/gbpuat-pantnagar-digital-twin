@@ -118,7 +118,7 @@
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
     const h = $(".head");
     h.classList.add("hero");
-    h.insertAdjacentHTML("afterbegin", '<img src="logo-p-192.png" alt="" width="60" height="60">');
+    h.insertAdjacentHTML("afterbegin", '<img src="logo-road-192.png" alt="" width="60" height="60">');
     h.insertAdjacentHTML("beforeend", "<small>One app for Pantnagar</small>");
   };
   S.more = () => {
@@ -736,7 +736,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. ${A.cloud.on ? "The campus market is shared: everyone who signs in with Google sees the offers, and only the two people in a conversation see its messages. Your name, email, college and year are kept in the app's database. Ask Pantnagar and My groups are previews on your own phone." : "The campus market, Ask Pantnagar and My groups are previews on your own phone: there is no sign-in, and a market offer reaches others only through its link."} The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. ${A.cloud.on ? "The campus market is shared: everyone who registers sees the offers. Emails are not checked yet, so a name is only what someone typed, and only the two people in a conversation see its messages. Your name, email, college and year are kept in the app's database. Ask Pantnagar and My groups are previews on your own phone." : "The campus market, Ask Pantnagar and My groups are previews on your own phone: registering is not open yet, and a market offer reaches others only through its link."} The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
@@ -753,13 +753,13 @@
   const landing = () => web && !stay && !installed() && (!location.hash || location.hash === "#home");
   const STEPS = (list) => `<ol class="steps">${list.map((x) => `<li>${x}</li>`).join("")}</ol>`;
   const inChrome = () => { const here = location.href.split(/[?#]/)[0]; return `intent://${here.replace(/^https?:\/\//, "")}?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(here + "?install=1")};end`; };
-  // Sign-in, account and the shared market (cloudui.js). Off until Google sign-in is enabled in Supabase.
+  // Sign-in, account and the shared market (cloudui.js). Off until registering is enabled in Supabase.
   A.dropLocal = (id) => db.remove("offers", id);
   A.cloudScreens({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local: () => db.all("offers"), inapp: INAPP && !installed(), chrome: inChrome, go: () => go() });
   S.land = () => {
     const again = /[?&]install=1/.test(location.search), chrome = inChrome();
     const what = [["exam", "Exam dates", "See when yours are", "t-y"], ["study", "Study", "Outline in, mind map out", "t-g"], ["market", "Market", "Skills, things, services", "t-m"], ["tuk", "Tuk-tuk", "Find one near you", "t-b"], ["dues", "No dues", "Ph.D. and Master\u2019s, demo", "t-c"], ["fee", "Fees", "Pay, get the receipt", "t-o"]];
-    app.innerHTML = `<div class="land"><header><img src="logo-p-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
+    app.innerHTML = `<div class="land"><header><img src="logo-road-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
       <h2>What is it?</h2><p>Everything you need on campus, in one place on your phone.</p><div class="tiles mini">${what.map(([i, t, x, c]) => `<div class="tile ${c}">${icon(i)}<b>${t}</b><small>${x}</small></div>`).join("")}</div>
       <section class="viplav"><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p></section>
       <p class="dim">Not an official university service. The picture at the top is made with AI.</p><div class="bar" data-bar></div></div>`;
