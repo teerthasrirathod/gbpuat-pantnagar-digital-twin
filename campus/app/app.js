@@ -94,15 +94,16 @@
   const S = {};
   S.home = () => {
     const open = db.all("reports").filter((r) => !r.done).length, count = (l, w) => { const n = db.all(l).length; return n ? `${n} ${n === 1 ? w : w + "s"}` : ""; };
-    page("Pantnagar Campus", `<p class="dim">Made by students. Not an official university service.</p>
-      <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("../", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
+    page("Pantnagar Campus", `<p class="dim">Made by students. Not an official university service.</p><div class="acts"><button class="btn" data-reel>▶ What is inside</button><a class="btn" href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></div>
+      <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("#campus", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
       <ul class="rows">${link("#asks", "Ask Pantnagar", "पूछिए · Ask anything, small or big", "Preview", "w")}${link("#groups", "My groups", "मेरे ग्रुप · Class, department, hostel, societies", "Preview", "w")}</ul>
       <h2>Student services</h2>
       <ul class="rows">${EX ? link("#exams", "Exam dates", "परीक्षा · Find yours by course code", nextExam(), "g") : ""}${link("#learn", "Study for exams", "पढ़ाई · Topics, flashcards, daily pace", "New", "g")}${link("#fees", "Fees and receipts", "फीस और रसीद · Pay on the university site")}${link("#papers", "Certificates and forms", "प्रमाण पत्र · Transcript, bonafide, leave, no dues")}${link("#study", "Registration and notices", "रजिस्ट्रेशन · Calendar, holidays, scholarships")}${link("#library", "Library", "पुस्तकालय · Journals and theses")}${link("#help", "Phone numbers and help", "मदद · Hospital, anti-ragging, wardens")}</ul>
       <h2>Tools to try</h2>
       <ul class="rows">${link("#report", "Report a problem", "समस्या बताएं · Bins, lights, Wi-Fi, monkeys", open ? open + " open" : "", "w")}${link("#trees", "Tree tags", "पेड़ · Record a tree, print its QR", count("trees", "tree"))}${link("#food", "Food waste", "खाना · Weigh it, cook the right amount", count("meals", "meal"))}${link("#water", "Water reuse", "पानी · Estimate for one hostel")}${link("#bikes", "Shared bicycles", "साइकिल · Repair, lend, return", count("bikes", "bicycle"))}${link("#dues", "No dues", "नो ड्यूज़ · Demo of a paperless process", "Demo", "w")}</ul>
       <p class="dim">These tools keep what you enter on this phone only.</p>
-      <div class="acts"><a class="btn" href="#about">What is real</a><a class="btn" href="#backup">Backup</a><button class="btn" id="install" hidden>Install the app</button></div>`, "");
+      <div class="acts"><a class="btn" href="#about">What is real</a><a class="btn" href="#backup">Backup</a><button class="btn" id="install" hidden>Install the app</button></div><h2>From our clubs</h2>${clubCard()}`, "");
+    $("[data-reel]").onclick = reel;
     const b = $("#install");
     b.hidden = !installer;
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
@@ -148,17 +149,39 @@
     draw();
   };
 
+  // The club's own site opens in the browser, outside the app.
+  const clubCard = () => `<a class="club" href="https://gene-rider-club.github.io/" target="_blank" rel="noopener"><img src="club.jpg" alt="" width="800" height="420" loading="lazy"><span><b>Gene Rider Club</b><small>B.Tech Biotechnology: curriculum, labs, GATE 2027 studio</small></span><span class="go" aria-hidden="true">↗</span></a>`;
+  // The reel: a full-screen introduction the first time the app opens, and again from the home page.
+  const SEEN = "pantnagar-app:v1:intro";
+  const reel = () => {
+    const box = document.createElement("div"), end = () => { try { real.setItem(SEEN, "1"); } catch { /* shown again next time */ } box.remove(); removeEventListener("keydown", key); }, key = (e) => { if (e.key === "Escape") end(); };
+    box.id = "reel"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "What is in this app");
+    box.innerHTML = '<video src="reel.mp4" poster="reel.jpg" autoplay muted playsinline></video><div><button data-snd>Sound on</button><button data-skip>Skip</button></div>';
+    document.body.append(box); addEventListener("keydown", key);
+    const v = $("video", box), s = $("[data-snd]", box), k = $("[data-skip]", box);
+    k.onclick = end; k.focus({ preventScroll: true }); v.onended = () => { k.textContent = "Open the app"; }; v.onerror = end;
+    s.onclick = () => { v.muted = !v.muted; s.textContent = v.muted ? "Sound on" : "Sound off"; };
+    v.onclick = () => { if (v.paused) v.play(); else v.pause(); };
+  };
+  S.campus = () => {
+    const url = new URL("../", location.href.split("#")[0]).href;
+    page("Campus in 3D", `<video class="clip" src="campus.mp4" poster="campus.jpg" autoplay muted loop playsinline></video>
+      ${ul([["Fly", "One finger moves, two fingers turn and zoom"], ["Walk", "Tap Street view, then a road"], ["Try an idea", "Place lights, trees or solar and see the cost"]].map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join(""))}
+      <button class="btn main" data-send>Send the link to my laptop</button><p class="dim">It is made for a big screen. On a phone it is slower and uses about 3 MB.</p><a class="btn" href="../">Open on this phone</a>`);
+    $("[data-send]").onclick = () => share("Pantnagar in 3D", "Pantnagar campus in 3D, open on a laptop: " + url);
+  };
+
   // --- Study for exams (model in study.js) -------------------------------------------------------------------
   const HUES = ["#17703c", "#1d5fc4", "#a04a06", "#7b3fa0", "#0b7a75", "#b3261e"];
   const examOf = (code) => EX.rows.find((r) => r[0] === code), outlineOf = (code) => db.all("outlines").find((o) => o.code === code) || (A.OUTLINES[code] ? A.clean("outlines", { id: "official-outline", code, units: A.OUTLINES[code], done: [] }) : null);
   const cardsOf = (code) => [...db.all("cards").filter((c) => c.code === code), ...A.decksFor(code).flatMap((d) => d.cards)];
   const left = (d) => { const n = A.daysTo(today(), d); return n < 0 ? "Done" : n === 0 ? "Today" : n === 1 ? "Tomorrow" : n + " days"; };
-  const STARTER = "Starter cards are common textbook points, not your Pantnagar syllabus. Check them against your notes.";
+  const STARTER = "Written from the published outline. No teacher has checked these questions yet.", OFFICIAL = 'From the university\'s <a href="https://www.gbpuat.ac.in/colleges/COT/D9/11.10.2022_BTech_Curriculum.pdf" target="_blank" rel="noopener">B.Tech Mechanical curriculum, 2022 batch</a>. Ask your teacher if yours has changed.';
   S.learn = () => {
     const my = A.myExams(EX.rows, myCodes()).filter((r) => r[2] >= today()), marks = db.all("marks");
     page("Study for exams", `${my.length ? ul(my.map((r) => { const o = outlineOf(r[0]), p = o && A.pace(o, today(), r[2]), n = A.dueCards(cardsOf(r[0]), marks, today()).length; return link("#learn/" + encodeURIComponent(r[0]), r[1], [p ? (p.left ? `${p.left} of ${p.all} topics left` : "All topics done") : "No outline yet", n && `${n} cards`].filter(Boolean).join(" · "), left(r[2]), A.daysTo(today(), r[2]) < 3 ? "w" : ""); }).join("")) : '<p>Choose your exams first. Then each one shows its topics, cards and days left.</p>'}
       <a class="btn${my.length ? "" : " main"}" href="#exams">${my.length ? "Change my exams" : "Choose my exams"}</a>
-      <h2>Starter cards</h2>${ul(A.DECKS.map((d) => link("#learn/deck?d=" + d.id, d.name, `${d.cards.length} cards`)).join(""))}<p class="dim">${STARTER}</p>`);
+      ${clubCard()}<h2>Courses ready to study</h2><p class="dim">Outlines the university has published. Is yours missing? Add it once and send it to your class.</p>${ul(Object.keys(A.OUTLINES).map((c) => [c, examOf(c)]).filter(([, x]) => x[2] >= today()).sort((a, b) => (a[1][2] < b[1][2] ? -1 : 1)).map(([c, x]) => link("#learn/" + c, x[1], `${c} · ${dayName(x[2])}${A.decksFor(c).length ? " · with questions" : ""}`)).join(""))}`);
   };
   S["learn/id"] = (raw) => {
     const code = decodeURIComponent(raw), ex = examOf(code);
@@ -167,20 +190,31 @@
     page(ex[1], `<p class="dim">${esc(code)} · ${dayName(ex[2])}, ${ex[3] === 1 ? "morning" : "afternoon"}</p>
       <div class="card"><div class="big">${left(ex[2])}</div>${p ? `<p>${!p.left ? "All topics done. Revise with the cards." : p.perDay ? `${p.left} topics left. <b>${p.perDay} a day</b>${p.days > 1 ? " leaves the last day free to revise" : ""}.` : `${p.left} topics left.`}</p>` : ""}</div>
       ${cards.length ? `<a class="btn main" href="#learn/cards?c=${to}">${due ? `Flashcards · ${due} for today` : "Flashcards · done for today"}</a>` : ""}
-      <h2>Topics</h2>${o ? `<div class="card" style="padding:6px 14px">${o.units.map((u, i) => { const n = u.topics.filter((t) => o.done.includes(t)).length; return `<details data-u="${i}" style="--c:${HUES[i % 6]}"${(S.learnOpen || (S.learnOpen = new Set([code + 0]))).has(code + i) ? " open" : ""}><summary class="unit"><i></i><span>${esc(u.name)}</span><small class="tag${n === u.topics.length ? " g" : ""}">${n}/${u.topics.length}</small></summary><ul class="kids">${u.topics.map((t, j) => `<li><button data-t="${i},${j}" aria-pressed="${o.done.includes(t)}">${esc(t)}</button></li>`).join("")}</ul></details>`; }).join("")}</div><p class="dim">Tap a topic when you have studied it.</p>
-      <div class="acts"><button class="btn" data-share>Send outline to class</button>${A.OUTLINES[code] ? "" : `<a class="btn" href="#learn/edit?c=${to}">Change outline</a>`}</div>` : `<p>No outline yet. Paste it once, then send it to your whole class.</p><a class="btn${cards.length ? "" : " main"}" href="#learn/edit?c=${to}">Add the course outline</a>`}
+      <h2>Topics</h2>${o ? `<div class="card" style="padding:6px 14px">${o.units.map((u, i) => { const n = u.topics.filter((t) => o.done.includes(t)).length; return `<details data-u="${i}" style="--c:${HUES[i % 6]}"${(S.learnOpen || (S.learnOpen = new Set([code + 0]))).has(code + i) ? " open" : ""}><summary class="unit"><i></i><span>${esc(u.name)}</span><small class="tag${n === u.topics.length ? " g" : ""}">${n}/${u.topics.length}</small></summary><ul class="kids">${u.topics.map((t, j) => `<li><button data-t="${i},${j}" aria-pressed="${o.done.includes(t)}">${esc(t)}</button></li>`).join("")}</ul></details>`; }).join("")}</div><p class="dim">Tap a topic to test yourself on it.</p>
+      <div class="acts"><button class="btn" data-share>Send outline to class</button><a class="btn" href="#learn/edit?c=${to}">Change outline</a></div>${o.id === "official-outline" ? `<p class="dim">${OFFICIAL}</p>` : ""}` : `<p>No outline yet. Paste it once, then send it to your whole class.</p><a class="btn${cards.length ? "" : " main"}" href="#learn/edit?c=${to}">Add the course outline</a>`}
       <h2>My cards</h2><p class="dim">${db.all("cards").filter((c) => c.code === code).length || "None"} written by you.${A.decksFor(code).length ? " " + STARTER : ""}</p><a class="btn" href="#learn/card?c=${to}">Write a card</a>`, "#learn");
     for (const d of app.querySelectorAll("details")) d.ontoggle = () => S.learnOpen[d.open ? "add" : "delete"](code + d.dataset.u);
-    for (const b of app.querySelectorAll("[data-t]")) b.onclick = () => { const [i, j] = b.dataset.t.split(","), t = o.units[i].topics[j], y = scrollY; const done = o.done.includes(t) ? o.done.filter((x) => x !== t) : [...o.done, t]; if (!db.put("outlines", { ...o, id: db.get("outlines", o.id) ? o.id : A.newId("O"), at: o.at || Date.now(), done })) toast("Could not save on this phone."); S["learn/id"](raw); scrollTo(0, y); const again = $(`[data-t="${b.dataset.t}"]`); if (again) again.focus({ preventScroll: true }); };
+    for (const b of app.querySelectorAll("[data-t]")) b.onclick = () => { location.hash = `#learn/topic?c=${to}&t=${b.dataset.t}`; };
     const s = $("[data-share]"); if (s) s.onclick = () => share(`${ex[1]} outline`, `${ex[1]} (${code}): course outline for Pantnagar Campus\n${location.href.split("#")[0]}${A.outlineHash(o)}`);
+  };
+  // A topic is done when four questions about it can be answered without notes: the same four for every course.
+  S["learn/topic"] = (_, q) => {
+    const code = q.get("c"), o = examOf(code) && outlineOf(code), [i, j] = String(q.get("t")).split(","), t = o && o.units[i] && o.units[i].topics[j], back = "#learn/" + encodeURIComponent(code);
+    if (!t) { S.learn(); return; }
+    const was = o.done.includes(t), ok = new Set(was ? A.PROBES.map((p, k) => k) : []);
+    page(t, `<p>Close your notes. Tick only what you can do.</p><ul class="rows">${A.PROBES.map(([h, x], k) => `<li><button class="row" data-k="${k}" aria-pressed="${was}"><span><b>${h}</b><small>${x}</small></span><span class="tick" aria-hidden="true"></span></button></li>`).join("")}</ul><button class="btn main" data-ok></button><div class="acts"><a class="btn" href="#learn/card?c=${encodeURIComponent(code)}">Write a card on what I missed</a></div>`, back);
+    const b = $("[data-ok]"), draw = () => { const all = ok.size === A.PROBES.length; b.textContent = all ? "I know this topic" : "Not yet. Back to the notes"; b.style.background = all ? "" : "var(--card)"; b.style.color = all ? "" : "var(--ink)"; b.style.borderColor = all ? "" : "var(--line)"; };
+    for (const k of app.querySelectorAll("[data-k]")) k.onclick = () => { const n = +k.dataset.k; if (ok.has(n)) ok.delete(n); else ok.add(n); k.setAttribute("aria-pressed", ok.has(n)); draw(); };
+    b.onclick = () => { const all = ok.size === A.PROBES.length, done = all ? [...new Set([...o.done, t])] : o.done.filter((x) => x !== t); if (all !== was && !db.put("outlines", { ...o, id: db.get("outlines", o.id) ? o.id : A.newId("O"), at: o.at || Date.now(), done })) toast("Could not save on this phone."); location.hash = back; };
+    draw();
   };
   S["learn/edit"] = (_, q) => {
     const code = q.get("c"), ex = examOf(code), o = ex && outlineOf(code);
-    if (!ex || A.OUTLINES[code]) { S.learn(); return; }
+    if (!ex) { S.learn(); return; }
     page("Course outline", `<p class="dim">${esc(ex[1])} · ${esc(code)}</p><form><label>Paste the outline<small> · units with their topics</small><textarea name="text" style="min-height:240px" maxlength="12000" required placeholder="Unit 1: Enzyme basics&#10;Classification, active site, cofactors&#10;&#10;Unit 2: Kinetics&#10;Michaelis-Menten, inhibition">${esc(o ? A.outlineText(o.units) : "")}</textarea></label><p class="dim">On paper? Take a photo and copy the text with Google Lens.</p><h2>How it will look</h2><div data-see></div><p class="err" role="alert"></p><button class="btn main">Save outline</button></form>`, "#learn/" + encodeURIComponent(code));
     const t = $("textarea"), see = () => { const u = A.parseOutline(t.value); $("[data-see]").innerHTML = u.length ? ul(u.map((x) => `<li><div class="row"><span><b>${esc(x.name)}</b><small>${x.topics.map(esc).join(" · ")}</small></span></div></li>`).join("")) : '<p class="dim">Nothing yet.</p>'; };
     t.oninput = see; see();
-    onForm((v) => { const units = A.parseOutline(v.text); if (!units.length) return "Write at least one topic."; if (save("outlines", { id: o ? o.id : A.newId("O"), at: Date.now(), code, units, done: o ? o.done : [] })) location.hash = "#learn/" + encodeURIComponent(code); return ""; });
+    onForm((v) => { const units = A.parseOutline(v.text); if (!units.length) return "Write at least one topic."; if (save("outlines", { id: o && db.get("outlines", o.id) ? o.id : A.newId("O"), at: Date.now(), code, units, done: o ? o.done : [] })) location.hash = "#learn/" + encodeURIComponent(code); return ""; });
   };
   // An outline that came in a link is shown first, and saved only when the person says so.
   S["learn/add"] = (_, q) => {
@@ -188,7 +222,7 @@
     if (!ex) { page("Course outline", '<p>This outline link is broken or cut off. Ask for it again.</p><a class="btn main" href="#learn">Study for exams</a>', "#learn"); return; }
     const o = outlineOf(got.code);
     page("Outline from a classmate", `<p><b>${esc(ex[1])}</b><br><span class="dim">${esc(got.code)} · ${dayName(ex[2])}</span></p>${ul(got.units.map((x) => `<li><div class="row"><span><b>${esc(x.name)}</b><small>${x.topics.map(esc).join(" · ")}</small></span></div></li>`).join(""))}<div class="note">Written by a student. Compare it with the outline your teacher gave.${o ? " <b>It replaces the outline you have.</b>" : ""}</div><button class="btn main" data-ok>${o ? "Replace mine" : "Save on this phone"}</button>`, "#learn");
-    $("[data-ok]").onclick = () => { const m = myCodes(); if (!save("outlines", { id: o ? o.id : A.newId("O"), at: Date.now(), code: got.code, units: got.units, done: o ? o.done : [] })) return; if (!m.includes(got.code)) try { storage.setItem(EXKEY, JSON.stringify([...m, got.code])); } catch { /* the outline is saved; only the short list is not */ } location.hash = "#learn/" + encodeURIComponent(got.code); };
+    $("[data-ok]").onclick = () => { const m = myCodes(); if (!save("outlines", { id: o && db.get("outlines", o.id) ? o.id : A.newId("O"), at: Date.now(), code: got.code, units: got.units, done: o ? o.done : [] })) return; if (!m.includes(got.code)) try { storage.setItem(EXKEY, JSON.stringify([...m, got.code])); } catch { /* the outline is saved; only the short list is not */ } location.hash = "#learn/" + encodeURIComponent(got.code); };
   };
   S["learn/card"] = (_, q) => {
     const code = q.get("c"), ex = examOf(code);
@@ -203,7 +237,7 @@
     const step = (open) => {
       const c = run[0];
       if (!c) { page(title, `<div class="card"><div class="big">Done</div><p>${all ? `${all} ${all === 1 ? "card" : "cards"} for today.` : "No cards are due today."}</p></div><a class="btn main" href="${back}">Back</a>`, back); return; }
-      page(title, `<p class="dim">${knew} of ${all} known</p><div class="card flash"><div>${esc(c.q)}</div>${open ? `<hr><div data-a tabindex="-1">${esc(c.a)}</div>` : ""}</div>${open ? '<div class="two"><button class="btn" data-no style="min-height:58px">Again</button><button class="btn main" data-yes style="margin:0">I knew it</button></div>' : '<button class="btn main" data-show>Show answer</button>'}${starter(c) ? `<p class="dim">${STARTER}</p>` : ""}`, back);
+      page(title, `<p class="dim">${knew} of ${all} known</p><div class="card flash"><div>${esc(c.q)}</div>${open ? `<hr><div data-a tabindex="-1" style="outline:0"><b>${esc(c.a)}</b></div>${c.why ? `<p style="font-size:17px"><span class="tag g">Why</span><br>${esc(c.why)}</p><p style="font-size:17px"><span class="tag w">Trap</span><br>${esc(c.trap)}</p>` : ""}` : '<p class="dim">Say your answer and the reason before you look.</p>'}</div>${open ? '<div class="two"><button class="btn" data-no style="min-height:58px">Again</button><button class="btn main" data-yes style="margin:0">I knew why</button></div>' : '<button class="btn main" data-show>Show answer</button>'}${starter(c) ? `<p class="dim">${STARTER}</p>` : ""}`, back);
       if (!open) { const b = $("[data-show]"); b.onclick = () => { step(true); $("[data-a]").focus({ preventScroll: true }); }; b.focus({ preventScroll: true }); return; }
       const mark = (ok) => { if (!db.put("marks", { id: c.id, at: Date.now(), code, ...A.nextCard(db.get("marks", c.id), ok, today(), exam) })) toast("Could not save on this phone."); run.shift(); if (ok) knew++; else run.push(c); step(false); };
       $("[data-no]").onclick = () => mark(false); $("[data-yes]").onclick = () => mark(true);
@@ -211,7 +245,6 @@
     step(false);
   };
   S["learn/cards"] = (_, q) => { const code = q.get("c"), ex = examOf(code); if (!ex) { S.learn(); return; } flash(ex[1], A.dueCards(cardsOf(code), db.all("marks"), today()), code, ex[2], "#learn/" + encodeURIComponent(code), (c) => c.id.startsWith("S-")); };
-  S["learn/deck"] = (_, q) => { const d = A.DECKS.find((x) => x.id === q.get("d")); if (!d) { S.learn(); return; } flash(d.name, d.cards, d.codes[0], null, "#learn", () => true); };
 
   // --- My groups (model in groups.js) ----------------------------------------------------------------------
   const MEKEY = "pantnagar-app:v1:me";
@@ -537,7 +570,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Ask Pantnagar and My groups are previews on your own phone: there is no sign-in and nobody else sees them. Student services are links to the university's own sites, and exam dates are copied from its PDF. Course outlines are written by students, and the starter flashcards are general textbook points that no teacher here has checked. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Ask Pantnagar and My groups are previews on your own phone: there is no sign-in and nobody else sees them. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
@@ -559,5 +592,6 @@
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; const b = document.getElementById("install"); if (b) b.hidden = false; });
   addEventListener("hashchange", go);
   go();
+  try { if (web && !real.getItem(SEEN) && (!location.hash || location.hash === "#home")) reel(); } catch { /* storage is blocked: no introduction */ }
   if ("serviceWorker" in navigator && web) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

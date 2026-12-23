@@ -1695,6 +1695,7 @@
   await step(90, "Filling the panel");
   function setPanel(on) { $("panel").classList.toggle("closed", !on); $("panel-btn").setAttribute("aria-pressed", on); }
   $("panel-btn").addEventListener("click", () => setPanel($("panel").classList.contains("closed")));
+  if (innerWidth <= 700) setPanel(false); // on a phone the panel would cover half of the campus
   document.querySelectorAll("#panel .tabs button").forEach((t) => t.addEventListener("click", () => {
     document.querySelectorAll("#panel .tabs button").forEach((u) => u.setAttribute("aria-selected", u === t));
     for (const p of ["explore", "blocks", "layers", "data"]) $("pane-" + p).hidden = p !== t.dataset.tab;

@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "study.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "outlines.js", "study.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -172,6 +172,13 @@ test("pace and cards respect the exam date", () => {
 });
 test("starter decks point at real exam courses and have unique, storable cards", () => {
   const codes = new Set(box.CAMPUS_EXAMS.rows.map((r) => r[0])), ids = new Set();
-  for (const d of A.DECKS) { for (const c of d.codes) assert.ok(codes.has(c), c); for (const c of d.cards) { assert.ok(c.q && c.a && !ids.has(c.id)); ids.add(c.id); assert.ok(A.clean("marks", { id: c.id, code: d.codes[0], box: 1, due: "2026-12-24" })); } }
+  for (const d of A.DECKS) { for (const c of d.codes) assert.ok(codes.has(c), c); for (const c of d.cards) { assert.ok(c.q && c.a && c.why && c.trap && !ids.has(c.id)); ids.add(c.id); assert.ok(A.clean("marks", { id: c.id, code: d.codes[0], box: 1, due: "2026-12-24" })); } }
   assert.ok(box.CAMPUS_EXAMS.rows.every((r) => A.okCode(r[0])));
+});
+
+test("published outlines are for courses in the exam list, survive cleaning whole, and every deck has one", () => {
+  const codes = new Set(box.CAMPUS_EXAMS.rows.map((r) => r[0]));
+  assert.equal(Object.keys(A.OUTLINES).length, 12);
+  for (const [code, units] of Object.entries(A.OUTLINES)) { assert.ok(codes.has(code), code); assert.deepEqual(plain(A.clean("outlines", { id: "official-outline", code, units, done: [] }).units), plain(units)); }
+  for (const d of A.DECKS) assert.ok(A.OUTLINES[d.codes[0]], d.codes[0]);
 });

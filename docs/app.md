@@ -7,8 +7,10 @@ A trial app made by students. It is not an official university service.
 - `services.js` holds links to the university's own pages (fees, documents, registration, scholarships, library) and phone numbers, checked on 23 December 2026. The app opens them; it never asks for a student ID, password or card.
 - `exams.js` holds the dates of 668 course sittings from the university's final examination PDF for 2026-27, I Sem. `tools/exam_schedule.py` makes it and stops if a room's date, or a college's printed course total, does not agree. Student IDs, rooms and teachers are left out on purpose. **Make it again if the university publishes a new schedule**, and update it every semester.
 - My groups is a preview: see [groups.md](groups.md).
-- `study.js` is **Study for exams**: pasted course outlines become units and topics to tick off, with a daily pace until the exam and spaced flashcards. An outline reaches classmates inside a link, so nothing is collected centrally yet. When a teacher has checked one, add it to `OUTLINES` in `study.js`: the course then shows it to everyone and stops asking students to add it.
-- The starter flashcards are common textbook points written with AI help. **No teacher has checked them**, and they are not taken from a Pantnagar syllabus.
+- `study.js` is **Study for exams**: outlines become units and topics, with a daily pace until the exam. A topic counts as done when four questions about it can be answered without notes. An outline reaches classmates inside a link; nothing is collected centrally yet.
+- `outlines.js` holds 12 outlines copied from the university's B.Tech Mechanical curriculum (2022 batch). No other unit-wise outline for the exam list was found on gbpuat.ac.in or gbpuat-tech.ac.in on 23 December 2026. TIP306 and TIP403 were left out because the name in the curriculum differs from the exam list.
+- Ready-made questions exist only for courses with a published outline. They were written with AI help and **no teacher has checked them**.
+- `reel.mp4` is the introduction, `campus.mp4` a flight over the 3D twin, `club.jpg` a picture of the Gene Rider Club site.
 
 ## The 12 ADD VALUE themes: what exists
 

@@ -58,82 +58,55 @@
   A.dueCards = (cards, marks, today) => { const by = new Map(marks.map((m) => [m.id, m])); return cards.filter((c) => { const m = by.get(c.id); return !m || m.due <= today; }).sort((a, b) => (by.has(b.id) ? 1 : 0) - (by.has(a.id) ? 1 : 0)); };
   A.decksFor = (code) => A.DECKS.filter((d) => d.codes.includes(code));
 
-  // Starter cards: common textbook points, NOT taken from a Pantnagar syllabus. Every screen that shows them says so.
-  // codes: exam-list courses with that subject in the name. Add outlines collected from students to OUTLINES, checked by a teacher.
-  A.OUTLINES = {};
-  const deck = (id, name, codes, cards) => ({ id, name, codes, cards: cards.map(([q, a], i) => ({ id: `S-${id}-${i + 1}`, q, a })) });
+  // Published outlines (outlines.js), as { code: units }.
+  A.OUTLINES = Object.fromEntries(Object.entries(window.CAMPUS_OUTLINES || {}).map(([c, us]) => [c, us.map(([name, ...topics]) => ({ name, topics }))]));
+  // For any topic of any course: a topic counts as studied when these can be answered without notes.
+  A.PROBES = [["Say it", "Explain it aloud in three sentences, to someone who has never heard of it."], ["Why", "Why is it so? What would break if it were missing or reversed?"], ["Use it", "Draw it, or solve one example, on a blank page."], ["Trap", "What is it most easily confused with? Say the one difference that decides."]];
+  // Questions that ask for a reason or a prediction: the answer, why it is so, and the trap. Written only for courses whose
+  // published outline is in outlines.js, from topics in it. No teacher has checked them yet.
+  const deck = (code, cards) => ({ codes: [code], cards: cards.map(([q, a, why, trap], i) => ({ id: `D-${code}-${i + 1}`, q, a, why, trap })) });
   A.DECKS = [
-    deck("molbio", "Molecular biology", ["BMBN111", "BMB621", "BMB437", "BMBN311"], [
-      ["In which direction does DNA polymerase build a new strand?", "5′ to 3′. It adds each nucleotide to the free 3′-OH."],
-      ["Why does the lagging strand need Okazaki fragments?", "The strands are antiparallel and polymerase only works 5′ to 3′, so one strand is made in short pieces, away from the fork."],
-      ["What does primase do?", "Makes a short RNA primer, because DNA polymerase cannot start a strand from nothing."],
-      ["What did the Meselson and Stahl experiment show?", "DNA replication is semiconservative: each new duplex keeps one old strand."],
-      ["What does the sigma factor do in bacteria?", "Lets RNA polymerase recognise the promoter. It usually leaves after transcription starts."],
-      ["Name three changes to a eukaryotic pre-mRNA.", "5′ cap, splicing out of introns, 3′ poly-A tail."],
-      ["When is the lac operon strongly on?", "Lactose present and glucose absent: the repressor is released and CAP-cAMP helps RNA polymerase."],
-      ["What does tryptophan do in the trp operon?", "Acts as a corepressor: with it, the trp repressor binds the operator and switches the operon off."],
-      ["What is wobble?", "Looser pairing at the third base of a codon, so one tRNA can read more than one codon."],
-      ["Which are the stop codons?", "UAA, UAG and UGA in the standard code."],
+    deck("TME201", [
+      ["A bent bar is pinned at its two ends and carries no load between them. Along which line do the end forces act?", "Along the straight line joining the two pins.", "With two forces only, moments balance only when both share one line of action. They are equal and opposite.", "Drawing the force along the bent shape of the bar."],
+      ["At a truss joint only two members meet, not in one line, and no load acts there. What are the two member forces?", "Both are zero.", "Take components perpendicular to one member: only the other can contribute, so it must be zero. Then the first is zero too.", "Using the rule when the joint carries a load or a support reaction."],
+      ["A block rests on a 20° incline. μs = 0.5. Does it slip, and how large is friction?", "It stays. Friction is W sin 20°, about 0.34 W.", "It slips only when tan θ exceeds μs, and tan 20° = 0.36. Friction supplies just what balance needs.", "Writing friction = μN. That is its largest possible value, reached only at the point of slipping."],
+      ["A rope makes one full turn around a fixed post, μ = 0.3. How much larger can the pull on one side be?", "About 6.6 times.", "T₁/T₂ = e^(μθ) = e^(0.3 × 2π) ≈ 6.6. It grows exponentially with the angle.", "Expecting a thicker post to hold better. The radius is not in the formula."],
+      ["A wheel rolls without slipping at speed v. How fast do its top point and its contact point move?", "Top 2v, contact point 0.", "The contact point is the instantaneous centre. The speed of any other point grows with its distance from it.", "Giving every point on the rim the speed v."],
     ]),
-    deck("enzyme", "Enzymology", ["BBC381", "BBCN311", "BBC731"], [
-      ["Write the Michaelis-Menten equation.", "v = Vmax[S] / (Km + [S])"],
-      ["What is Km, read from the graph?", "The substrate concentration at which v is half of Vmax."],
-      ["Competitive inhibitor: what happens to Km and Vmax?", "Apparent Km rises, Vmax stays the same."],
-      ["Pure non-competitive inhibitor: Km and Vmax?", "Vmax falls, Km stays the same."],
-      ["Uncompetitive inhibitor: Km and Vmax?", "Both fall by the same factor, so Lineweaver-Burk lines are parallel."],
-      ["Lineweaver-Burk plot: what are the intercepts?", "y-intercept = 1/Vmax, x-intercept = −1/Km."],
-      ["What is kcat?", "Turnover number: Vmax divided by total enzyme. Substrate molecules turned over per active site per second."],
-      ["What does kcat/Km tell you?", "Catalytic efficiency. Its upper limit is set by diffusion."],
-      ["How does an enzyme change ΔG of a reaction?", "It does not. It lowers the activation energy, so equilibrium is reached faster."],
-      ["Give two reasons to immobilise an enzyme.", "It can be reused, and it is easily separated from the product. Often it is also more stable."],
+    deck("TME325", [
+      ["A wire of radius 2 mm gets plastic insulation, k = 0.2 W/mK, in air with h = 10 W/m²K. Does it lose less heat?", "No. It loses more, until the outer radius is 20 mm.", "Insulation adds conduction resistance but also outer surface. For a cylinder the balance turns at r = k/h = 0.02 m.", "Believing insulation always reduces heat loss. On large pipes it does, on thin wires it may not."],
+      ["The Biot number of a small hot ball is 0.02. May you treat its temperature as uniform?", "Yes, the lumped method is fine.", "Bi = hL/k compares resistance inside with resistance at the surface. Below about 0.1 the inside evens out quickly.", "Putting the fluid's k into Bi. That gives the Nusselt number. Biot uses k of the solid."],
+      ["Two layers of equal thickness form a wall in steady state. Which has the larger temperature drop?", "The one with the lower k.", "The same heat flux passes through both. ΔT = qL/k, so a poor conductor needs the larger drop.", "Saying that more heat flows through the better conductor. In series the flux is equal."],
+      ["A black surface goes from 300 K to 600 K. How much more does it radiate?", "16 times.", "Emission follows T⁴, and 2⁴ = 16.", "Using °C. From 27 °C to 327 °C is not a factor of 12. Only kelvin works here."],
+      ["Steam condenses on one side of a heat exchanger. Is counter-flow better than parallel flow?", "For that case they are equal.", "The steam stays at one temperature, so its direction has no meaning. Then ε = 1 − e^(−NTU) for every arrangement.", "Repeating that counter-flow is always better. It needs both streams to change temperature."],
     ]),
-    deck("immuno", "Immunology", ["BMB311", "BMBN314", "VMC605"], [
-      ["Innate or adaptive: which one has memory in the classical sense?", "Adaptive immunity, through memory B and T cells."],
-      ["Which cells see antigen on MHC class I, and which on class II?", "CD8 T cells on class I, CD4 T cells on class II."],
-      ["Where do B cells and T cells mature in mammals?", "T cells in the thymus. B cells in the bone marrow in humans and mice."],
-      ["Which antibody class appears first in a primary response?", "IgM."],
-      ["Which antibody class crosses the human placenta?", "IgG."],
-      ["Epitope and paratope: which is which?", "Epitope is the part of the antigen that is bound. Paratope is the binding site on the antibody."],
-      ["What is class switching?", "A B cell changes the heavy-chain constant region, for example IgM to IgG. The antigen specificity stays."],
-      ["Name the three complement pathways.", "Classical, lectin and alternative. They meet at C3."],
-      ["Which hypersensitivity type is IgE-mediated allergy?", "Type I, immediate."],
-      ["Why are hybridoma cells useful?", "A B cell fused with a myeloma cell makes one antibody and keeps dividing: monoclonal antibodies."],
+    deck("TME319", [
+      ["An air-standard Otto cycle has compression ratio 8, γ = 1.4. What is its efficiency, and does more fuel raise it?", "About 56.5%, and no.", "η = 1 − 1/r^(γ−1) = 1 − 1/8^0.4 = 0.565. The heat added cancels out.", "Thinking that more heat added means a higher ideal efficiency. It means more work, at the same efficiency."],
+      ["At equal compression ratio and heat added, Otto beats Diesel. Why are real diesel engines still more efficient?", "They run at a much higher compression ratio.", "A diesel compresses only air, so knock does not limit r as it does in a petrol engine. It also needs no throttle.", "Comparing the cycles at equal r and applying that to real engines."],
+      ["A fuel with a long ignition delay: good for a petrol engine, a diesel engine or both?", "Good for petrol, bad for diesel.", "In SI the end gas must not ignite by itself. In CI a long delay lets fuel collect and then burn all at once.", "Treating knock as one problem. It comes at the end of combustion in SI and at the start in CI."],
+      ["You add a supercharger. Does the knocking tendency rise in SI engines, in CI engines or in both?", "It rises in SI and falls in CI.", "Higher pressure and temperature shorten the ignition delay. That hurts SI and helps CI.", "Assuming that boost is equally risky for both."],
+      ["A petrol engine runs at an air-fuel ratio of 12 : 1. Rich or lean, and what is φ?", "Rich, φ ≈ 1.2.", "The chemically correct ratio is about 14.7. φ = 14.7/12 ≈ 1.2, and above 1 means rich.", "Reading the smaller number as less fuel. The ratio is air to fuel."],
     ]),
-    deck("genomics", "Genomics and proteomics", ["BMB400", "BMBN312", "BMB730"], [
-      ["What stops the chain in Sanger sequencing?", "A dideoxynucleotide. It has no 3′-OH, so nothing can be added after it."],
-      ["Phred score Q30 means what error rate?", "1 in 1000, or 99.9% accuracy per base. Q = −10 log10(P)."],
-      ["What does Illumina sequencing read?", "Fluorescent, reversible-terminator nucleotides added one at a time to clusters of copies."],
-      ["What does a nanopore sequencer measure?", "Changes in ionic current while a DNA or RNA strand passes through a pore."],
-      ["What is N50 of an assembly?", "The contig length at which contigs that long or longer hold half of the assembly."],
-      ["What are the two dimensions of 2D gel electrophoresis?", "Isoelectric point first, then molecular mass by SDS-PAGE."],
-      ["What does a mass spectrometer measure?", "The mass-to-charge ratio (m/z) of ions."],
-      ["Orthologue and paralogue: what is the difference?", "Orthologues separated by speciation, paralogues by gene duplication."],
-      ["Why can mRNA level not simply stand for protein level?", "Translation rate, protein breakdown and modification also decide how much active protein there is."],
-      ["What does the yeast two-hybrid test look for?", "Two proteins that bind each other: binding rebuilds a transcription factor and turns on a reporter."],
+    deck("TME322", [
+      ["Five links form one closed chain with five pin joints. How many motors does it need?", "Two.", "Degrees of freedom = 3(5 − 1) − 2 × 5 = 2. A four-bar chain gives 1.", "Forgetting to subtract the fixed link."],
+      ["Links of 20, 40, 50 and 60 mm. You fix the 20 mm link. What do its two neighbours do?", "Both turn fully: a double crank.", "Shortest + longest = 80, less than 40 + 50 = 90, so Grashof holds. With the shortest link fixed, both neighbours are cranks.", "Checking Grashof and stopping there. Which link is fixed decides the motion."],
+      ["Where does a Coriolis component appear: an ordinary crank and slider, or a slotted-lever quick return?", "In the slotted lever.", "It needs a point sliding along a link that itself rotates: 2ωv. In the crank and slider the guide is fixed.", "Adding 2ωv wherever there is a slider."],
+      ["Same material and same angle of lap. Why does a V-belt pull more than a flat belt?", "The groove wedges it: μ acts as μ / sin β.", "The two sides press with more force than the belt tension alone would give. β is half the groove angle.", "Saying it is because of more contact area."],
+      ["You put an idler between two gears. What happens to speed ratio and direction?", "Same ratio, direction reversed.", "The idler's teeth cancel: (T₁/T₂)(T₂/T₃) = T₁/T₃. Each extra mesh reverses the rotation.", "Including the idler's teeth in the ratio. That is right only for a compound gear."],
     ]),
-    deck("genetics", "Genetics", ["AGPN311", "AGP601N", "BMBN212"], [
-      ["Phenotype ratio of a dihybrid F2 with independent genes?", "9 : 3 : 3 : 1."],
-      ["What is a test cross for?", "To find an unknown genotype, by crossing with a homozygous recessive."],
-      ["How do you get map distance from recombination?", "Percent recombinants = centimorgans, good for short distances."],
-      ["In a three-point cross, which class is the rarest?", "The double crossovers. They tell you which gene is in the middle."],
-      ["Epistasis: 9 : 3 : 4 means what?", "Recessive epistasis: a homozygous recessive at one gene hides the other gene."],
-      ["State Hardy-Weinberg for two alleles.", "p² + 2pq + q² = 1, with p + q = 1. It needs a large, randomly mating population without selection, mutation or migration."],
-      ["When does crossing over take place?", "Pachytene of prophase I of meiosis."],
-      ["Trisomy: how many chromosomes?", "2n + 1. Monosomy is 2n − 1."],
-      ["Paracentric or pericentric inversion: which includes the centromere?", "Pericentric."],
-      ["Autopolyploid and allopolyploid: what is the difference?", "Auto: extra sets from the same species. Allo: sets from different species, as in bread wheat."],
+    deck("TME424", [
+      ["A water jet hits a fixed flat plate, then a fixed cup that turns it back by 180°. How do the forces compare?", "The cup feels twice the force.", "Force is change of momentum. The plate takes ρAv², the cup reverses the jet: 2ρAv². Friction is neglected.", "Looking only at the speed of the jet and not at its direction afterwards."],
+      ["In an ideal Pelton wheel, how fast should the buckets move for best efficiency?", "Half the speed of the jet.", "Then the water leaves with almost no velocity and has given up its energy. Too slow or too fast carries energy away.", "Choosing the jet speed itself. Then the water never catches the bucket and does no work."],
+      ["Site A has 600 m head and little water, site B 10 m head and a big river. Which turbine for each?", "A: Pelton. B: Kaplan.", "Specific speed is low for high head and small flow, high for low head and large flow. It decides the runner shape.", "Reading specific speed as the actual speed of the machine."],
+      ["You add a second equal pump in parallel to a pipeline. Does the flow double?", "No, it rises by less than double.", "At equal head the two flows add, but more flow means more pipe friction. The new point lies where both curves meet.", "Forgetting the system curve. Pumps in series add head, in parallel they add flow."],
+      ["A pump begins to rattle after it was moved higher above the sump. What happened?", "Cavitation is likely.", "More suction lift lowers the pressure at the impeller eye. Below vapour pressure bubbles form, then collapse: available NPSH fell under the required one.", "Closing the suction valve to calm it. That lowers the pressure further."],
     ]),
-    deck("cellbio", "Cell biology", ["BMBN112", "BMB631"], [
-      ["What does the sodium-potassium pump move?", "3 Na⁺ out and 2 K⁺ in for each ATP."],
-      ["Which checkpoint asks whether all chromosomes are attached?", "The spindle checkpoint, before anaphase."],
-      ["Which protein pair pushes a cell from G2 into mitosis?", "Cyclin B with CDK1."],
-      ["Where are most proteins for secretion made?", "On ribosomes of the rough endoplasmic reticulum. They then go through the Golgi."],
-      ["What takes a protein to the lysosome in animal cells?", "A mannose-6-phosphate tag, added in the Golgi."],
-      ["Three parts of the cytoskeleton?", "Actin filaments, microtubules, intermediate filaments."],
-      ["Kinesin and dynein: which way do they walk?", "Most kinesins to the plus end of a microtubule, dynein to the minus end."],
-      ["Where in a mitochondrion is the electron transport chain?", "In the inner membrane. Protons are pumped into the intermembrane space."],
-      ["What does cytochrome c do in apoptosis?", "Leaves the mitochondrion, helps form the apoptosome and so activates caspase-9."],
-      ["What does a G protein do when its receptor is activated?", "The alpha subunit swaps GDP for GTP and separates to act on its target."],
+    deck("TME255", [
+      ["Grain size is made four times smaller. What happens to the grain-size part of the yield strength?", "It doubles.", "Hall-Petch: σ = σ₀ + k/√d, and √4 = 2. Grain boundaries stop dislocations.", "Expecting four times. Or forgetting that σ₀ does not change."],
+      ["The same eutectoid steel is cooled slowly, then in another test quenched in water. What forms each time?", "Slowly: pearlite. Quenched: martensite.", "Slow cooling gives carbon time to form cementite layers. Quenching traps it and strains the lattice, which makes it hard and brittle.", "Thinking that quenching adds carbon. Only its place changes."],
+      ["An alloy has 40% B. At this temperature α has 20% B and liquid 60% B. How much of each is there?", "Half α, half liquid.", "Lever rule: (60 − 40)/(60 − 20) = 0.5 for α. Each phase uses the opposite arm.", "Taking the arm on the same side. The mistake hides here because the arms are equal."],
+      ["After the maximum of the stress-strain curve the engineering stress falls. Has the metal become weaker?", "No. It is necking.", "Load is divided by the original area while the neck gets thinner. True stress keeps rising until fracture.", "Reading the engineering curve as what the metal feels."],
+      ["Copper bends easily, zinc at room temperature much less. What in the crystal explains it?", "The number of slip systems that work.", "FCC copper has 12. HCP zinc slips mainly on one plane, with 3, so grains cannot all adapt to a general shape change.", "Explaining it by bond strength or density alone."],
     ]),
   ];
 })();
