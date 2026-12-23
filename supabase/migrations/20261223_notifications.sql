@@ -80,7 +80,7 @@ create function public.push_config() returns jsonb language sql security definer
   select jsonb_build_object('hook', hook, 'public', public_key, 'private', private_key) from private.push_config
 $$;
 create function public.push_set_key(pub text, priv jsonb) returns text language sql security definer set search_path = '' as $$
-  update private.push_config set public_key = coalesce(public_key, pub), private_key = case when public_key is null then priv else private_key end returning public_key
+  update private.push_config set public_key = coalesce(public_key, pub), private_key = case when public_key is null then priv else private_key end where one returning public_key
 $$;
 -- What to show, where a tap leads, and the phones. The text of a message stays out of it: it would show on a locked screen.
 create function public.push_job(what text, row_id text, page int) returns jsonb language sql stable security definer set search_path = '' as $$
