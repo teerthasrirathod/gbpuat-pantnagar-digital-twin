@@ -1,0 +1,105 @@
+/* Sign-in and the shared market: talks to Supabase with plain requests. No screens here (cloudui.js has them).
+   The key in ../tuktuk/config.json is public. What a person may read or change is decided in the database
+   (supabase/migrations), never here. Everything stays off until Google sign-in is enabled in the project. */
+(() => {
+  "use strict";
+  const A = (window.CampusApp = window.CampusApp || {});
+  const KEY = "pantnagar-app:v1:session", ON = "pantnagar-app:v1:cloud", WHO = "pantnagar-app:v1:profile", VER = "pantnagar-app:v1:verifier", BACK = "pantnagar-app:v1:back";
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is blocked: signed in until the page closes */ } };
+  const C = (A.cloud = { on: read(ON) === true, session: read(KEY), profile: read(WHO), error: "", busy: false });
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  let cfg = null, renewing = null;
+  C.isId = (s) => UUID.test(String(s));
+  C.here = () => location.href.split(/[?#]/)[0];
+  C.uid = () => (C.session ? C.session.uid : "");
+
+  const config = async () => { if (!cfg) { const v = await (await fetch("../tuktuk/config.json", { cache: "no-cache" })).json(); if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(v.supabaseUrl) && !/^http:\/\/localhost/.test(v.supabaseUrl)) throw new Error("setup"); cfg = v; } return cfg; };
+  const plain = async (path, { method = "GET", body, headers = {}, token } = {}) => {
+    const c = await config(), raw = body instanceof Blob;
+    let r;
+    try { r = await fetch(c.supabaseUrl + path, { method, headers: { apikey: c.supabaseAnonKey, Authorization: "Bearer " + (token || c.supabaseAnonKey), ...(body && !raw ? { "Content-Type": "application/json" } : {}), ...headers }, body: raw ? body : body ? JSON.stringify(body) : undefined }); } catch { throw Object.assign(new Error("offline"), { offline: true }); }
+    const text = await r.text(); let v = null; try { v = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+    if (!r.ok) throw Object.assign(new Error((v && (v.message || v.msg || v.error_description || v.error)) || "HTTP " + r.status), { status: r.status, code: v && (v.code || v.error_code) });
+    return v;
+  };
+  const keep = (v) => { C.session = { access: v.access_token, refresh: v.refresh_token, until: Date.now() + (v.expires_in || 3600) * 1000, uid: v.user.id, email: v.user.email || "" }; write(KEY, C.session); };
+  C.forget = () => { C.session = C.profile = null; write(KEY, null); write(WHO, null); };
+  const token = async () => {
+    if (!C.session) throw new Error("signed out");
+    if (C.session.until - Date.now() > 60000) return C.session.access;
+    const other = read(KEY); if (other && other.uid === C.session.uid && other.until - Date.now() > 60000) { C.session = other; return other.access; } // renewed in another window
+    if (!renewing) renewing = plain("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: C.session.refresh } }).then(keep).catch((e) => { if (e.status >= 400 && e.status < 500 && e.status !== 429) { C.forget(); if (C.onOut) C.onOut(); } throw e; }).finally(() => { renewing = null; });
+    await renewing; return C.session.access;
+  };
+  const call = async (path, o = {}) => plain(path, { ...o, token: await token() });
+
+  // --- Sign in with Google (code flow with a one-time secret kept on this phone) ---
+  const b64 = (u) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  C.signIn = async () => {
+    const c = await config(), secret = b64(crypto.getRandomValues(new Uint8Array(48))), hash = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret))));
+    write(VER, secret); write(BACK, location.hash);
+    location.href = `${c.supabaseUrl}/auth/v1/authorize?` + new URLSearchParams({ provider: "google", redirect_to: C.here(), code_challenge: hash, code_challenge_method: "s256", prompt: "select_account" });
+  };
+  // Called once when the page opens. Resolves when it is known whether sign-in is available and who is here.
+  C.start = async ({ installed }) => {
+    const q = new URLSearchParams(location.search), code = q.get("code"), bad = q.get("error_description") || q.get("error");
+    if (code || bad) {
+      const back = read(BACK) || ""; history.replaceState(null, "", C.here() + (/^#[\w/-]*/.test(back) ? back : ""));
+      if (bad) C.error = /denied/i.test(bad) ? "Sign-in was cancelled." : "Google sign-in did not work. Try again.";
+      else {
+        const secret = read(VER); write(VER, null);
+        try { keep(await plain("/auth/v1/token?grant_type=pkce", { method: "POST", body: { auth_code: code, code_verifier: secret || "" } })); C.on = true; write(ON, true); } catch (e) { C.error = e.offline ? "No internet. Try again." : "Sign-in did not finish. Try again."; }
+      }
+    }
+    try { const s = await plain("/auth/v1/settings"); C.on = !!(s && s.external && s.external.google); write(ON, C.on); } catch { /* offline: keep what was known */ }
+    if (C.on && C.session) {
+      try {
+        const now = new Date().toISOString(), me = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { last_seen: now, ...(installed ? { installed: true } : {}) } });
+        if (me && me[0]) { C.profile = me[0]; write(WHO, C.profile); } else { C.forget(); }
+      } catch { /* offline: the last known profile is used */ }
+    }
+  };
+  C.saveProfile = async (v) => { const r = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { ...v, ready: true } }); C.profile = r[0]; write(WHO, C.profile); };
+  C.signOut = async () => { try { await call("/auth/v1/logout?scope=local", { method: "POST" }); } catch { /* gone anyway */ } C.forget(); };
+  C.deleteMe = async () => {
+    const list = await call("/storage/v1/object/list/offers", { method: "POST", body: { prefix: C.uid(), limit: 1000 } });
+    if (list && list.length) await call("/storage/v1/object/offers", { method: "DELETE", body: { prefixes: list.map((f) => `${C.uid()}/${f.name}`) } });
+    await call("/rest/v1/rpc/delete_me", { method: "POST", body: {} }); C.forget();
+  };
+
+  // --- Market ---
+  const PAGE = 60;
+  const offer = (r) => ({ id: r.id, at: Date.parse(r.created_at), kind: A.OFFER[r.kind] ? r.kind : "skill", title: String(r.title), by: String(r.by_name || "Someone"), place: r.place || "", note: r.note || "", price: r.price == null ? null : +r.price, unit: r.unit in A.UNITS ? r.unit : "all", open: r.open, hidden: r.hidden, mine: r.owner === C.uid(), owner: r.owner, path: r.photo || "", photo: /^[0-9a-f-]{36}\/[0-9a-z-]+\.jpg$/.test(r.photo || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/offers/${r.photo}` : "" });
+  C.offers = async ({ kind = "", q = "", from = 0 } = {}) => {
+    const p = new URLSearchParams({ select: "*", order: "open.desc,created_at.desc", limit: PAGE, offset: from }), w = q.replace(/[^\p{L}\p{N} -]/gu, " ").trim().split(/\s+/).filter(Boolean).slice(0, 5);
+    if (kind) p.set("kind", "eq." + kind);
+    if (w.length) p.set("and", "(" + w.map((x) => `or(title.ilike.*${x}*,note.ilike.*${x}*,by_name.ilike.*${x}*)`).join(",") + ")");
+    const r = await call("/rest/v1/offers?" + p); return { list: r.map(offer), more: r.length === PAGE };
+  };
+  C.offer = async (id) => { const r = await call(`/rest/v1/offers?select=*&id=eq.${id}`); return r[0] ? offer(r[0]) : null; };
+  C.putOffer = async (v, old, blob) => {
+    const body = { kind: v.kind, title: A.text(v.title, 80), note: A.text(v.note, 400), place: A.text(v.place, 60), price: v.price === "" || v.price == null ? null : A.num(v.price, 0, 1e6), unit: v.unit in A.UNITS ? v.unit : "all", photo: old ? old.path : "" };
+    if (blob) { body.photo = `${C.uid()}/${Date.now().toString(36)}-${b64(crypto.getRandomValues(new Uint8Array(6))).toLowerCase().replace(/[^0-9a-z]/g, "0")}.jpg`; await call("/storage/v1/object/offers/" + body.photo, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg", "Cache-Control": "max-age=31536000" } }); }
+    const r = await call("/rest/v1/offers" + (old ? "?id=eq." + old.id : ""), { method: old ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body });
+    if (blob && old && old.path) await call("/storage/v1/object/offers/" + old.path, { method: "DELETE" }).catch(() => {});
+    if (!r || !r[0]) throw new Error("not saved"); return offer(r[0]);
+  };
+  C.openOffer = (o, open) => call("/rest/v1/offers?id=eq." + o.id, { method: "PATCH", body: { open } });
+  C.dropOffer = async (o) => { await call("/rest/v1/offers?id=eq." + o.id, { method: "DELETE" }); if (o.path) await call("/storage/v1/object/offers/" + o.path, { method: "DELETE" }).catch(() => {}); };
+  C.report = async (o, reason) => { try { await call("/rest/v1/reports", { method: "POST", body: { offer: o.id, reason: A.text(reason, 200) } }); } catch (e) { if (e.code !== "23505") throw e; } };
+
+  // --- Messages about an offer ---
+  C.talks = async () => {
+    const r = await call("/rest/v1/messages?" + new URLSearchParams({ select: "id,offer,buyer,seller,sender,buyer_name,body,read,created_at,offers(title,by_name,kind)", order: "id.desc", limit: 400 })), by = new Map(), me = C.uid();
+    for (const m of r) { const k = m.offer + "." + m.buyer; if (!by.has(k)) by.set(k, { key: k, title: m.offers ? m.offers.title : "Offer", who: m.buyer === me ? (m.offers ? m.offers.by_name : "") : m.buyer_name, last: m.body, mineLast: m.sender === me, at: Date.parse(m.created_at), unread: 0 }); if (!m.read && m.sender !== me) by.get(k).unread++; }
+    return [...by.values()];
+  };
+  C.unread = async () => (await call(`/rest/v1/messages?select=id&read=is.false&sender=neq.${C.uid()}&limit=100`)).length;
+  C.talk = (o, buyer) => call(`/rest/v1/messages?select=id,sender,body,created_at,read,buyer_name&offer=eq.${o}&buyer=eq.${buyer}&order=id.asc&limit=500`);
+  C.send = (o, buyer, body) => call("/rest/v1/messages", { method: "POST", body: { offer: o, buyer, body: A.text(body, 500) } });
+  C.seen = (o, buyer) => call(`/rest/v1/messages?offer=eq.${o}&buyer=eq.${buyer}&read=is.false&sender=neq.${C.uid()}`, { method: "PATCH", body: { read: true } });
+
+  // What went wrong, in words a person can act on.
+  C.say = (e) => { const m = String(e && e.message); return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
+})();

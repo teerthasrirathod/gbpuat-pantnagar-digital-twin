@@ -1,0 +1,134 @@
+/* Screens for sign-in, the account, the shared market and its messages. app.js hands over its small helpers.
+   Without sign-in enabled in Supabase these screens step aside and the on-phone preview stays as it was. */
+(() => {
+  "use strict";
+  const A = (window.CampusApp = window.CampusApp || {}), C = A.cloud;
+  const COLLEGES = ["Agriculture", "Technology", "Basic Sciences and Humanities", "Veterinary and Animal Sciences", "Fisheries", "Community Science", "Agribusiness Management", "Post Graduate Studies", "Horticulture", "Other"];
+  const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master's", "Ph.D.", "Teacher", "Staff"];
+  const G = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.5-.2-2.3H12v4.300h6.200a5.300 5.300 0 0 1-2.300 3.500v2.900h3.700c2.200-2 3.400-5 3.400-8.400z"/><path fill="#34A853" d="M12 23.500c3.100 0 5.700-1 7.600-2.800l-3.700-2.900c-1 .700-2.300 1.100-3.900 1.100-3 0-5.500-2-6.400-4.700H1.800v3A11.500 11.500 0 0 0 12 23.500z"/><path fill="#FBBC05" d="M5.600 14.200a6.900 6.900 0 0 1 0-4.400v-3H1.800a11.500 11.500 0 0 0 0 10.400z"/><path fill="#EA4335" d="M12 5.100c1.700 0 3.200.600 4.400 1.700l3.300-3.300A11.500 11.500 0 0 0 1.800 6.800l3.800 3C6.500 7.100 9 5.100 12 5.100z"/></svg>';
+
+  A.cloudScreens = ({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local, inapp, chrome, go }) => {
+    const old = { market: S.market, new: S["market/new"], id: S["market/id"] };
+    const live = () => C.on && C.session && C.profile && C.profile.ready;
+    let timer = 0;
+    const stop = () => { clearInterval(timer); timer = 0; };
+    addEventListener("hashchange", stop);
+    const here = () => location.hash;
+    const failed = (box, e, again) => { box.innerHTML = `<p class="err" role="alert">${esc(C.say(e))}</p><button class="btn" data-again>Try again</button>`; box.querySelector("[data-again]").onclick = again; };
+    const when = (t) => { const d = new Date(t), n = Date.now() - d; return n < 60000 ? "now" : n < 3600000 ? Math.floor(n / 60000) + " min" : d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+
+    // --- Sign in, and who you are -----------------------------------------------------------------------------
+    // The screen to show first, or null when the person may go on.
+    A.gate = () => (!C.on ? null : !C.session ? S.login : !(C.profile && C.profile.ready) ? S.me : null);
+    S.login = () => {
+      app.innerHTML = `<div class="land login"><header><img src="logo-p-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
+        <p class="err" role="alert">${esc(C.error)}</p>${inapp ? `<a class="btn main" href="${esc(chrome())}">Open in Chrome to sign in</a><p class="dim">Google does not allow sign-in inside this app's browser.</p>` : `<button class="btn google" data-in>${G}<span>Continue with Google</span></button>`}
+        <p class="dim">Use your university Google account if you have one. We keep your name, email, college and year, and show others only your name. You can delete your account at any time.</p></div>`;
+      C.error = "";
+      const b = $("[data-in]"); if (b) b.onclick = async () => { b.disabled = true; try { await C.signIn(); } catch { b.disabled = false; $(".err").textContent = "No internet. Try again."; } };
+    };
+    S.me = () => {
+      if (!C.on || !C.session) { S.login(); return; }
+      const p = C.profile || {}, first = !p.ready;
+      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(C.session.email)}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p><form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(p.name)}"></label><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label><p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>${first ? "" : `<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>`}`, first ? "" : "#home");
+      onForm((v) => {
+        if (!A.text(v.name) || !v.college || !v.year) return "Fill in all three.";
+        const b = $("form .main"); b.disabled = true;
+        C.saveProfile({ name: A.text(v.name, 60), college: v.college, year: v.year }).then(() => { toast(first ? "Welcome, " + C.profile.name.split(" ")[0] : "Saved"); if (first) go(); else location.hash = "#home"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); });
+        return "";
+      });
+      const o = $("[data-out]"), d = $("[data-del]");
+      if (o) o.onclick = async () => { await C.signOut(); location.hash = "#home"; go(); };
+      if (d) removeBtn(d, async () => { d.disabled = true; try { await C.deleteMe(); toast("Your account is deleted."); location.hash = "#home"; go(); } catch (e) { d.disabled = false; toast(C.say(e)); } });
+    };
+    C.onOut = () => { C.error = "You were signed out. Sign in again."; go(); };
+
+    // --- Market -------------------------------------------------------------------------------------------------
+    const card = (o, full) => `<${full ? "div" : `a href="#market/${o.id}"`} class="offer ${o.kind}${o.open ? "" : " off"}${full ? " full" : ""}"><div class="pic2">${o.photo ? `<img src="${esc(o.photo)}" alt="" loading="lazy">` : icon(o.kind)}</div><b>${esc(o.title)}</b><strong>${o.open ? A.priceText(o) : A.OFFER[o.kind][2]}</strong><small>${full ? A.OFFER[o.kind][0] + " · " : ""}${o.mine ? "You" : esc(o.by)}</small></${full ? "div" : "a"}>`;
+    S.market = () => {
+      if (!live()) { old.market(); return; }
+      const st = S.market.st2 || (S.market.st2 = { kind: "", q: "" }), mine = local().filter((o) => o.open);
+      page("Campus market", `<div class="two"><a class="btn main" href="#market/new" style="margin:0">Offer something</a><a class="btn" href="#chats" style="min-height:58px">Messages<span class="count" data-n hidden></span></a></div>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list aria-live="polite"><p class="dim">Loading…</p></div>${mine.length ? `<h2>Only on this phone</h2><p class="dim">From before sign-in. Nobody else sees these yet.</p>${ul(mine.map((o) => `<li><a href="#market/new?l=${o.id}"><span><b>${esc(o.title)}</b><small>${A.priceText(o)}</small></span><span class="tag g">Post it</span></a></li>`).join(""))}` : ""}`);
+      let run = 0, all = [];
+      const draw = async (more) => {
+        const n = ++run, box = $("[data-list]");
+        try {
+          const r = await C.offers({ ...st, from: more ? all.length : 0 }); if (n !== run || !box.isConnected) return;
+          all = more ? [...all, ...r.list.filter((x) => !all.some((y) => y.id === x.id))] : r.list;
+          box.innerHTML = all.length ? `<div class="offers">${all.map((o) => card(o)).join("")}</div>${r.more ? '<button class="btn" data-more style="width:100%;margin-top:12px">Show more</button>' : ""}` : st.q || st.kind ? '<p>Nothing like that yet.</p>' : '<p><b>Be the first.</b> Offer a skill, a thing or a service, and everyone on campus sees it.</p>';
+          const m = box.querySelector("[data-more]"); if (m) m.onclick = () => draw(true);
+        } catch (e) { if (n === run && box.isConnected) failed(box, e, () => draw()); }
+      };
+      let wait = 0; $("[data-q]").oninput = (e) => { st.q = e.target.value; clearTimeout(wait); wait = setTimeout(draw, 300); };
+      for (const b of app.querySelectorAll("[data-kind]")) b.onclick = () => { st.kind = st.kind === b.dataset.kind ? "" : b.dataset.kind; S.market(); };
+      draw(); badge($("[data-n]"));
+    };
+    const badge = async (el) => { if (!el || !live()) return; try { const n = await C.unread(); if (el.isConnected) { el.hidden = !n; el.textContent = n > 99 ? "99+" : n; } } catch { /* shown next time */ } };
+    A.badge = badge;
+
+    S["market/new"] = async (x, q) => {
+      if (!live()) { old.new(x, q); return; }
+      const from = q && q.get("l") ? local().find((o) => o.id === q.get("l")) : null, id = q && q.get("e");
+      let o = null;
+      if (id && C.isId(id)) { page("Change offer", '<p class="dim">Loading…</p>', "#market"); const at = here(); try { o = await C.offer(id); } catch (e) { toast(C.say(e)); } if (here() !== at) return; if (!o || !o.mine) { location.hash = "#market"; return; } }
+      const v0 = o || from || { kind: "skill", title: "", price: null, unit: "all", note: "", place: "" }, st = { kind: v0.kind, blob: null };
+      page(o ? "Change offer" : "Offer something", `${kindBar(st.kind)}<form><label>What is it?<input name="title" maxlength="80" minlength="2" required autocomplete="off" placeholder="3D printing, a drafter, guitar lessons" value="${esc(v0.title)}"></label><label>Price in rupees <small>(0 = free, empty = ask me)</small><input name="price" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="${v0.price == null ? "" : v0.price}"></label><label>Price for<select name="unit">${opts(Object.entries(A.UNITS).map(([k, t]) => [k, t || "all of it"]), v0.unit)}</select></label><label>Photo <small>(optional)</small><input type="file" accept="image/*" data-photo></label><div data-prev>${v0.photo ? `<img src="${esc(v0.photo)}" alt="" style="width:100%;border-radius:20px;margin-top:10px">` : ""}</div><label>More about it<textarea name="note" maxlength="400">${esc(v0.note)}</textarea></label><label>Where to meet<input name="place" maxlength="60" autocomplete="off" placeholder="Library steps" value="${esc(v0.place)}"></label><p class="dim">Everyone signed in sees this with your name. No phone numbers, alcohol, tobacco, drugs, weapons or exam answers.</p><p class="err" role="alert"></p><button class="btn main">${o ? "Save" : "Put it in the market"}</button></form>`, o ? "#market/" + o.id : "#market");
+      const toBlob = async (url) => { try { return await (await fetch(url)).blob(); } catch { return null; } };
+      if (from && from.photo) st.blob = await toBlob(from.photo);
+      for (const b of app.querySelectorAll("[data-kind]")) b.onclick = () => { st.kind = b.dataset.kind; for (const y of app.querySelectorAll("[data-kind]")) y.setAttribute("aria-pressed", y === b); };
+      $("[data-photo]").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const url = await shrink(f); st.blob = await toBlob(url); $("[data-prev]").innerHTML = `<img src="${url}" alt="Your photo" style="width:100%;border-radius:20px;margin-top:10px">`; } catch { toast("That picture could not be read."); } };
+      onForm((v) => {
+        if (A.text(v.title).length < 2) return "Write what it is.";
+        if (A.hasPhone([v.title, v.note, v.place].join(" | "))) return "Take the phone number out. People can message you here.";
+        const b = $("form > .main"); b.disabled = true; b.textContent = "Saving…";
+        C.putOffer({ ...v, kind: st.kind }, o, st.blob).then((r) => { if (from) A.dropLocal(from.id); toast(o ? "Saved" : "It is in the market"); location.hash = "#market/" + r.id; }).catch((e) => { b.disabled = false; b.textContent = o ? "Save" : "Put it in the market"; $(".err").textContent = C.say(e); });
+        return "";
+      });
+    };
+
+    S["market/id"] = async (id) => {
+      if (!live() || !C.isId(id)) { old.id(id); return; }
+      const at = here(); page("Offer", '<div data-box><p class="dim">Loading…</p></div>', "#market");
+      let o; try { o = await C.offer(id); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["market/id"](id)); return; }
+      if (here() !== at) return;
+      if (!o) { page("Offer", '<p>This offer is no longer there.</p><a class="btn main" href="#market">See the market</a>', "#market"); return; }
+      page(A.OFFER[o.kind][0], `${card(o, true)}${o.note ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(o.note)}</p>` : ""}${o.place ? `<p><b>Meet at:</b> ${esc(o.place)}</p>` : ""}
+        ${o.mine ? `${o.hidden ? '<div class="note"><b>Hidden.</b> Several people reported this offer. Only you see it now.</div>' : ""}<a class="btn main" href="#chats">Messages</a><div class="acts"><button class="btn" data-open>${o.open ? A.OFFER[o.kind][2] : "Offer it again"}</button><a class="btn" href="#market/new?e=${o.id}">Change</a><button class="btn stop" data-del>Delete</button></div>` : `<a class="btn main" href="#chats/${o.id}.${C.uid()}">Message ${esc(o.by.split(" ")[0])}</a>`}
+        <div class="acts"><button class="btn" data-send>Send to a friend</button>${o.mine ? "" : '<button class="btn" data-bad>Report</button>'}</div><div data-why hidden><form><label>What is wrong?<input name="why" maxlength="200" autocomplete="off" required></label><p class="err" role="alert"></p><button class="btn">Send report</button></form></div>
+        <p class="dim">Meet in a public place, see it first, and pay each other directly. This app takes no money and has not checked the offer.</p>`, "#market");
+      $("[data-send]").onclick = () => share(o.title, `${o.title}, ${A.priceText(o)}. On the Pantnagar Campus market:\n${C.here()}#market/${o.id}`);
+      if (o.mine) {
+        $("[data-open]").onclick = async () => { try { await C.openOffer(o, !o.open); S["market/id"](id); } catch (e) { toast(C.say(e)); } };
+        removeBtn($("[data-del]"), async () => { try { await C.dropOffer(o); location.hash = "#market"; } catch (e) { toast(C.say(e)); } });
+      } else {
+        $("[data-bad]").onclick = () => { $("[data-why]").hidden = false; $("[data-why] input").focus(); };
+        onForm((v) => { C.report(o, v.why).then(() => { $("[data-why]").hidden = true; toast("Thank you. We will look at it."); }).catch((e) => { $(".err").textContent = C.say(e); }); return ""; });
+      }
+    };
+
+    // --- Messages -----------------------------------------------------------------------------------------------
+    S.chats = async () => {
+      if (!live()) { location.hash = "#market"; return; }
+      const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#market");
+      const draw = async (first) => { try { const t = await C.talks(); if (here() !== at) return; $("[data-box]").innerHTML = t.length ? ul(t.map((x) => `<li><a href="#chats/${x.key}"><span class="mid"><b>${esc(x.who || "Someone")}</b><small>${esc(x.title)}</small><small class="one">${x.mineLast ? "You: " : ""}${esc(x.last)}</small></span>${x.unread ? `<span class="count">${x.unread}</span>` : `<span class="tag">${when(x.at)}</span>`}</a></li>`).join("")) : "<p>No messages yet. When someone asks about your offer, it comes here.</p>"; } catch (e) { if (first && here() === at) failed($("[data-box]"), e, () => draw(true)); } };
+      await draw(true); if (here() === at && !timer) timer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 15000);
+    };
+    S["chats/id"] = async (key) => {
+      const [oid, buyer] = String(key).split(".");
+      if (!live() || !C.isId(oid) || !C.isId(buyer)) { location.hash = "#market"; return; }
+      const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#chats");
+      let o, list; try { [o, list] = await Promise.all([C.offer(oid), C.talk(oid, buyer)]); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["chats/id"](key)); return; }
+      if (here() !== at) return;
+      if (!o && !list.length) { page("Messages", "<p>This offer is no longer there.</p>", "#chats"); return; }
+      const me = C.uid(), who = buyer === me ? (o ? o.by : "Seller") : (list[0] || {}).buyer_name || "Buyer";
+      page(who, `${o ? `<a class="about" href="#market/${o.id}"><b>${esc(o.title)}</b><span>${o.open ? A.priceText(o) : A.OFFER[o.kind][2]}</span></a>` : ""}<div class="talk" data-talk aria-live="polite"></div>${o ? `<form class="say"><textarea name="text" rows="1" maxlength="500" required aria-label="Message" placeholder="Message"></textarea><button class="btn main" aria-label="Send">Send</button></form><p class="err" role="alert"></p>` : ""}<p class="dim">Only the two of you see this. Do not send money, passwords or OTPs in advance.</p>`, "#chats");
+      let last = -1;
+      const show = (l) => { const id = l.length ? l[l.length - 1].id : 0; if (id === last) return; last = id; $("[data-talk]").innerHTML = l.map((m) => `<div class="b${m.sender === me ? " me" : ""}">${esc(m.body)}<small>${when(m.created_at)}</small></div>`).join("") || '<p class="dim">Say what you want, and when you can meet.</p>'; scrollTo(0, document.body.scrollHeight); if (l.some((m) => !m.read && m.sender !== me)) C.seen(oid, buyer).catch(() => {}); };
+      show(list);
+      const pull = async () => { try { const l = await C.talk(oid, buyer); if (here() === at) show(l); } catch { /* next time */ } };
+      if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") pull(); }, 5000);
+      const f = $("form"); if (!f) return;
+      onForm((v) => { const text = A.text(v.text, 500); if (!text) return ""; const b = $("form .main"); b.disabled = true; C.send(oid, buyer, text).then(() => { f.reset(); $(".err").textContent = ""; return pull(); }).catch((e) => { $(".err").textContent = C.say(e); }).finally(() => { b.disabled = false; }); return ""; });
+    };
+  };
+})();

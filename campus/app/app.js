@@ -107,11 +107,12 @@
     page("Pantnagar Campus", `${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
       <div class="tiles">${tile("#exams", "exam", "Exam dates", "When is mine?", "t-y")}${tile("#learn", "study", "Study", "What do I read today?", "t-g")}${tile("#dues", "dues", "No dues", "Apply from anywhere · demo", "t-c")}${web ? tile("../tuktuk/#student", "tuk", "Tuk-tuk", "Where is one? · trial", "t-b") : ""}
         <a class="tile wide pic" href="#campus" style="background-image:linear-gradient(#0b1a1200 20%,#0b1a12d9),url(campus.jpg)"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
-        <a class="tile wide t-m" href="#market" style="min-height:150px">${icon("market")}<b>Campus market</b><small>Skills, things, services by students · preview</small></a>
+        <a class="tile wide t-m" href="#market" style="min-height:150px">${icon("market")}<b>Campus market${A.cloud.on ? '<span class="count" data-unread hidden></span>' : ""}</b><small>Skills, things, services by students${A.cloud.on ? "" : " · preview"}</small></a>
         ${tile("#fees", "fee", "Fees", "Pay, get the receipt", "t-o")}${tile("#help", "phone", "Help", "Phone numbers", "t-r")}${tile("#asks", "ask", "Ask", "Anything · preview", "t-p")}${tile("#groups", "group", "My groups", "Class, hostel · preview", "t-c")}</div>
-      <div class="acts"><a class="btn" href="#more">Everything else</a><button class="btn" data-reel>▶ What is inside</button><button class="btn" id="install" hidden>Install the app</button></div>${clubCard()}
+      <div class="acts"><a class="btn" href="#more">Everything else</a>${A.cloud.on && A.cloud.session ? '<a class="btn" href="#me">My account</a>' : ""}<button class="btn" data-reel>▶ What is inside</button><button class="btn" id="install" hidden>Install the app</button></div>${clubCard()}
       <p class="dim">Made by students. Not an official university service. The picture at the top is made with AI. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`, "");
     $("[data-reel]").onclick = reel;
+    A.badge($("[data-unread]"));
     const b = $("#install");
     b.hidden = !installer;
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
@@ -725,7 +726,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. The campus market, Ask Pantnagar and My groups are previews on your own phone: there is no sign-in, and a market offer reaches others only through its link. The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. ${A.cloud.on ? "The campus market is shared: everyone who signs in with Google sees the offers, and only the two people in a conversation see its messages. Your name, email, college and year are kept in the app's database. Ask Pantnagar and My groups are previews on your own phone." : "The campus market, Ask Pantnagar and My groups are previews on your own phone: there is no sign-in, and a market offer reaches others only through its link."} The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
@@ -741,8 +742,12 @@
   let stay = false; try { stay = sessionStorage.getItem("pantnagar-app:stay") === "1"; } catch { /* storage is blocked */ }
   const landing = () => web && !stay && !installed() && (!location.hash || location.hash === "#home");
   const STEPS = (list) => `<ol class="steps">${list.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+  const inChrome = () => { const here = location.href.split(/[?#]/)[0]; return `intent://${here.replace(/^https?:\/\//, "")}?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(here + "?install=1")};end`; };
+  // Sign-in, account and the shared market (cloudui.js). Off until Google sign-in is enabled in Supabase.
+  A.dropLocal = (id) => db.remove("offers", id);
+  A.cloudScreens({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local: () => db.all("offers"), inapp: INAPP && !installed(), chrome: inChrome, go: () => go() });
   S.land = () => {
-    const here = location.href.split("#")[0].split("?")[0], again = /[?&]install=1/.test(location.search), chrome = `intent://${here.replace(/^https?:\/\//, "")}?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(here + "?install=1")};end`;
+    const again = /[?&]install=1/.test(location.search), chrome = inChrome();
     const what = [["exam", "Exam dates", "See when yours are", "t-y"], ["study", "Study", "Outline in, mind map out", "t-g"], ["market", "Market", "Skills, things, services", "t-m"], ["tuk", "Tuk-tuk", "Find one near you", "t-b"], ["dues", "No dues", "Ph.D. and Master\u2019s, demo", "t-c"], ["fee", "Fees", "Pay, get the receipt", "t-o"]];
     app.innerHTML = `<div class="land"><header><img src="logo-p-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
       <h2>What is it?</h2><p>Everything you need on campus, in one place on your phone.</p><div class="tiles mini">${what.map(([i, t, x, c]) => `<div class="tile ${c}">${icon(i)}<b>${t}</b><small>${x}</small></div>`).join("")}</div>
@@ -772,17 +777,20 @@
     const f = b ? S[a + "/" + b] || S[a + "/id"] : S[a];
     document.getElementById("pick").hidden = true;
     app.onclick = null;
-    if (landing()) S.land(); else (f || S.home)(b, new URLSearchParams(query));
+    const first = landing() ? S.land : A.gate();
+    if (first) first(); else (f || S.home)(b, new URLSearchParams(query));
     scrollTo(0, 0);
     if (go.ran) { const h = $("h1"); if (h) h.focus({ preventScroll: true }); }
     go.ran = true;
   }
   let installer = null;
-  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; const b = document.getElementById("install"); if (b) b.hidden = false; if ($(".land")) S.land.draw("prompt"); });
-  addEventListener("appinstalled", () => { installer = null; if ($(".land")) S.land.draw("done"); });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; const b = document.getElementById("install"); if (b) b.hidden = false; if ($("[data-bar]")) S.land.draw("prompt"); });
+  addEventListener("appinstalled", () => { installer = null; if ($("[data-bar]")) S.land.draw("done"); });
   addEventListener("hashchange", go);
-  go();
-  try { if (web && !landing() && !real.getItem(SEEN) && (!location.hash || location.hash === "#home")) reel(); } catch { /* storage is blocked: no introduction */ }
+  const welcome = () => { try { if (web && !landing() && !A.gate() && !real.getItem(SEEN) && (!location.hash || location.hash === "#home")) reel(); } catch { /* storage is blocked: no introduction */ } };
+  const known = () => [A.cloud.on, !!A.cloud.session, !!(A.cloud.profile && A.cloud.profile.ready)].join(), before = known(), returning = /[?&](code|error)=/.test(location.search);
+  if (returning) app.innerHTML = '<p style="padding:40vh 0;text-align:center">Signing in…</p>'; else go();
+  if (web) A.cloud.start({ installed: installed() }).then(() => { if (returning || known() !== before) go(); welcome(); }); else welcome();
   // An installed app can stay open for days. Look for a new version whenever it comes back to the front, and load it
   // only on the home screen, where nothing typed can be lost.
   if ("serviceWorker" in navigator && web) {
