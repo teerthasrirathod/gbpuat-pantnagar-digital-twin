@@ -25,7 +25,7 @@
     const ways = { mode: "join", v: {} };
     S.login = () => {
       const join = ways.mode === "join", v = ways.v, W = C.ways;
-      app.innerHTML = `<div class="land login"><header class="low"><img src="logo-campus-192.png" alt="" width="76" height="76"><h1 tabindex="-1">Pantnagar Campus</h1></header>
+      app.innerHTML = `<div class="land login"><header class="low"><img src="logo-poster-192.png" alt="" width="76" height="76"><h1 tabindex="-1">Pantnagar Campus</h1></header>
         ${W.password ? `<div class="tabs two-tabs" role="tablist"><button type="button" role="tab" data-mode="join" aria-selected="${join}">Register</button><button type="button" role="tab" data-mode="enter" aria-selected="${!join}">Log in</button></div>
         <form novalidate>${join ? `<label>Full name<input name="name" maxlength="60" autocomplete="name" required value="${esc(v.name)}"></label>${about(v)}` : ""}<label>Email<input name="email" type="email" inputmode="email" maxlength="120" autocomplete="${join ? "email" : "username"}" autocapitalize="off" required value="${esc(v.email)}"></label><label>Password${join ? " <small>(8 or more characters)</small>" : ""}<span class="pw"><input name="password" type="password" maxlength="72" autocomplete="${join ? "new" : "current"}-password" required><button type="button" data-eye aria-pressed="false">Show</button></span></label><p class="err" role="alert">${esc(C.error)}</p><button class="btn main">${join ? "Create my account" : "Log in"}</button></form>` : `<p class="err" role="alert">${esc(C.error)}</p>`}
         ${W.google ? (inapp ? `<a class="btn" href="${esc(chrome())}">Open in Chrome to use Google</a>` : `<button class="btn google" data-in>${G}<span>Continue with Google</span></button>`) : ""}

@@ -10,7 +10,8 @@
   "background_color": "#eef0e6",
   "theme_color": "#17703c",
   "icons": [
-    { "src": "logo-campus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "logo-campus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "logo-poster-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo-poster-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo-poster-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

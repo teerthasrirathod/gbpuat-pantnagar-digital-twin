@@ -118,7 +118,7 @@
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
     const h = $(".head");
     h.classList.add("hero");
-    h.insertAdjacentHTML("afterbegin", '<img src="logo-campus-192.png" alt="" width="60" height="60">');
+    h.insertAdjacentHTML("afterbegin", '<img src="logo-poster-192.png" alt="" width="60" height="60">');
     h.insertAdjacentHTML("beforeend", "<small>One app for Pantnagar</small>");
   };
   S.more = () => {
@@ -759,7 +759,7 @@
   S.land = () => {
     const again = /[?&]install=1/.test(location.search), chrome = inChrome();
     const what = [["exam", "Exam dates", "See when yours are", "t-y"], ["study", "Study", "Outline in, mind map out", "t-g"], ["market", "Market", "Skills, things, services", "t-m"], ["tuk", "Tuk-tuk", "Find one near you", "t-b"], ["dues", "No dues", "Ph.D. and Master\u2019s, demo", "t-c"], ["fee", "Fees", "Pay, get the receipt", "t-o"]];
-    app.innerHTML = `<div class="land"><header><img src="logo-campus-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
+    app.innerHTML = `<div class="land"><header><img src="logo-poster-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
       <h2>What is it?</h2><p>Everything you need on campus, in one place on your phone.</p><div class="tiles mini">${what.map(([i, t, x, c]) => `<div class="tile ${c}">${icon(i)}<b>${t}</b><small>${x}</small></div>`).join("")}</div>
       <section class="viplav"><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p></section>
       <p class="dim">Not an official university service. The picture at the top is made with AI.</p><div class="bar" data-bar></div></div>`;
