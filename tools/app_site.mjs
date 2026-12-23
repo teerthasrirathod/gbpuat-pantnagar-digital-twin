@@ -11,6 +11,8 @@ export function buildApp(root, out) {
     "<script>\n" + fs.readFileSync(path.join(src, s), "utf8").replaceAll("</script", "<\\/script") + "\n</script>");
   fs.writeFileSync(path.join(out, "index.html"), html);
   for (const f of ["manifest.json", "icon-192.png", "icon-512.png", "logo-p-192.png", "logo-p-512.png", "scene.jpg", "og.jpg", "club.jpg", "campus.jpg", "campus.mp4", "reel.jpg", "reel.mp4"]) fs.copyFileSync(path.join(src, f), path.join(out, f));
+  // Readers for photos and PDFs: fetched only when someone adds an outline from a file.
+  fs.cpSync(path.join(src, "read"), path.join(out, "read"), { recursive: true });
   const version = crypto.createHash("sha256").update(html).digest("hex").slice(0, 12);
   fs.writeFileSync(path.join(out, "sw.js"), fs.readFileSync(path.join(src, "sw.js"), "utf8").replace("__VERSION__", version));
   console.log(`site/app/  ${(html.length / 1e3).toFixed(0)} kB, version ${version}`);

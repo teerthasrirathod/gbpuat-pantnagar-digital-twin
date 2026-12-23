@@ -245,11 +245,13 @@
     page(ex[1], `<p class="dim">${esc(code)} · ${dayName(ex[2])}, ${ex[3] === 1 ? "morning" : "afternoon"}</p>
       <div class="card"><div class="big">${left(ex[2])}</div>${p ? `<p>${!p.left ? "All topics done. Revise with the cards." : p.perDay ? `${p.left} topics left. <b>${p.perDay} a day</b>${p.days > 1 ? " leaves the last day free to revise" : ""}.` : `${p.left} topics left.`}</p>` : ""}</div>
       ${cards.length ? `<a class="btn main" href="#learn/cards?c=${to}">${due ? `Flashcards · ${due} for today` : "Flashcards · done for today"}</a>` : ""}
+      ${A.badOutline(o) ? `<div class="note"><b>This outline has page headings mixed in.</b> <a href="#learn/edit?c=${to}">Clean it up</a></div>` : o ? `<h2>Mind map</h2><button class="mm" data-mm aria-label="Open the mind map">${A.mindMap(ex[1], o.units, o.done, true).svg}<b>Open the full map</b></button>` : ""}
       <h2>Topics</h2>${o ? `<div class="card" style="padding:6px 14px">${o.units.map((u, i) => { const n = u.topics.filter((t) => o.done.includes(t)).length; return `<details data-u="${i}" style="--c:${HUES[i % 6]}"${(S.learnOpen || (S.learnOpen = new Set([code + 0]))).has(code + i) ? " open" : ""}><summary class="unit"><i></i><span>${esc(u.name)}</span><small class="tag${n === u.topics.length ? " g" : ""}">${n}/${u.topics.length}</small></summary><ul class="kids">${u.topics.map((t, j) => `<li><button data-t="${i},${j}" aria-pressed="${o.done.includes(t)}">${esc(t)}</button></li>`).join("")}</ul></details>`; }).join("")}</div><p class="dim">Tap a topic to test yourself on it.</p>
-      <div class="acts"><button class="btn" data-share>Send outline to class</button><a class="btn" href="#learn/edit?c=${to}">Change outline</a></div>${o.id === "official-outline" ? `<p class="dim">${OFFICIAL}</p>` : ""}` : `<p>No outline yet. Paste it once, then send it to your whole class.</p><a class="btn${cards.length ? "" : " main"}" href="#learn/edit?c=${to}">Add the course outline</a>`}
+      <div class="acts"><button class="btn" data-share>Send outline to class</button><a class="btn" href="#learn/edit?c=${to}">Change outline</a></div>${o.id === "official-outline" ? `<p class="dim">${OFFICIAL}</p>` : ""}` : `<p>No outline yet. Add the PDF or a photo of it once, then send it to your whole class.</p><a class="btn${cards.length ? "" : " main"}" href="#learn/edit?c=${to}">Add the course outline</a>`}
       <h2>My cards</h2><p class="dim">${db.all("cards").filter((c) => c.code === code).length || "None"} written by you.${A.decksFor(code).length ? " " + STARTER : ""}</p><a class="btn" href="#learn/card?c=${to}">Write a card</a>`, "#learn");
     for (const d of app.querySelectorAll("details")) d.ontoggle = () => S.learnOpen[d.open ? "add" : "delete"](code + d.dataset.u);
     for (const b of app.querySelectorAll("[data-t]")) b.onclick = () => { location.hash = `#learn/topic?c=${to}&t=${b.dataset.t}`; };
+    const mm = $("[data-mm]"); if (mm) mm.onclick = () => openMindMap(ex[1], o, (t) => { location.hash = `#learn/topic?c=${to}&t=${t}`; });
     const s = $("[data-share]"); if (s) s.onclick = () => share(`${ex[1]} outline`, `${ex[1]} (${code}): course outline for Pantnagar Campus\n${location.href.split("#")[0]}${A.outlineHash(o)}`);
   };
   // A topic is done when four questions about it can be answered without notes: the same four for every course.
@@ -263,13 +265,70 @@
     b.onclick = () => { const all = ok.size === A.PROBES.length, done = all ? [...new Set([...o.done, t])] : o.done.filter((x) => x !== t); if (all !== was && !db.put("outlines", { ...o, id: db.get("outlines", o.id) ? o.id : A.newId("O"), at: o.at || Date.now(), done })) toast("Could not save on this phone."); location.hash = back; };
     draw();
   };
+  // The mind map on the whole screen: drag, pinch or wheel; a unit zooms in, a topic opens its self-test.
+  function openMindMap(title, o, onTopic) {
+    const m = A.mindMap(title, o.units, o.done), box = document.createElement("div");
+    box.id = "map"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Mind map of " + title);
+    box.innerHTML = `<header><button class="back" data-x aria-label="Close" style="border:0;background:none">${BACK}</button><b>${esc(title)}</b><button class="btn" data-all>Fit</button><button class="btn" data-pic>Save picture</button></header><div class="view">${m.svg}</div>`;
+    document.body.append(box); document.body.style.overflow = "hidden";
+    const view = box.querySelector(".view"), svg = view.firstElementChild, at = new Map(); let x = 0, y = 0, k = 1, moved = 0, gap = 0;
+    const draw = (slow) => { svg.style.transition = slow && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "transform .35s" : ""; svg.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+    const show = (bx, by, bw, bh, max, slow) => { const r = view.getBoundingClientRect(); k = Math.min(max, (r.width - 20) / bw, (r.height - 20) / bh); x = r.width / 2 - (bx + bw / 2) * k; y = r.height / 2 - (by + bh / 2) * k; draw(slow); };
+    const all = (slow) => show(0, 0, m.w, m.h, 1.2, slow), zoom = (px, py, f) => { const n = Math.max(0.12, Math.min(3, k * f)); x = px - ((px - x) * n) / k; y = py - ((py - y) * n) / k; k = n; draw(); };
+    const close = () => { box.remove(); document.body.style.overflow = ""; removeEventListener("hashchange", close); removeEventListener("keydown", key); }, key = (e) => { if (e.key === "Escape") close(); };
+    addEventListener("hashchange", close); addEventListener("keydown", key);
+    view.onpointerdown = (e) => { at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 1) moved = 0; gap = 0; };
+    view.onpointermove = (e) => {
+      const p = at.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p[0], dy = e.clientY - p[1]; at.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 8 && !view.hasPointerCapture(e.pointerId)) view.setPointerCapture(e.pointerId);
+      if (at.size === 1) { x += dx; y += dy; draw(); return; }
+      const [a, b] = [...at.values()], r = view.getBoundingClientRect(), g = Math.hypot(a[0] - b[0], a[1] - b[1]); x += dx / 2; y += dy / 2;
+      if (gap) zoom((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, g / gap); gap = g;
+    };
+    view.onpointerup = view.onpointercancel = (e) => { at.delete(e.pointerId); gap = 0; };
+    view.onwheel = (e) => { e.preventDefault(); const r = view.getBoundingClientRect(); zoom(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY / 400)); };
+    view.onclick = (e) => {
+      if (moved > 8) return;
+      const z = +getComputedStyle(document.documentElement).getPropertyValue("--z") || 1, near = 0.62 * z, t = e.target.closest("[data-t]"), u = e.target.closest("[data-u]") || (t && k < near && box.querySelector(`[data-u="${t.dataset.t.split(",")[0]}"]`));
+      if (t && k >= near) onTopic(t.dataset.t); else if (u) { const b = u.dataset.box.split(",").map(Number); show(b[0], b[1], b[2], b[3], 1.1 * z, true); if (k < near) { const r = view.getBoundingClientRect(); zoom(r.width / 2, r.height / 2, near / k); } }
+    };
+    box.querySelector("[data-x]").onclick = close; box.querySelector("[data-all]").onclick = () => all(true);
+    box.querySelector("[data-pic]").onclick = async () => {
+      const f = Math.min(2, 8000 / Math.max(m.w, m.h)), img = new Image(), c = document.createElement("canvas"); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(m.svg); await img.decode(); c.width = m.w * f; c.height = m.h * f; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(async (blob) => {
+        const name = title.replace(/[^\w ]+/g, "") + " mind map.png", file = new File([blob], name, { type: "image/png" });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; } } catch (e) { if (e.name === "AbortError") return; }
+        download(name, "image/png", blob);
+      }, "image/png");
+    };
+    all(); box.querySelector("[data-x]").focus({ preventScroll: true });
+  }
   S["learn/edit"] = (_, q) => {
     const code = q.get("c"), ex = examOf(code), o = ex && outlineOf(code);
     if (!ex) { S.learn(); return; }
-    page("Course outline", `<p class="dim">${esc(ex[1])} · ${esc(code)}</p><form><label>Paste the outline<small> · units with their topics</small><textarea name="text" style="min-height:240px" maxlength="12000" required placeholder="Unit 1: Enzyme basics&#10;Classification, active site, cofactors&#10;&#10;Unit 2: Kinetics&#10;Michaelis-Menten, inhibition">${esc(o ? A.outlineText(o.units) : "")}</textarea></label><p class="dim">On paper? Take a photo and copy the text with Google Lens.</p><h2>How it will look</h2><div data-see></div><p class="err" role="alert"></p><button class="btn main">Save outline</button></form>`, "#learn/" + encodeURIComponent(code));
-    const t = $("textarea"), see = () => { const u = A.parseOutline(t.value); $("[data-see]").innerHTML = u.length ? ul(u.map((x) => `<li><div class="row"><span><b>${esc(x.name)}</b><small>${x.topics.map(esc).join(" · ")}</small></span></div></li>`).join("")) : '<p class="dim">Nothing yet.</p>'; };
-    t.oninput = see; see();
-    onForm((v) => { const units = A.parseOutline(v.text); if (!units.length) return "Write at least one topic."; if (save("outlines", { id: o && db.get("outlines", o.id) ? o.id : A.newId("O"), at: Date.now(), code, units, done: o ? o.done : [] })) location.hash = "#learn/" + encodeURIComponent(code); return ""; });
+    const bad = A.badOutline(o), start = !o ? [] : bad ? A.readSyllabus(o.units.flatMap((u) => u.topics).join(", "), code) : o.units;
+    page("Course outline", `<p class="dim">${esc(ex[1])} · ${esc(code)}</p><form><button type="button" class="btn main" data-file>Choose PDF or photo</button><button type="button" class="btn" data-cam style="width:100%">Take a photo</button>
+      <input type="file" data-in accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png" multiple hidden><input type="file" data-shot accept="image/*" capture="environment" hidden>
+      <div data-busy role="status" hidden><p data-what></p><div class="read"><i></i></div></div><p class="err" role="alert"></p>
+      <div data-see></div><button class="btn main" data-save hidden>Save outline</button>
+      <details data-words${start.length && !bad ? " open" : ""}><summary class="btn" style="display:block;text-align:center;margin-top:12px">${start.length ? "Change the words" : "Type or paste it instead"}</summary><label><small>One line for a unit, then its topics</small><textarea name="text" style="min-height:240px" maxlength="20000" placeholder="Unit 1: Enzyme basics&#10;Classification, active site, cofactors&#10;&#10;Unit 2: Kinetics&#10;Michaelis-Menten, inhibition">${esc(A.outlineText(start))}</textarea></label></details></form><p class="dim">The file is read on your phone and not sent anywhere. Printed or typed pages work best, handwriting does not.</p>`, "#learn/" + encodeURIComponent(code));
+    const t = $("textarea"), err = $(".err"), units = () => A.anyOutline(t.value, code), see = () => { const u = units(), n = u.reduce((s, x) => s + x.topics.length, 0); $("[data-save]").hidden = !n; $("[data-see]").innerHTML = n ? `<h2>${u.length} ${u.length === 1 ? "unit" : "units"}, ${n} topics</h2><div class="mm">${A.mindMap(ex[1], u, [], true).svg}</div>${ul(u.map((x) => `<li><div class="row"><span><b>${esc(A.shortUnit(x.name))}</b><small>${x.topics.map(esc).join(" · ")}</small></span></div></li>`).join(""))}<p class="dim">Compare it with your paper before you save.</p>` : ""; };
+    t.oninput = () => { err.textContent = ""; see(); }; see();
+    const take = async (input) => {
+      const files = [...input.files].slice(0, 8); input.value = ""; if (!files.length) return;
+      const busy = $("[data-busy]"), what = $("[data-what]"), bar = $(".read i"), buttons = [$("[data-file]"), $("[data-cam]")]; err.textContent = ""; busy.hidden = false; for (const b of buttons) b.disabled = true;
+      let msg = "";
+      try {
+        const u = A.readSyllabus(await A.readFiles(files, (w, p) => { what.textContent = w; bar.style.width = Math.round(3 + p * 97) + "%"; }), code);
+        if (!t.isConnected) return;
+        if (u.length) { t.value = A.outlineText(u); see(); $("[data-see]").scrollIntoView({ block: "start", behavior: "smooth" }); } else msg = "No topics found. Take the photo from straight above, in good light, with the whole page in it.";
+      } catch (e) { msg = !navigator.onLine || e.message === "offline" ? "The first time needs internet. Connect and try again." : /password/i.test(e.name + e.message) ? "This PDF has a password. Take a photo of the page instead." : "This file could not be read. Try a photo of the page."; }
+      if (!t.isConnected) return;
+      busy.hidden = true; for (const b of buttons) b.disabled = false; err.textContent = msg;
+    };
+    for (const [b, i] of [["[data-file]", "[data-in]"], ["[data-cam]", "[data-shot]"]]) { $(b).onclick = () => $(i).click(); $(i).onchange = (e) => take(e.target); }
+    onForm(() => { const u = units(); if (!u.length) return "Write at least one topic."; if (save("outlines", { id: o && db.get("outlines", o.id) ? o.id : A.newId("O"), at: Date.now(), code, units: u, done: o ? o.done : [] })) location.hash = "#learn/" + encodeURIComponent(code); return ""; });
   };
   // An outline that came in a link is shown first, and saved only when the person says so.
   S["learn/add"] = (_, q) => {
@@ -674,21 +733,56 @@
     f.onchange = async () => { const file = f.files[0]; f.value = ""; if (!file) return; const n = file.size > 2e7 ? null : db.restore(await file.text()); toast(n == null ? "That file could not be added." : `${n} new ${n === 1 ? "record" : "records"} added`); };
   };
 
+  // --- Landing page: what a person sees who opens the link in a browser ------------------------------------------
+  // Installed, or a classmate's shared outline or offer: straight in. Otherwise: what this is, and one Install button.
+  // With "Desktop site" on, Chrome does not say Android: phone-size.js has noticed the finger and the tall screen.
+  const UA = navigator.userAgent, ANDROID = /Android/i.test(UA) || !!window.PHONE_AS_DESKTOP, IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const INAPP = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(UA), installed = () => ["standalone", "fullscreen", "minimal-ui"].some((m) => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
+  let stay = false; try { stay = sessionStorage.getItem("pantnagar-app:stay") === "1"; } catch { /* storage is blocked */ }
+  const landing = () => web && !stay && !installed() && (!location.hash || location.hash === "#home");
+  const STEPS = (list) => `<ol class="steps">${list.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+  S.land = () => {
+    const here = location.href.split("#")[0].split("?")[0], again = /[?&]install=1/.test(location.search), chrome = `intent://${here.replace(/^https?:\/\//, "")}?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(here + "?install=1")};end`;
+    const what = [["exam", "Exam dates", "See when yours are", "t-y"], ["study", "Study", "Outline in, mind map out", "t-g"], ["market", "Market", "Skills, things, services", "t-m"], ["tuk", "Tuk-tuk", "Find one near you", "t-b"], ["dues", "No dues", "Ph.D. and Master\u2019s, demo", "t-c"], ["fee", "Fees", "Pay, get the receipt", "t-o"]];
+    app.innerHTML = `<div class="land"><header><img src="logo-p-192.png" alt="" width="104" height="104"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p></header>
+      <h2>What is it?</h2><p>Everything you need on campus, in one place on your phone.</p><div class="tiles mini">${what.map(([i, t, x, c]) => `<div class="tile ${c}">${icon(i)}<b>${t}</b><small>${x}</small></div>`).join("")}</div>
+      <section class="viplav"><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p></section>
+      <p class="dim">Not an official university service. The picture at the top is made with AI.</p><div class="bar" data-bar></div></div>`;
+    const bar = $("[data-bar]"), web2 = () => { const b = $("[data-stay]"); if (b) b.onclick = () => { stay = true; try { sessionStorage.setItem("pantnagar-app:stay", "1"); } catch { /* only for this page */ } go(); }; }, STAY = '<button class="plain" data-stay>Open here without installing</button>';
+    const draw = (mode) => {
+      if (!bar.isConnected) return;
+      bar.dataset.mode = mode;
+      bar.innerHTML = { done: "<b>Installed.</b><p>Open <b>Pantnagar</b> from your home screen.</p>",
+        prompt: '<button class="btn main" data-go>Install the app</button><small>Free. Small. No Play Store needed.</small>',
+        wait: '<button class="btn main" disabled>Getting ready\u2026</button>',
+        chrome: `<a class="btn main" href="${esc(chrome)}">Install the app</a><small>Opens Chrome, then tap Install once more.</small>`,
+        ios: INAPP ? `<b>Install on iPhone</b>${STEPS(["Tap <b>\u22ef</b> or the compass and choose <b>Open in Safari</b>", "Then tap <b>Share</b> and <b>Add to Home Screen</b>"])}` : `<b>Install on iPhone</b>${STEPS(['Tap <b>Share</b> <svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>', "Choose <b>Add to Home Screen</b>, then <b>Add</b>"])}`,
+        menu: `<b>One step</b>${STEPS(["Tap <b>\u22ee</b> at the top right of Chrome", "Choose <b>Add to Home screen</b> or <b>Install app</b>"])}<small>Already have it? Open <b>Pantnagar</b> from your home screen.</small>${STAY}`,
+        desk: `<button class="btn main" data-stay>Open the app</button><small>On your phone, open this same link to install it.</small>` }[mode];
+      const b = $("[data-go]"); if (b) b.onclick = async () => { const i = installer; if (!i) { draw(ANDROID ? "menu" : "desk"); return; } b.disabled = true; i.prompt(); const r = await i.userChoice.catch(() => ({})); installer = null; if (r.outcome === "accepted") draw("done"); else draw(ANDROID ? "menu" : "desk"); };
+      web2();
+    };
+    S.land.draw = draw;
+    if (installer) draw("prompt"); else if (IOS) draw("ios"); else if (ANDROID && INAPP) draw("chrome");
+    else if (ANDROID) { draw("wait"); setTimeout(() => { if (bar.dataset.mode === "wait") draw(again ? "menu" : "chrome"); }, again ? 5000 : 3500); } else draw("desk");
+  };
+
   function go() {
     const [path, query = ""] = location.hash.slice(1).split("?"), [a, b] = path.split("/");
     const f = b ? S[a + "/" + b] || S[a + "/id"] : S[a];
     document.getElementById("pick").hidden = true;
     app.onclick = null;
-    (f || S.home)(b, new URLSearchParams(query));
+    if (landing()) S.land(); else (f || S.home)(b, new URLSearchParams(query));
     scrollTo(0, 0);
     if (go.ran) { const h = $("h1"); if (h) h.focus({ preventScroll: true }); }
     go.ran = true;
   }
   let installer = null;
-  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; const b = document.getElementById("install"); if (b) b.hidden = false; });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; const b = document.getElementById("install"); if (b) b.hidden = false; if ($(".land")) S.land.draw("prompt"); });
+  addEventListener("appinstalled", () => { installer = null; if ($(".land")) S.land.draw("done"); });
   addEventListener("hashchange", go);
   go();
-  try { if (web && !real.getItem(SEEN) && (!location.hash || location.hash === "#home")) reel(); } catch { /* storage is blocked: no introduction */ }
+  try { if (web && !landing() && !real.getItem(SEEN) && (!location.hash || location.hash === "#home")) reel(); } catch { /* storage is blocked: no introduction */ }
   // An installed app can stay open for days. Look for a new version whenever it comes back to the front, and load it
   // only on the home screen, where nothing typed can be lost.
   if ("serviceWorker" in navigator && web) {
