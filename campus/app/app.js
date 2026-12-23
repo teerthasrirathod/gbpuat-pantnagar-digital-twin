@@ -114,8 +114,9 @@
     $("[data-reel]").onclick = reel;
     A.badge($("[data-unread]"));
     const b = $("#install");
-    b.hidden = !installer;
-    b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
+    const iphone = web && IOS && !installed();
+    b.hidden = !installer && !iphone;
+    b.onclick = async () => { if (iphone) { iosGuide(); return; } const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
     const h = $(".head");
     h.classList.add("hero");
     h.insertAdjacentHTML("afterbegin", '<img src="logo-poster-192.png" alt="" width="60" height="60">');
@@ -756,6 +757,22 @@
   // Sign-in, account and the shared market (cloudui.js). Off until registering is enabled in Supabase.
   A.dropLocal = (id) => db.remove("offers", id);
   A.cloudScreens({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local: () => db.all("offers"), inapp: INAPP && !installed(), chrome: inChrome, go: () => go() });
+  // Apple gives web pages no install button, so this shows the exact taps for the browser in use. From version 26,
+  // Safari keeps Share behind the three dots.
+  const iosGuide = () => {
+    const pic = (d) => `<svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const SHARE = pic('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), DOTS = pic('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>'), PLUS = pic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>');
+    const chrome = /CriOS/.test(UA), other = /FxiOS|EdgiOS|OPiOS|OPT\//.test(UA), stuck = INAPP || /GSA\//.test(UA) || !/Safari\//.test(UA), v = +(/Version\/(\d+)/.exec(UA) || [])[1] || 0;
+    const add = [`Scroll down and tap <b>Add to Home Screen</b> ${PLUS}`, "Tap <b>Add</b> at the top right"];
+    const steps = stuck ? ["Tap <b>Copy the link</b> below", "Open <b>Safari</b> and paste it in the address bar", "Tap <b>Install on iPhone</b> there"]
+      : chrome ? [`Tap <b>Share</b> ${SHARE} at the top, beside the address`, ...add] : other ? [`Open the browser menu and tap <b>Share</b> ${SHARE}`, ...add]
+      : v >= 26 ? [`Tap the <b>three dots</b> ${DOTS} next to the address bar`, `Tap <b>Share</b> ${SHARE}`, ...add] : [`Tap <b>Share</b> ${SHARE} in the Safari bar`, ...add];
+    const box = document.createElement("dialog"); box.id = "guide"; box.setAttribute("aria-labelledby", "guide-h");
+    box.innerHTML = `<img src="logo-poster-192.png" alt="" width="76" height="76"><h2 id="guide-h">${stuck ? "Open it in Safari first" : "Install on iPhone"}</h2><ol>${steps.map((x) => `<li><span>${x}</span></li>`).join("")}</ol>${stuck ? '<button class="btn main" data-copy>Copy the link</button>' : `<p>Then open <b>Pantnagar</b> from your home screen and register or log in there.</p><p class="dim">${!chrome && !other && v >= 26 ? "Do you already see Share? Then skip step 1. " : ""}Not in the list? Tap <b>View More</b> or scroll to the end.</p>`}<button class="btn" data-x>Close</button>`;
+    document.body.append(box); box.onclose = () => box.remove(); $("[data-x]", box).onclick = () => box.close();
+    const c = $("[data-copy]", box); if (c) c.onclick = async () => { const u = location.href.split(/[?#]/)[0]; try { await navigator.clipboard.writeText(u); c.textContent = "Copied. Now open Safari"; } catch { c.outerHTML = `<input readonly aria-label="Link" value="${esc(u)}">`; } };
+    box.showModal();
+  };
   S.land = () => {
     const again = /[?&]install=1/.test(location.search), chrome = inChrome();
     const what = [["exam", "Exam dates", "See when yours are", "t-y"], ["study", "Study", "Outline in, mind map out", "t-g"], ["market", "Market", "Skills, things, services", "t-m"], ["tuk", "Tuk-tuk", "Find one near you", "t-b"], ["dues", "No dues", "Ph.D. and Master\u2019s, demo", "t-c"], ["fee", "Fees", "Pay, get the receipt", "t-o"]];
@@ -771,9 +788,10 @@
         prompt: '<button class="btn main" data-go>Install the app</button>' + STAY + '<small>Free. Small. No Play Store needed.</small>',
         wait: '<button class="btn main" disabled>Getting ready\u2026</button>' + STAY,
         chrome: `<a class="btn main" href="${esc(chrome)}">Install the app</a>${STAY}<small>Opens Chrome, then tap Install once more.</small>`,
-        ios: INAPP ? `<b>Install on iPhone</b>${STEPS(["Tap <b>\u22ef</b> or the compass and choose <b>Open in Safari</b>", "Then tap <b>Share</b> and <b>Add to Home Screen</b>"])}${STAY}` : `<b>Install on iPhone</b>${STEPS(['Tap <b>Share</b> <svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>', "Choose <b>Add to Home Screen</b>, then <b>Add</b>"])}${STAY}`,
+        ios: `<button class="btn main" data-guide>Install on iPhone</button>${STAY}<small>Free. Takes 10 seconds. No App Store needed.</small>`,
         menu: `<b>One step</b>${STEPS(["Tap <b>\u22ee</b> at the top right of Chrome", "Choose <b>Add to Home screen</b> or <b>Install app</b>"])}<small>Already have it? Open <b>Pantnagar</b> from your home screen.</small>${STAY}`,
         desk: `<button class="btn main" data-stay>Open the app</button><small>On your phone, open this same link to install it.</small>` }[mode];
+      const g = $("[data-guide]"); if (g) g.onclick = iosGuide;
       const b = $("[data-go]"); if (b) b.onclick = async () => { const i = installer; if (!i) { draw(ANDROID ? "menu" : "desk"); return; } b.disabled = true; i.prompt(); const r = await i.userChoice.catch(() => ({})); installer = null; if (r.outcome === "accepted") draw("done"); else draw(ANDROID ? "menu" : "desk"); };
       web2();
     };
