@@ -4,7 +4,7 @@
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {});
   const KEY = "pantnagar-app:v1:";
-  const LISTS = ["reports", "trees", "meals", "bikes", "dues", "groups", "items", "tasks", "rolls", "requests", "asks", "replies", "outlines", "cards", "marks"];
+  const LISTS = ["reports", "trees", "meals", "bikes", "dues", "groups", "items", "tasks", "rolls", "requests", "asks", "replies", "outlines", "cards", "marks", "offers"];
   A.LISTS = LISTS;
 
   const text = (v, max = 200) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
@@ -44,6 +44,7 @@
     // ask.js. `by` is empty for an anonymous ask or reply: the name is never stored, so it cannot leak from a backup either.
     if (list === "asks") { const state = one(r.state, ["open", "helping", "solved"]), answer = text(r.answer, 200); return text(r.title, 120) ? { ...base, title: text(r.title, 120), kind: one(r.kind, ["need", "build", "give", "know", "idea"]), place: text(r.place, 60), by: text(r.by, 60), mine: r.mine === true, state: state === "solved" && !answer ? "open" : state, helper: text(r.helper, 90), answer, same: Math.round(num(r.same, 0, 1e5, 0)), sameMine: r.sameMine === true } : null; }
     if (list === "replies") return okId(r.ask) && text(r.text, 600) ? { ...base, ask: r.ask, by: text(r.by, 60), text: text(r.text, 600), offer: r.offer === true } : null;
+    if (list === "offers") return A.cleanOffer(r, base); // market.js
     if (list === "outlines" || list === "cards" || list === "marks") return A.cleanStudy(list, r, base); // study.js
     // groups.js: items are posts, talk, complaints and staff messages.
     const names = (v) => [...new Set((Array.isArray(v) ? v : String(v || "").split("\n")).map((n) => text(n, 60)).filter(Boolean))].slice(0, 400);

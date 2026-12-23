@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "outlines.js", "study.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "market.js", "outlines.js", "study.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -191,4 +191,16 @@ test("no dues: a hold keeps its reason, telling the office does not clear it, an
   d = A.clean("dues", A.duesTold(d, 8)); assert.equal(d.steps[8].told, true); assert.equal(d.steps[8].state, "held");
   d = A.clean("dues", A.duesSet(d, 8, "clear")); assert.equal(d.steps[8].told, false); assert.equal(d.steps[8].why, ""); assert.ok(A.duesState(d).all);
   assert.equal(A.clean("dues", { id: "D-333333", prog: "x", steps: [] }).prog, "phd");
+});
+
+test("market: an offer survives its link without the photo, phone numbers are caught, a bad link gives nothing", () => {
+  const o = A.clean("offers", { id: "M-222222", at: 7, kind: "product", title: "Drafter <b>", by: "Asha", price: "350", unit: "all", place: "Library", note: "a & b", photo: "data:image/jpeg;base64,AAAA" });
+  assert.equal(o.photo.length > 0, true); const back = A.readOffer(new URLSearchParams(A.offerHash(o).split("?")[1]));
+  assert.deepEqual(plain({ ...back, id: o.id }), plain({ ...o, photo: "" }));
+  assert.equal(A.clean("offers", { ...plain(o), photo: "javascript:1" }).photo, "");
+  assert.equal(A.priceText(o), "₹350"); assert.equal(A.priceText({ price: null }), "Ask me"); assert.equal(A.priceText({ price: 0 }), "Free");
+  for (const p of ["call 9876543210", "+91 98765 43210", "98765-43210"]) assert.ok(A.hasPhone(p), p);
+  for (const p of ["₹350, 200 g, 2026", "B.Tech 2023-27", "1234567890123"]) assert.ok(!A.hasPhone(p), p);
+  assert.equal(A.readOffer(new URLSearchParams("t=x")), null);
+  assert.equal(A.findOffers(A.OFFER_EXAMPLES.map((e) => A.clean("offers", e)), "skill", "guitar").length, 1);
 });

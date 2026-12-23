@@ -99,6 +99,7 @@
     fee: '<path d="M8 5h16M8 11h16M8 5h5c8 0 8 12 0 12H8l11 11"/>', ask: '<path d="M4 6h24v17H15l-7 6v-6H4z"/><path d="M13 12c0-4 6-4 6 0 0 2-3 2-3 4M16 19v.1"/>',
     group: '<circle cx="11" cy="10" r="5"/><path d="M2 27c0-6 4-9 9-9s9 3 9 9M21 6c5 0 6 8 1 9M24 19c4 1 6 4 6 8"/>', phone: '<path d="M6 4h6l2 7-4 3c2 4 4 6 8 8l3-4 7 2v6c0 2-2 3-4 3C13 28 4 18 4 7c0-2 1-3 2-3z"/>',
   };
+  Object.assign(ICON, { market: '<path d="M4 13l3-9h18l3 9M4 13v15h24V13M4 13c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/>', skill: '<circle cx="16" cy="9" r="5"/><path d="M5 28c0-7 5-10 11-10s11 3 11 10"/><path d="M24 4l4 2-4 2"/>', product: '<path d="M16 3l12 6v14l-12 6-12-6V9zM4 9l12 6 12-6M16 15v14"/>', service: '<path d="M20 4a8 8 0 00-8 11L4 23l5 5 8-8a8 8 0 0011-8l-5 4-5-5z"/>' });
   const icon = (n) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
   const tile = (href, ic, t, sub, cls) => `<a class="tile ${cls}" href="${href}">${icon(ic)}<b>${t}</b><small>${esc(sub)}</small></a>`;
   S.home = () => {
@@ -106,6 +107,7 @@
     page("Pantnagar Campus", `${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
       <div class="tiles">${tile("#exams", "exam", "Exam dates", "When is mine?", "t-y")}${tile("#learn", "study", "Study", "What do I read today?", "t-g")}${tile("#dues", "dues", "No dues", "Apply from anywhere · demo", "t-c")}${web ? tile("../tuktuk/#student", "tuk", "Tuk-tuk", "Where is one? · trial", "t-b") : ""}
         <a class="tile wide pic" href="#campus" style="background-image:linear-gradient(#0b1a1200 20%,#0b1a12d9),url(campus.jpg)"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
+        <a class="tile wide t-m" href="#market" style="min-height:150px">${icon("market")}<b>Campus market</b><small>Skills, things, services by students · preview</small></a>
         ${tile("#fees", "fee", "Fees", "Pay, get the receipt", "t-o")}${tile("#help", "phone", "Help", "Phone numbers", "t-r")}${tile("#asks", "ask", "Ask", "Anything · preview", "t-p")}${tile("#groups", "group", "My groups", "Class, hostel · preview", "t-c")}</div>
       <div class="acts"><a class="btn" href="#more">Everything else</a><button class="btn" data-reel>▶ What is inside</button><button class="btn" id="install" hidden>Install the app</button></div>${clubCard()}
       <p class="dim">Made by students. Not an official university service. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`, "");
@@ -181,6 +183,43 @@
       ${ul([["Fly", "One finger moves, two fingers turn and zoom"], ["Walk", "Tap Street view, then a road"], ["Try an idea", "Place lights, trees or solar and see the cost"]].map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join(""))}
       <button class="btn main" data-send>Send the link to my laptop</button><p class="dim">It is made for a big screen. On a phone it is slower and uses about 3 MB.</p><a class="btn" href="../">Open on this phone</a>`);
     $("[data-send]").onclick = () => share("Pantnagar in 3D", "Pantnagar campus in 3D, open on a laptop: " + url);
+  };
+
+  // --- Campus market (model in market.js) -------------------------------------------------------------------
+  const MKT = '<div class="note"><b>Preview.</b> Your offer stays on this phone. Others see it when you send them its link.</div>';
+  const offerCard = (o, href, full) => `<${full ? "div" : `a href="${href}"`} class="offer ${o.kind}${o.open ? "" : " off"}${full ? " full" : ""}"><div class="pic2">${o.photo ? `<img src="${o.photo}" alt="">` : icon(o.kind)}</div><b>${esc(o.title)}</b><strong>${o.open ? A.priceText(o) : A.OFFER[o.kind][2]}</strong><small>${full ? A.OFFER[o.kind][0] + " · " : ""}${esc(o.by)}</small></${full ? "div" : "a"}>`;
+  const kindBar = (on, any) => `<div class="kinds" role="group" aria-label="Kind of offer">${Object.entries(A.OFFER).map(([k, v]) => `<button type="button" class="${k}" data-kind="${k}"${any && !on ? "" : ` aria-pressed="${on === k}"`}><b>${v[0]}</b><small>${v[1]}</small></button>`).join("")}</div>`;
+  S.market = () => {
+    const st = S.market.st || (S.market.st = { kind: "", q: "" }), all = db.all("offers");
+    page("Campus market", `${MKT}<a class="btn main" href="#market/new">Offer something</a>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list></div>`);
+    const draw = () => { const mine = A.findOffers(all, st.kind, st.q), ex = A.findOffers(A.OFFER_EXAMPLES.map((o) => A.clean("offers", o)), st.kind, st.q); $("[data-list]").innerHTML = `${mine.length ? `<h2>On this phone</h2><div class="offers">${mine.map((o) => offerCard(o, "#market/" + o.id)).join("")}</div>` : ""}<h2>Examples</h2><p class="dim">Made up, to show how it looks.</p><div class="offers">${ex.map((o) => offerCard(o, "#market/" + o.id)).join("") || '<p class="dim">None match.</p>'}</div>`; };
+    $("[data-q]").oninput = (e) => { st.q = e.target.value; draw(); };
+    for (const b of app.querySelectorAll("[data-kind]")) b.onclick = () => { st.kind = st.kind === b.dataset.kind ? "" : b.dataset.kind; S.market(); };
+    draw();
+  };
+  const shrink = async (file) => { const im = await createImageBitmap(file), k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.72); };
+  S["market/new"] = (_, q) => {
+    const old = q && q.get("e") ? db.get("offers", q.get("e")) : null, me = getMe(), st = { kind: old ? old.kind : "skill", photo: old ? old.photo : "" };
+    page(old ? "Change offer" : "Offer something", `${kindBar(st.kind)}<form><label>What is it?<input name="title" maxlength="80" required autocomplete="off" placeholder="3D printing, a drafter, guitar lessons" value="${esc(old ? old.title : "")}"></label><label>Price in rupees <small>(0 = free, empty = ask me)</small><input name="price" type="number" inputmode="decimal" min="0" value="${old && old.price != null ? old.price : ""}"></label><label>Price for<select name="unit">${opts(Object.entries(A.UNITS).map(([k, v]) => [k, v || "all of it"]), old ? old.unit : "all")}</select></label><label>Photo <small>(optional)</small><input type="file" accept="image/*" data-photo></label><div data-prev></div><label>More about it<textarea name="note" maxlength="400">${esc(old ? old.note : "")}</textarea></label><label>Where to meet<input name="place" maxlength="60" autocomplete="off" value="${esc(old ? old.place : "")}"></label><label>Your name<input name="by" maxlength="60" required autocomplete="off" value="${esc(old ? old.by : me ? me.name : "")}"></label><p class="err" role="alert"></p><button class="btn main">Save offer</button></form>`, "#market");
+    const prev = () => { $("[data-prev]").innerHTML = st.photo ? `<img src="${st.photo}" alt="Your photo" style="width:100%;border-radius:20px;margin-top:10px">` : ""; }; prev();
+    for (const b of app.querySelectorAll("[data-kind]")) b.onclick = () => { st.kind = b.dataset.kind; for (const x of app.querySelectorAll("[data-kind]")) x.setAttribute("aria-pressed", x === b); };
+    $("[data-photo]").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { st.photo = await shrink(f); prev(); } catch { toast("That picture could not be read."); } };
+    onForm((v) => { if (!A.text(v.title) || !A.text(v.by)) return "Write what it is, and your name."; if (A.hasPhone([v.title, v.note, v.place, v.by].join(" | "))) return "Take the phone number out. A link can travel to anyone."; const o = { ...(old || { id: A.newId("M"), at: Date.now(), open: true }), ...v, kind: st.kind, photo: st.photo }; if (save("offers", o)) location.hash = "#market/" + o.id; return ""; });
+  };
+  const PAY = '<p class="dim">See it and agree on the price first. Pay each other directly: this app takes no money.</p>';
+  S["market/id"] = (id) => {
+    const ex = A.OFFER_EXAMPLES.find((o) => o.id === id), o = ex ? A.clean("offers", ex) : db.get("offers", id);
+    if (!o) { S.market(); return; }
+    page(A.OFFER[o.kind][0], `${offerCard(o, "", true)}${o.note ? `<p>${esc(o.note)}</p>` : ""}${o.place ? `<p><b>Meet at:</b> ${esc(o.place)}</p>` : ""}${ex ? '<div class="note">This is an example. Nobody is really offering it.</div><a class="btn main" href="#market/new">Offer something like this</a>' : `<button class="btn main" data-send>Send to WhatsApp or a group</button><div class="acts"><button class="btn" data-open>${o.open ? A.OFFER[o.kind][2] : "Offer it again"}</button><a class="btn" href="#market/new?e=${o.id}">Change</a><button class="btn stop" data-del>Delete</button></div><p class="dim">The photo is not in the link. Add it in the chat.</p>`}${PAY}`, "#market");
+    if (ex) return;
+    $("[data-send]").onclick = () => share(o.title, `${o.title}, ${A.priceText(o)}. ${o.by}, on Pantnagar Campus market\n${location.href.split("#")[0]}${A.offerHash(o)}`);
+    $("[data-open]").onclick = () => { save("offers", { ...o, open: !o.open }); S["market/id"](id); };
+    removeBtn($("[data-del]"), () => { db.remove("offers", id); location.hash = "#market"; });
+  };
+  S["market/open"] = (_, q) => {
+    const o = A.readOffer(q);
+    if (!o || A.hasPhone([o.title, o.note, o.place, o.by].join(" | "))) { page("Campus market", '<p>This link is broken or cut off. Ask for it again.</p><a class="btn main" href="#market">Open the market</a>', "#market"); return; }
+    page(A.OFFER[o.kind][0], `${offerCard(o, "", true)}${o.note ? `<p>${esc(o.note)}</p>` : ""}${o.place ? `<p><b>Meet at:</b> ${esc(o.place)}</p>` : ""}<div class="note"><b>Want it?</b> Answer in the chat where you got this link. The app has not checked who wrote it.</div>${PAY}<a class="btn" href="#market">See the market</a>`, "#market");
   };
 
   // --- Study for exams (model in study.js) -------------------------------------------------------------------
@@ -623,7 +662,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. Ask Pantnagar and My groups are previews on your own phone: there is no sign-in and nobody else sees them. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. The campus market, Ask Pantnagar and My groups are previews on your own phone: there is no sign-in, and a market offer reaches others only through its link. The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
