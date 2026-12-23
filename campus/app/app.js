@@ -117,7 +117,7 @@
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
     const h = $(".head");
     h.classList.add("hero");
-    h.insertAdjacentHTML("afterbegin", '<img src="icon-192.png" alt="" width="60" height="60">');
+    h.insertAdjacentHTML("afterbegin", '<img src="logo-p-192.png" alt="" width="60" height="60">');
     h.insertAdjacentHTML("beforeend", "<small>One app for Pantnagar</small>");
   };
   S.more = () => {
@@ -689,5 +689,14 @@
   addEventListener("hashchange", go);
   go();
   try { if (web && !real.getItem(SEEN) && (!location.hash || location.hash === "#home")) reel(); } catch { /* storage is blocked: no introduction */ }
-  if ("serviceWorker" in navigator && web) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // An installed app can stay open for days. Look for a new version whenever it comes back to the front, and load it
+  // only on the home screen, where nothing typed can be lost.
+  if ("serviceWorker" in navigator && web) {
+    const sw = navigator.serviceWorker, had = !!sw.controller;
+    let fresh = false;
+    const swap = () => { if (fresh && (!location.hash || location.hash === "#home") && !document.querySelector('dialog[open], #reel')) { fresh = false; location.reload(); } };
+    sw.register("sw.js", { updateViaCache: "none" }).then((r) => document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { r.update().catch(() => {}); swap(); } })).catch(() => {});
+    sw.addEventListener("controllerchange", () => { if (had) { fresh = true; swap(); } });
+    addEventListener("hashchange", swap);
+  }
 })();

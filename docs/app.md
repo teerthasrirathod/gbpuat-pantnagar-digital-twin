@@ -85,3 +85,5 @@ Suggested order: install from the browser now; a Capacitor app for **drivers** o
 ## Logo and pictures
 
 `icon-192.png` and `icon-512.png` are the P-shaped road with a blue tuk-tuk. `scene.jpg` (top of the home screen) and `og.jpg` (the preview when the link is shared) are AI-made: the building follows CBSH and the statue follows the campus statue of Govind Ballabh Pant, but they do not stand together like this.
+
+When the logo changes, give the icon files new names (now `logo-p-192.png`, `logo-p-512.png`) and update both manifests: Chrome updates an installed app's icon only when its address changes. The old `icon-*.png` names stay for phones that still ask for them.

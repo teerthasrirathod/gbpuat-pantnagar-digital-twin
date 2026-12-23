@@ -43,7 +43,7 @@ export function buildTukTuk(root, out) {
       s === "campus-lite.js" ? tag : "<script>\n" + fs.readFileSync(path.join(src, s), "utf8").replaceAll("</script", "<\\/script") + "\n</script>");
     fs.writeFileSync(path.join(out, f), html);
   }
-  for (const f of ["manifest.json", "icon-192.png", "icon-512.png"]) fs.copyFileSync(path.join(src, f), path.join(out, f));
+  for (const f of ["manifest.json", "icon-192.png", "icon-512.png", "logo-p-192.png", "logo-p-512.png"]) fs.copyFileSync(path.join(src, f), path.join(out, f));
 
   // Settings: repository variables or secrets win; otherwise campus/tuktuk/config.json. Both values are public by design.
   const file = JSON.parse(fs.readFileSync(path.join(src, "config.json"), "utf8"));
