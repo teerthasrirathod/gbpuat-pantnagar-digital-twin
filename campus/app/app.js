@@ -116,6 +116,7 @@
       ${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
       <div data-push></div>
       <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${appIcon("learn", "Study")}${web ? appIcon("tuk", "Tuk-tuk", TUK) : ""}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("dues", "No dues")}${appIcon("help", "Help")}</nav>
+      <div class="two" style="margin-top:18px"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#market" style="min-height:58px">Buy something</a></div>
       <div data-fresh></div>
       <a class="film" href="#campus"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
       <div class="acts" style="margin-top:28px"><a class="btn" href="#more">Everything else</a><button class="btn" data-install hidden>Install the app</button></div>
@@ -131,7 +132,7 @@
     const draw = () => {
       const v = q.value.trim(), hit = A.find(all, v), ex = v.length > 1 && EX ? A.findExams(EX.rows, v).slice(0, 4).map((r) => ({ t: r[1], s: `${r[0]}, exam ${dayName(r[2])}`, h: "#learn/" + encodeURIComponent(r[0]), k: "exams" })) : [];
       const l = [...hit.slice(0, ex.length ? 5 : 8), ...ex];
-      box.innerHTML = !v ? `<h2>People look for</h2>${ul(["#exams", TUK, "#help", "#fees", "#market", "#papers"].map((h) => row(A.SCREENS.find((x) => x.h === h))).join(""))}` : l.length ? ul(l.map(row).join("")) : `<div class="card"><b>Nothing in the app for that</b><p>Ask the campus. Someone may know.</p><a class="btn" href="#asks/new?t=${encodeURIComponent(A.text(v, 80))}">Ask “${esc(A.text(v, 40))}”</a></div>`;
+      box.innerHTML = !v ? `<h2>People look for</h2>${ul(["#exams", TUK, "#help", "#fees", "#market", "#papers"].map((h) => row(A.SCREENS.find((x) => x.h === h))).join(""))}` : l.length ? ul(l.map(row).join("")) : A.sellInstead(v, "Nothing in the app for that") + '<a class="btn" href="#market">See the market</a>';
       showFits(v);
     };
     q.oninput = draw; draw();
@@ -198,8 +199,8 @@
   const MKT = '<div class="note"><b>Preview.</b> Your offer stays on this phone. Others see it when you send them its link.</div>';
   const offerCard = (o, href, full) => `<${full ? "div" : `a href="${href}"`} class="offer ${o.kind}${o.open ? "" : " off"}${full ? " full" : ""}"><div class="pic2">${o.photo ? `<img src="${o.photo}" alt="">` : icon(o.kind)}</div><b>${esc(o.title)}</b><strong>${o.open ? A.priceText(o) : A.OFFER[o.kind][2]}</strong><small>${full ? A.OFFER[o.kind][0] + " · " : ""}${esc(o.by)}</small></${full ? "div" : "a"}>`;
   const kindBar = (on, any) => `<div class="kinds" role="group" aria-label="Kind of offer">${Object.entries(A.OFFER).map(([k, v]) => `<button type="button" class="${k}" data-kind="${k}"${any && !on ? "" : ` aria-pressed="${on === k}"`}><b>${v[0]}</b><small>${v[1]}</small></button>`).join("")}</div>`;
-  // A search that finds nothing becomes an ask, and an ask shows the offers that fit it.
-  A.askInstead = (q) => `<div class="card"><b>Nobody offers this yet</b><p>Ask the campus. Someone may be able to help.</p><a class="btn" href="#asks/new?t=${encodeURIComponent(A.text(q, 80))}">Ask for “${esc(A.text(q, 40))}”</a></div>`;
+  // A search that finds nothing is often a seller. Lead to selling, with the words already filled in. (Ask is kept on this phone only.)
+  A.sellInstead = (q, title = "Nobody is selling this yet") => { const t = A.sellTitle(q); return `<div class="card"><b>${title}</b><p>Do you have it, or can you do it? Everyone on campus will see it.</p><a class="btn main" href="#market/new?t=${encodeURIComponent(t)}">Sell “${esc(A.text(t, 40))}”</a></div>`; };
   const showFits = async (ask) => {
     const box = $("[data-fits]"); if (!box) return;
     const run = (box.run = (box.run || 0) + 1); let l = [];
@@ -208,8 +209,8 @@
   };
   S.market = () => {
     const st = S.market.st || (S.market.st = { kind: "", q: "" }), all = db.all("offers");
-    page("Campus market", `${MKT}<a class="btn main" href="#market/new">Offer something</a>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list></div>`);
-    const draw = () => { const none = !A.findOffers([...all, ...A.OFFER_EXAMPLES.map((o) => A.clean("offers", o))], st.kind, st.q).length, mine = A.findOffers(all, st.kind, st.q), ex = A.findOffers(A.OFFER_EXAMPLES.map((o) => A.clean("offers", o)), st.kind, st.q); $("[data-list]").innerHTML = none && st.q.trim() ? A.askInstead(st.q) : `${mine.length ? `<h2>On this phone</h2><div class="offers">${mine.map((o) => offerCard(o, "#market/" + o.id)).join("")}</div>` : ""}<h2>Examples</h2><p class="dim">Made up, to show how it looks.</p><div class="offers">${ex.map((o) => offerCard(o, "#market/" + o.id)).join("") || '<p class="dim">None match.</p>'}</div>`; };
+    page("Campus market", `${MKT}<a class="btn main" href="#market/new">Sell something</a>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list></div>`);
+    const draw = () => { const none = !A.findOffers([...all, ...A.OFFER_EXAMPLES.map((o) => A.clean("offers", o))], st.kind, st.q).length, mine = A.findOffers(all, st.kind, st.q), ex = A.findOffers(A.OFFER_EXAMPLES.map((o) => A.clean("offers", o)), st.kind, st.q); $("[data-list]").innerHTML = none && st.q.trim() ? A.sellInstead(st.q) : `${mine.length ? `<h2>On this phone</h2><div class="offers">${mine.map((o) => offerCard(o, "#market/" + o.id)).join("")}</div>` : ""}<h2>Examples</h2><p class="dim">Made up, to show how it looks.</p><div class="offers">${ex.map((o) => offerCard(o, "#market/" + o.id)).join("") || '<p class="dim">None match.</p>'}</div>`; };
     $("[data-q]").oninput = (e) => { st.q = e.target.value; draw(); };
     for (const b of app.querySelectorAll("[data-kind]")) b.onclick = () => { st.kind = st.kind === b.dataset.kind ? "" : b.dataset.kind; S.market(); };
     draw();

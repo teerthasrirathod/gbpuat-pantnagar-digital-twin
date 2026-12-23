@@ -198,7 +198,7 @@ test("market: an offer survives its link without the photo, phone numbers are ca
   assert.equal(o.photo.length > 0, true); const back = A.readOffer(new URLSearchParams(A.offerHash(o).split("?")[1]));
   assert.deepEqual(plain({ ...back, id: o.id }), plain({ ...o, photo: "" }));
   assert.equal(A.clean("offers", { ...plain(o), photo: "javascript:1" }).photo, "");
-  assert.equal(A.priceText(o), "₹350"); assert.equal(A.priceText({ price: null }), "Ask me"); assert.equal(A.priceText({ price: 0 }), "Free");
+  assert.equal(A.priceText(o), "₹350"); assert.equal(A.priceText({ price: null }), "Price in chat"); assert.equal(A.priceText({ price: 0 }), "Free");
   for (const p of ["call 9876543210", "+91 98765 43210", "98765-43210"]) assert.ok(A.hasPhone(p), p);
   for (const p of ["₹350, 200 g, 2026", "B.Tech 2023-27", "1234567890123"]) assert.ok(!A.hasPhone(p), p);
   assert.equal(A.readOffer(new URLSearchParams("t=x")), null);
