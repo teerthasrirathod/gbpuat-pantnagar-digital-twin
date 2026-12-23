@@ -46,16 +46,43 @@
     S.me = () => {
       if (!C.on || !C.session) { S.login(); return; }
       const p = C.profile || {}, first = !p.ready;
-      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(C.session.email)}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p><form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(p.name)}"></label><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label><p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>${first ? "" : `<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>`}`, first ? "" : "#home");
+      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(C.session.email)}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p><form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(p.name)}"></label><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label><p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>${first ? "" : `<h2>Notifications</h2><div data-switch></div>${p.admin ? '<a class="btn" href="#news">Notices to everybody</a>' : ""}<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>`}`, first ? "" : "#home");
       onForm((v) => {
         if ((v.name.match(/\p{L}/gu) || []).length < 3 || !v.college || !v.year) return "Write your full name, and choose college and year.";
         const b = $("form .main"); b.disabled = true;
         C.saveProfile({ name: A.text(v.name, 60), college: v.college, year: v.year }).then(() => { toast(first ? "Welcome, " + C.profile.name.split(" ")[0] : "Saved"); if (first) go(); else location.hash = "#home"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); });
         return "";
       });
+      sw($("[data-switch]"));
       const o = $("[data-out]"), d = $("[data-del]");
       if (o) o.onclick = async () => { await C.signOut(); location.hash = "#home"; go(); };
       if (d) removeBtn(d, async () => { d.disabled = true; try { await C.deleteMe(); toast("Your account is deleted."); location.hash = "#home"; go(); } catch (e) { d.disabled = false; toast(C.say(e)); } });
+    };
+    // --- Notifications ----------------------------------------------------------------------------------------
+    const NOIOS = "On iPhone, install the app first, then turn this on inside it.";
+    const turnOn = async (b, after) => { b.disabled = true; try { const r = await C.push.on(); toast(r === "on" ? "Notifications are on" : r === "blocked" ? "Your phone is blocking them. Allow notifications for Pantnagar in the phone settings." : "Not turned on"); } catch (e) { toast(C.say(e)); } after(); };
+    const sw = (box) => {
+      if (!box) return;
+      const st = C.push.state(), again = () => { if (box.isConnected) sw(box); };
+      box.innerHTML = `<div class="rows"><button class="row" role="switch" aria-checked="${st === "on"}" data-sw${st === "none" || st === "blocked" ? " disabled" : ""}><span><b>Messages and notices</b><small>${{ on: "On for this phone", off: "Off", blocked: "Blocked. Allow notifications for Pantnagar in the phone settings.", none: /iPhone|iPad/.test(navigator.userAgent) ? NOIOS : "This browser cannot show them." }[st]}</small></span><i class="sw"></i></button></div>`;
+      $("[data-sw]", box).onclick = (e) => { const b = e.currentTarget; if (st === "on") { b.disabled = true; C.push.off().catch(() => {}).then(() => { toast("Notifications are off"); again(); }); } else turnOn(b, again); };
+    };
+    // Asked once on the home screen; after "Not now" it stays in My account.
+    const LATER = "pantnagar-app:v1:push-later";
+    A.pushCard = (box) => {
+      let later = false; try { later = !!localStorage.getItem(LATER); } catch { /* storage is blocked */ }
+      if (!box || !live() || later || C.push.state() !== "off") return;
+      box.innerHTML = '<div class="card ask"><b>Know when someone messages you</b><p>Turn on notifications for market messages and campus notices.</p><div class="acts"><button class="btn main" data-yes>Turn on</button><button class="btn" data-later>Not now</button></div></div>';
+      const no = () => { try { localStorage.setItem(LATER, "1"); } catch { /* asked again next time */ } box.innerHTML = ""; };
+      $("[data-later]", box).onclick = no; $("[data-yes]", box).onclick = (e) => turnOn(e.currentTarget, () => { if (C.push.state() === "off") box.innerHTML = ""; else no(); });
+    };
+    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { const h = e.data && e.data.go; if (typeof h === "string" && /^#[\w/.-]+$/.test(h)) { if (location.hash === h) go(); else location.hash = h; } });
+    S.news = async () => {
+      if (!live()) { location.hash = "#home"; return; }
+      const at = here(), boss = C.profile.admin; page("Notices", `${boss ? '<form><label>Title<input name="title" maxlength="60" required autocomplete="off"></label><label>Message <small>(optional)</small><textarea name="body" maxlength="240"></textarea></label><p class="err" role="alert"></p><button class="btn main" data-send>Send to everybody</button></form><h2>Sent</h2>' : ""}<div data-box><p class="dim">Loading…</p></div>`);
+      const draw = async () => { const box = $("[data-box]"); try { const l = await C.news(); if (here() !== at) return; box.innerHTML = l.length ? l.map((n) => `<div class="msg"><b>${esc(n.title)}</b>${n.body ? "\n" + esc(n.body) : ""}<small>${when(n.created_at)}</small>${boss ? `<button class="btn stop" data-x="${esc(n.id)}" style="margin-top:8px">Delete</button>` : ""}</div>`).join("") : "<p>No notices yet.</p>"; for (const b of box.querySelectorAll("[data-x]")) removeBtn(b, async () => { try { await C.dropNews(b.dataset.x); draw(); } catch (e) { toast(C.say(e)); } }); } catch (e) { if (here() === at) failed(box, e, draw); } };
+      if (boss) { const b = $("[data-send]"), f = $("form"), calm = () => { delete b.dataset.sure; b.textContent = "Send to everybody"; }; f.oninput = calm; onForm((v) => { if (A.text(v.title).length < 3) return "Write a title."; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again: every phone gets it"; return ""; } b.disabled = true; C.putNews(v.title, v.body).then(() => { f.reset(); $(".err").textContent = ""; toast("Sent"); draw(); }).catch((e) => { $(".err").textContent = C.say(e); }).finally(() => { b.disabled = false; calm(); }); return ""; }); }
+      await draw();
     };
     C.onOut = () => { C.error = "You were signed out. Sign in again."; go(); };
 

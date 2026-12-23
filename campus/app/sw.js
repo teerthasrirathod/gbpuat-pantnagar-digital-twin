@@ -12,3 +12,14 @@ self.addEventListener("fetch", (e) => {
   // Network first, so an update shows at once; the saved copy when there is no connection.
   e.respondWith(fetch(url.href, { cache: "no-cache" }).then((r) => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open("campus-app-" + VERSION).then((c) => c.put(url.href, copy))); } return r; }).catch(() => caches.match(url.href).then((r) => r || Response.error())));
 });
+// Notifications (supabase/functions/push). The address inside is only ever a screen of this app.
+const screen = (u) => (typeof u === "string" && /^#[\w/.-]{1,90}$/.test(u) ? u : "#home");
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data.json(); } catch { /* still has to show something */ }
+  e.waitUntil(self.registration.showNotification(String(d.title || "Pantnagar Campus").slice(0, 80), { body: String(d.body || "").slice(0, 240), tag: String(d.tag || "campus"), renotify: true, icon: "logo-poster-192.png", badge: "badge.png", data: { go: screen(d.url) } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const go = screen(e.notification.data && e.notification.data.go);
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then((l) => { const c = l.find((x) => new URL(x.url).pathname === self.location.pathname.replace(/[^/]*$/, "")); return c ? c.focus().then((w) => (w || c).postMessage({ go })) : self.clients.openWindow("./" + go); }));
+});

@@ -105,14 +105,14 @@
   S.home = () => {
     const next = EX ? A.myExams(EX.rows, myCodes()).find((r) => r[2] >= today()) : null, n = next && A.daysTo(today(), next[2]);
     page("Pantnagar Campus", `${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
-      <div class="tiles">${tile("#exams", "exam", "Exam dates", "When is mine?", "t-y")}${tile("#learn", "study", "Study", "What do I read today?", "t-g")}${tile("#dues", "dues", "No dues", "Apply from anywhere · demo", "t-c")}${web ? tile("../tuktuk/#student", "tuk", "Tuk-tuk", "Where is one? · trial", "t-b") : ""}
+      <div data-push></div><div class="tiles">${tile("#exams", "exam", "Exam dates", "When is mine?", "t-y")}${tile("#learn", "study", "Study", "What do I read today?", "t-g")}${tile("#dues", "dues", "No dues", "Apply from anywhere · demo", "t-c")}${web ? tile("../tuktuk/#student", "tuk", "Tuk-tuk", "Where is one? · trial", "t-b") : ""}
         <a class="tile wide pic" href="#campus" style="background-image:linear-gradient(#0b1a1200 20%,#0b1a12d9),url(campus.jpg)"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
         <a class="tile wide t-m" href="#market" style="min-height:150px">${icon("market")}<b>Campus market${A.cloud.on ? '<span class="count" data-unread hidden></span>' : ""}</b><small>Skills, things, services by students${A.cloud.on ? "" : " · preview"}</small></a>
         ${tile("#fees", "fee", "Fees", "Pay, get the receipt", "t-o")}${tile("#help", "phone", "Help", "Phone numbers", "t-r")}${tile("#asks", "ask", "Ask", "Anything · preview", "t-p")}${tile("#groups", "group", "My groups", "Class, hostel · preview", "t-c")}</div>
-      <div class="acts"><a class="btn" href="#more">Everything else</a>${A.cloud.on && A.cloud.session ? '<a class="btn" href="#me">My account</a>' : ""}<button class="btn" data-reel>▶ What is inside</button><button class="btn" id="install" hidden>Install the app</button></div>${clubCard()}
+      <div class="acts"><a class="btn" href="#more">Everything else</a>${A.cloud.on && A.cloud.session ? '<a class="btn" href="#me">My account</a><a class="btn" href="#news">Notices</a>' : ""}<button class="btn" data-reel>▶ What is inside</button><button class="btn" id="install" hidden>Install the app</button></div>${clubCard()}
       <p class="dim">Made by students. Not an official university service. The picture at the top is made with AI. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`, "");
     $("[data-reel]").onclick = reel;
-    A.badge($("[data-unread]"));
+    A.badge($("[data-unread]")); A.pushCard($("[data-push]"));
     const b = $("#install");
     const iphone = web && IOS && !installed();
     b.hidden = !installer && !iphone;

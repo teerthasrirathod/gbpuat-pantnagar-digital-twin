@@ -54,7 +54,7 @@
       }
     }
     try { const s = await plain("/auth/v1/settings"); const x = (s && s.external) || {}; C.ways = { google: !!x.google, password: !!(x.email && s.mailer_autoconfirm && !s.disable_signup) }; C.on = C.ways.google || C.ways.password; write(ON, C.on); write(WAYS, C.ways); } catch { /* offline: keep what was known */ }
-    if (C.on && C.session) { try { await load(installed); } catch { /* offline: the last known profile is used */ } }
+    if (C.on && C.session) { try { await load(installed); C.push.keep().catch(() => {}); } catch { /* offline: the last known profile is used */ } }
   };
   const load = async (installed) => {
     const me = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { last_seen: new Date().toISOString(), ...(installed ? { installed: true } : {}) } });
@@ -79,8 +79,9 @@
   };
   C.enter = async (email, password) => { keep(await plain("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email.trim().toLowerCase(), password } })); await load(false); };
   C.saveProfile = async (v) => { const r = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { ...v, ready: true } }); C.profile = r[0]; write(WHO, C.profile); };
-  C.signOut = async () => { try { await call("/auth/v1/logout?scope=local", { method: "POST" }); } catch { /* gone anyway */ } C.forget(); };
+  C.signOut = async () => { await C.push.off().catch(() => {}); try { await call("/auth/v1/logout?scope=local", { method: "POST" }); } catch { /* gone anyway */ } C.forget(); };
   C.deleteMe = async () => {
+    await C.push.off().catch(() => {});
     const list = await call("/storage/v1/object/list/offers", { method: "POST", body: { prefix: C.uid(), limit: 1000 } });
     if (list && list.length) await call("/storage/v1/object/offers", { method: "DELETE", body: { prefixes: list.map((f) => `${C.uid()}/${f.name}`) } });
     await call("/rest/v1/rpc/delete_me", { method: "POST", body: {} }); C.forget();
@@ -118,6 +119,28 @@
   C.send = (o, buyer, body) => call("/rest/v1/messages", { method: "POST", body: { offer: o, buyer, body: A.text(body, 500) } });
   C.seen = (o, buyer) => call(`/rest/v1/messages?offer=eq.${o}&buyer=eq.${buyer}&read=is.false&sender=neq.${C.uid()}`, { method: "PATCH", body: { read: true } });
 
+  // --- Notifications: this phone's address at its push service is kept in the database while they are on ---
+  const PUSH = "pantnagar-app:v1:push", rpc = (name, body) => call("/rest/v1/rpc/" + name, { method: "POST", body });
+  const phone = async () => (await navigator.serviceWorker.ready).pushManager;
+  const tell = async (sub) => { const j = sub.toJSON(); await rpc("push_on", { e: sub.endpoint, k: j.keys.p256dh, a: j.keys.auth }); write(PUSH, { e: sub.endpoint, uid: C.uid() }); };
+  const start = async () => {
+    const m = await phone(); let sub = await m.getSubscription();
+    if (!sub) { const { key } = await plain("/functions/v1/push"), raw = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)); sub = await m.subscribe({ userVisibleOnly: true, applicationServerKey: raw }); }
+    await tell(sub);
+  };
+  C.push = {
+    can: () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
+    state: () => (!C.push.can() ? "none" : Notification.permission === "denied" ? "blocked" : Notification.permission === "granted" && (read(PUSH) || {}).uid === C.uid() ? "on" : "off"),
+    // Must begin inside a tap: the phone asks for permission only then.
+    on: async () => { const p = await Notification.requestPermission(); if (p !== "granted") return p === "denied" ? "blocked" : "off"; await start(); return "on"; },
+    off: async () => { if (!C.push.can() || !read(PUSH)) return; const e = read(PUSH).e; write(PUSH, null); const r = await navigator.serviceWorker.getRegistration(), sub = r && await r.pushManager.getSubscription(); await rpc("push_off", { e }).catch(() => {}); if (sub) await sub.unsubscribe(); },
+    // Phones change their address now and then, so it is checked at every start.
+    keep: async () => { if (C.push.state() !== "on") return; const sub = await (await phone()).getSubscription(); if (!sub || sub.endpoint !== read(PUSH).e) await start(); },
+  };
+  C.news = () => call("/rest/v1/notices?select=id,title,body,created_at&order=created_at.desc&limit=30");
+  C.putNews = (title, body) => call("/rest/v1/notices", { method: "POST", body: { title: A.text(title, 60), body: A.text(body, 240) } });
+  C.dropNews = (id) => call("/rest/v1/notices?id=eq." + id, { method: "DELETE" });
+
   // What went wrong, in words a person can act on.
-  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "This email is already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong email or password."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
+  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "This email is already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong email or password."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
 })();
