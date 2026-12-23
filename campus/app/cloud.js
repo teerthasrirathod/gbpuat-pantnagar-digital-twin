@@ -7,7 +7,7 @@
   const KEY = "pantnagar-app:v1:session", ON = "pantnagar-app:v1:cloud", WHO = "pantnagar-app:v1:profile", VER = "pantnagar-app:v1:verifier", BACK = "pantnagar-app:v1:back", WAYS = "pantnagar-app:v1:ways";
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is blocked: signed in until the page closes */ } };
-  const C = (A.cloud = { on: /^http/.test(location.protocol) && read(ON) !== false, session: read(KEY), profile: read(WHO), error: "", busy: false, ways: read(WAYS) || { password: true } });  // registering is shown at once, also when the internet is slow
+  const C = (A.cloud = { on: /^http/.test(location.protocol) && read(ON) !== false, session: read(KEY), profile: read(WHO), error: "", busy: false, ways: read(WAYS) || { password: true, google: true } });  // registering is shown at once, also when the internet is slow
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   let cfg = null, renewing = null;
   C.isId = (s) => UUID.test(String(s));

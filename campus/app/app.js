@@ -831,7 +831,9 @@
   addEventListener("hashchange", move);
   const known = () => [A.cloud.on, !!A.cloud.session, !!(A.cloud.profile && A.cloud.profile.ready)].join(), before = known(), returning = /[?&](code|error)=/.test(location.search);
   if (returning) app.innerHTML = '<p style="padding:40vh 0;text-align:center">Signing in…</p>'; else go();
-  if (web) A.cloud.start({ installed: installed() }).then(() => { if (returning || known() !== before) go(); });
+  // The ways to log in may have changed since the last visit: draw them again, unless someone is already typing.
+  const ways = () => !!A.cloud.ways.google + "," + !!A.cloud.ways.password, shown = ways();
+  if (web) A.cloud.start({ installed: installed() }).then(() => { if (returning || known() !== before || (ways() !== shown && !A.cloud.session && !$("form"))) go(); });
   // An installed app can stay open for days. Look for a new version whenever it comes back to the front, and load it
   // only on the home screen, where nothing typed can be lost.
   if ("serviceWorker" in navigator && web) {
