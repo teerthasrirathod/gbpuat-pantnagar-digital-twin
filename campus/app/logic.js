@@ -25,6 +25,9 @@
   // The signatures on the College of Technology's B.Tech no-dues form.
   A.OFFICES = ["Parent department", "Other departments of the college", "College library", "Engineering and Technology Society", "Central Computing Facility", "Basic Sciences & Humanities", "Physical Education"];
 
+  // The signatures on the university's own forms: PGS-13 (Revised) for Ph.D. and Master's, the College of Technology form for B.Tech.
+  const PGS13 = ["Advisor", "Head of the Department", "Department laboratory", "Department store", "Department library", "College store or related field", "Hostel manager", "Hostel warden", "University library", "Comptroller"];
+  A.DUES = { phd: ["Ph.D.", PGS13], pg: ["Master's", PGS13], btech: ["B.Tech", A.OFFICES] };
   const place = (p) => (p && num(p.lat, -90, 90) != null && num(p.lng, -180, 180) != null ? { lat: num(p.lat, -90, 90), lng: num(p.lng, -180, 180), name: text(p.name, 80) } : null);
   // Cleans one record. Used for typed input, restored backups and scanned tags alike, so nothing unchecked is ever stored.
   A.clean = (list, r) => {
@@ -37,7 +40,7 @@
       return m.day && m.people && m.cooked && m.left + m.plate <= m.cooked ? m : null;
     }
     if (list === "bikes") return { ...base, state: one(r.state, Object.keys(A.BIKE)), place: place(r.place), who: r.state === "out" ? text(r.who, 60) : "", since: stamp(r.since), trips: Math.round(num(r.trips, 0, 1e6, 0)) };
-    if (list === "dues") return { ...base, name: text(r.name, 80), roll: text(r.roll, 30), steps: (Array.isArray(r.steps) ? r.steps : []).slice(0, 20).map((s) => ({ office: text(s && s.office, 60), state: one(s && s.state, ["waiting", "clear", "held"]), why: text(s && s.why, 160), at: stamp(s && s.at) })).filter((s) => s.office) };
+    if (list === "dues") return { ...base, name: text(r.name, 80), roll: text(r.roll, 30), prog: one(r.prog, Object.keys(A.DUES)), major: text(r.major, 80), advisor: text(r.advisor, 120), final: stamp(r.final), steps: (Array.isArray(r.steps) ? r.steps : []).slice(0, 20).map((s) => ({ office: text(s && s.office, 60), state: one(s && s.state, ["waiting", "clear", "held"]), why: text(s && s.why, 160), told: !!(s && s.told === true && s.state === "held"), at: stamp(s && s.at) })).filter((s) => s.office) };
     // ask.js. `by` is empty for an anonymous ask or reply: the name is never stored, so it cannot leak from a backup either.
     if (list === "asks") { const state = one(r.state, ["open", "helping", "solved"]), answer = text(r.answer, 200); return text(r.title, 120) ? { ...base, title: text(r.title, 120), kind: one(r.kind, ["need", "build", "give", "know", "idea"]), place: text(r.place, 60), by: text(r.by, 60), mine: r.mine === true, state: state === "solved" && !answer ? "open" : state, helper: text(r.helper, 90), answer, same: Math.round(num(r.same, 0, 1e5, 0)), sameMine: r.sameMine === true } : null; }
     if (list === "replies") return okId(r.ask) && text(r.text, 600) ? { ...base, ask: r.ask, by: text(r.by, 60), text: text(r.text, 600), offer: r.offer === true } : null;
@@ -114,5 +117,8 @@
   };
   A.myExams = (rows, codes) => rows.filter((r) => codes.includes(r[0])).sort((a, b) => (a[2] + a[3] < b[2] + b[3] ? -1 : 1));
 
+  // One request to every office. A change after the advisor's certificate takes the certificate back.
+  A.duesSet = (d, i, state, why = "") => { const steps = d.steps.map((s, k) => (k === i ? { ...s, state, why: state === "held" ? why || "Reason not given" : "", told: false, at: Date.now() } : s)); return { ...d, steps, final: steps.every((s) => s.state === "clear") ? d.final : 0 }; };
+  A.duesTold = (d, i) => ({ ...d, steps: d.steps.map((s, k) => (k === i && s.state === "held" ? { ...s, told: true, at: Date.now() } : s)) });
   A.duesState = (d) => { const n = d.steps.length, clear = d.steps.filter((s) => s.state === "clear").length, held = d.steps.filter((s) => s.state === "held").length; return { n, clear, held, all: n > 0 && clear === n }; };
 })();

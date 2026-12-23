@@ -6,6 +6,7 @@ A trial app made by students. It is not an official university service.
 
 - `services.js` holds links to the university's own pages (fees, documents, registration, scholarships, library) and phone numbers, checked on 23 December 2026. The app opens them; it never asks for a student ID, password or card.
 - `exams.js` holds the dates of 668 course sittings from the university's final examination PDF for 2026-27, I Sem. `tools/exam_schedule.py` makes it and stops if a room's date, or a college's printed course total, does not agree. Student IDs, rooms and teachers are left out on purpose. **Make it again if the university publishes a new schedule**, and update it every semester.
+- **No dues** is a working demo on one phone for Ph.D., Master's (offices of the university's PGS-13 Revised form) and B.Tech. No office is connected. It can fill in the student's part of PGS-13 for printing; signatures stay empty. Real use needs sign-in for students and offices, a database with access rules, and the university's authority.
 - My groups is a preview: see [groups.md](groups.md).
 - `study.js` is **Study for exams**: outlines become units and topics, with a daily pace until the exam. A topic counts as done when four questions about it can be answered without notes. An outline reaches classmates inside a link; nothing is collected centrally yet.
 - `outlines.js` holds 12 outlines copied from the university's B.Tech Mechanical curriculum (2022 batch). No other unit-wise outline for the exam list was found on gbpuat.ac.in or gbpuat-tech.ac.in on 23 December 2026. TIP306 and TIP403 were left out because the name in the curriculum differs from the exam list.
@@ -24,7 +25,7 @@ Themes from the university's competition notice of October 2026. "Plan" means th
 | 4 Water recycling | Rainwater only | Estimate of reuse for one hostel | Meter readings, treatment plant, water testing |
 | 5 Bicycle sharing | Dock places, reach, cost | Lending list for one desk; report an abandoned bicycle | Bicycles, permission to use them, locks, several desks |
 | 6 Landscaping | Gardens, trees, benches in 3D | - | Planting plan, upkeep |
-| 7 No dues | - | Demo of all offices working at once | Student records, sign-in, authority from the university |
+| 7 No dues | - | Working demo of all offices at once, dues to settle, advisor's certificate; prints a filled PGS-13 | Student records, sign-in, authority from the university |
 | 8 Campus lighting | Light on roads against IS 1944, cost | Report a broken light | Map of the real lights, lux readings |
 | 9 Tree tagging | Species, girth and health in a plan | Tree record, printable QR tag | Checked species, one shared register, weatherproof tags |
 | 10 Clean and green | Trees, solar, rainwater | Reports and tree list | Cleaning and garden teams connected |

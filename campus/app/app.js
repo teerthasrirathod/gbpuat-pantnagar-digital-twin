@@ -98,9 +98,9 @@
       <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("#campus", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
       <ul class="rows">${link("#asks", "Ask Pantnagar", "पूछिए · Ask anything, small or big", "Preview", "w")}${link("#groups", "My groups", "मेरे ग्रुप · Class, department, hostel, societies", "Preview", "w")}</ul>
       <h2>Student services</h2>
-      <ul class="rows">${EX ? link("#exams", "Exam dates", "परीक्षा · Find yours by course code", nextExam(), "g") : ""}${link("#learn", "Study for exams", "पढ़ाई · Topics, flashcards, daily pace", "New", "g")}${link("#fees", "Fees and receipts", "फीस और रसीद · Pay on the university site")}${link("#papers", "Certificates and forms", "प्रमाण पत्र · Transcript, bonafide, leave, no dues")}${link("#study", "Registration and notices", "रजिस्ट्रेशन · Calendar, holidays, scholarships")}${link("#library", "Library", "पुस्तकालय · Journals and theses")}${link("#help", "Phone numbers and help", "मदद · Hospital, anti-ragging, wardens")}</ul>
+      <ul class="rows">${EX ? link("#exams", "Exam dates", "परीक्षा · Find yours by course code", nextExam(), "g") : ""}${link("#learn", "Study for exams", "पढ़ाई · Topics, flashcards, daily pace", "New", "g")}${link("#fees", "Fees and receipts", "फीस और रसीद · Pay on the university site")}${link("#dues", "No dues", "अदेयता · Ph.D., Master's, B.Tech: apply from anywhere", "Demo", "w")}${link("#papers", "Certificates and forms", "प्रमाण पत्र · Transcript, bonafide, leave, no dues")}${link("#study", "Registration and notices", "रजिस्ट्रेशन · Calendar, holidays, scholarships")}${link("#library", "Library", "पुस्तकालय · Journals and theses")}${link("#help", "Phone numbers and help", "मदद · Hospital, anti-ragging, wardens")}</ul>
       <h2>Tools to try</h2>
-      <ul class="rows">${link("#report", "Report a problem", "समस्या बताएं · Bins, lights, Wi-Fi, monkeys", open ? open + " open" : "", "w")}${link("#trees", "Tree tags", "पेड़ · Record a tree, print its QR", count("trees", "tree"))}${link("#food", "Food waste", "खाना · Weigh it, cook the right amount", count("meals", "meal"))}${link("#water", "Water reuse", "पानी · Estimate for one hostel")}${link("#bikes", "Shared bicycles", "साइकिल · Repair, lend, return", count("bikes", "bicycle"))}${link("#dues", "No dues", "नो ड्यूज़ · Demo of a paperless process", "Demo", "w")}</ul>
+      <ul class="rows">${link("#report", "Report a problem", "समस्या बताएं · Bins, lights, Wi-Fi, monkeys", open ? open + " open" : "", "w")}${link("#trees", "Tree tags", "पेड़ · Record a tree, print its QR", count("trees", "tree"))}${link("#food", "Food waste", "खाना · Weigh it, cook the right amount", count("meals", "meal"))}${link("#water", "Water reuse", "पानी · Estimate for one hostel")}${link("#bikes", "Shared bicycles", "साइकिल · Repair, lend, return", count("bikes", "bicycle"))}</ul>
       <p class="dim">These tools keep what you enter on this phone only.</p>
       <div class="acts"><a class="btn" href="#about">What is real</a><a class="btn" href="#backup">Backup</a><button class="btn" id="install" hidden>Install the app</button></div><h2>From our clubs</h2>${clubCard()}`, "");
     $("[data-reel]").onclick = reel;
@@ -532,27 +532,69 @@
     removeBtn($("[data-del]"), () => { db.remove("bikes", id); location.hash = "#bikes"; });
   };
 
-  const DEMO = '<div class="note demo">Demo only. This is not the university\'s no-dues system, no office is connected, and nothing here is a certificate.</div>';
-  const DCOLS = [["Name", (r) => r.name], ["ID", (r) => r.roll], ["Started", (r) => new Date(r.at).toISOString()], ["Cleared", (r) => { const s = A.duesState(r); return `${s.clear} of ${s.n}`; }], ["Held by", (r) => r.steps.filter((s) => s.state === "held").map((s) => s.office + (s.why ? ": " + s.why : "")).join("; ")]];
+  const DEMO = '<div class="note demo"><b>Demo.</b> No university office is connected yet. Use a made-up name.</div>';
+  const DCOLS = [["Name", (r) => r.name], ["ID", (r) => r.roll], ["Programme", (r) => A.DUES[r.prog][0]], ["Started", (r) => new Date(r.at).toISOString()], ["Cleared", (r) => { const s = A.duesState(r); return `${s.clear} of ${s.n}`; }], ["Waiting or on hold", (r) => r.steps.filter((s) => s.state !== "clear").map((s) => s.office + (s.why ? ": " + s.why : "")).join("; ")]];
+  const PGS13 = "https://gbpuat.ac.in/colleges/COPS/22.10.2020_PGS-13%20Provisional%20No%20Dues%20-%20Revised.pdf";
   S.dues = () => {
     const all = db.all("dues");
-    page("No dues", `${DEMO}<p>For the real form, see <a href="#papers">Certificates and forms</a>.</p><p>One request goes to every office at once. The student sees which office is waiting and why.</p><a class="btn main" href="#dues/new">Start a demo request</a>${rows(all.map((d) => { const s = A.duesState(d); return link("#dues/" + d.id, d.name, d.roll || d.id, s.held ? `${s.held} on hold` : `${s.clear} of ${s.n}`, s.held ? "s" : s.all ? "g" : "w"); }), "No requests yet.")}${exportBar("dues")}`);
+    page("No dues", `${DEMO}<p style="font-size:20px"><b>Apply once, from anywhere.</b> Every office gets it at the same time. You see who cleared it, and what you still owe.</p><a class="btn main" href="#dues/new">Apply for no dues</a>${all.length ? `<h2>Requests</h2>${rows(all.map((d) => { const s = A.duesState(d); return link("#dues/" + d.id, d.name, [A.DUES[d.prog][0], d.roll].filter(Boolean).join(" · "), d.final ? "Complete" : s.held ? `${s.held} on hold` : `${s.clear} of ${s.n}`, s.held ? "s" : d.final ? "g" : "w"); }), "")}` : ""}
+      <h2>The paper form today</h2>${ul(site(["Ph.D. and Master's: PGS-13", "Provisional No Dues, from the university (PDF)", PGS13]) + site(["B.Tech: College of Technology form", "PDF", "https://www.gbpuat-tech.ac.in/admin/uploads/10.06.2024_nodue_form.pdf"]))}${exportBar("dues")}`);
     bindExport("dues", "no-dues-demo", DCOLS);
   };
   S["dues/new"] = () => {
-    page("Demo request", `${DEMO}<form><label>Name <small>(a made-up one is fine)</small><input name="name" maxlength="80" required autocomplete="off"></label><label>Student ID <small>(optional)</small><input name="roll" maxlength="30" autocomplete="off"></label><label>Offices, one on each line<textarea name="offices" rows="6">${A.OFFICES.join("\n")}</textarea></label><p class="dim">These are the signatures on the College of Technology form for B.Tech. Change them for other colleges.</p><p class="err" role="alert"></p><button class="btn main">Start</button></form>`, "#dues");
-    onForm((f) => { const steps = [...new Set(f.offices.split("\n").map((s) => s.trim()).filter(Boolean))].map((office) => ({ office, state: "waiting" })); if (!A.text(f.name)) return "Write a name."; if (!steps.length) return "Add at least one office."; const d = { id: A.newId("D"), at: Date.now(), name: f.name, roll: f.roll, steps }; if (save("dues", d)) location.hash = "#dues/" + d.id; return ""; });
+    page("Apply for no dues", `${DEMO}<form><label>Programme<select name="prog">${opts(Object.entries(A.DUES).map(([k, v]) => [k, v[0]]), "phd")}</select></label><label>Name<input name="name" maxlength="80" required autocomplete="off"></label><label>Student ID <small>(leave empty in the demo)</small><input name="roll" maxlength="30" autocomplete="off"></label><div data-pg><label>Major<input name="major" maxlength="80" autocomplete="off"></label><label>Advisor<input name="advisor" maxlength="120" autocomplete="off"></label><label>Do you live in a hostel?<select name="hostel"><option value="1">Yes</option><option value="">No</option></select></label></div><label>Any other office <small>(optional)</small><input name="other" maxlength="60" autocomplete="off"></label><p class="dim" data-to></p><p class="err" role="alert"></p><button class="btn main">Send to all offices</button></form>`, "#dues");
+    const f = $("form"), list = () => [...A.DUES[f.prog.value][1].filter((o) => f.prog.value === "btech" || f.hostel.value || !/^Hostel/.test(o)), ...(A.text(f.other.value) ? [f.other.value] : [])], see = () => { $("[data-pg]").hidden = f.prog.value === "btech"; const l = list(); $("[data-to]").textContent = `Goes to ${l.length} offices: ${l.join(", ")}.`; };
+    f.oninput = see; f.onchange = see; see();
+    onForm((v) => { if (!A.text(v.name)) return "Write a name."; const d = { id: A.newId("D"), at: Date.now(), name: v.name, roll: v.roll, prog: v.prog, major: v.major, advisor: v.advisor, steps: list().map((office) => ({ office, state: "waiting" })) }; if (save("dues", d)) location.hash = "#dues/" + d.id; return ""; });
   };
-  S["dues/id"] = (id) => {
-    const d = db.get("dues", id);
+  let duesRun = 0;
+  const HOLDS = ["2 books not returned", "Mess bill unpaid", "Equipment not returned", "Room not handed over"];
+  S["dues/id"] = (id, q) => {
+    const d = db.get("dues", id), desk = q && q.get("as") === "office", here = () => location.hash.startsWith("#dues/" + id), again = () => { if (!here()) return; const y = scrollY; S["dues/id"](id, q); scrollTo(0, y); };
     if (!d) { S.dues(); return; }
-    const s = A.duesState(d), NAME = { waiting: ["Waiting", "w"], clear: ["Cleared", "g"], held: ["On hold", "s"] };
-    page(d.name, `${DEMO}<div class="card"><div class="big">${s.clear} of ${s.n}</div><div>${s.all ? "All offices cleared (demo)" : s.held ? "Something needs settling" : "offices cleared"}</div></div><ul class="rows">${d.steps.map((x, i) => `<li><div class="row"><span><b>${esc(x.office)}</b><small>${esc(x.why)}${x.at ? (x.why ? " · " : "") + day(x.at) : ""}</small></span><span class="tag ${NAME[x.state][1]}">${NAME[x.state][0]}</span></div><div class="acts noprint" style="margin:0 16px 12px">${x.state === "clear" ? "" : `<button class="btn" data-i="${i}" data-to="clear">Clear</button>`}${x.state === "held" ? "" : `<button class="btn" data-i="${i}" data-to="held">Hold</button>`}</div></li>`).join("")}</ul><div data-why hidden><label>Reason for the hold<input maxlength="160" autocomplete="off"></label><button class="btn main" data-hold>Put on hold</button></div><div class="acts noprint"><button class="btn stop" data-del>Delete</button></div>`, "#dues");
-    let at = -1;
-    const set = (i, state, why) => { d.steps[i] = { ...d.steps[i], state, why, at: Date.now() }; save("dues", d); S["dues/id"](id); };
-    for (const b of app.querySelectorAll("[data-to]")) b.onclick = () => { const i = +b.dataset.i; if (b.dataset.to === "clear") { set(i, "clear", ""); return; } at = i; const w = $("[data-why]"); w.hidden = false; $("input", w).focus(); w.scrollIntoView({ block: "center" }); };
-    $("[data-hold]").onclick = () => set(at, "held", $("[data-why] input").value || "Reason not given");
+    const s = A.duesState(d), pg = d.prog !== "btech", NAME = { waiting: ["Waiting", "w"], clear: ["✓ Cleared", "g"], held: ["On hold", "s"] }, put = (n) => { if (!db.put("dues", n)) toast("Could not save on this phone."); again(); }, done = s.all && (!pg || d.final);
+    const tabs = `<div class="tabs noprint" role="tablist"><button role="tab" aria-selected="${!desk}" data-as="">Student</button><button role="tab" aria-selected="${desk}" data-as="office">Offices</button></div>`;
+    const mine = d.steps.map((x, i) => ({ ...x, i })), need = mine.filter((x) => x.state === "held"), meter = `<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${s.n}" aria-valuenow="${s.clear}"><i style="width:${(100 * s.clear) / s.n}%"></i></div>`;
+    const cert = pg ? `<li><div class="row"><span><b>Advisor's certificate</b><small>${d.final ? "Verified " + day(d.final) : "Last step, opens when every office has cleared"}</small></span><span class="tag ${d.final ? "g" : ""}">${d.final ? "✓ Done" : s.all ? "Waiting" : "Locked"}</span></div></li>` : "";
+    page(d.name, `${DEMO}<p class="dim">${[A.DUES[d.prog][0], d.major, d.roll].filter(Boolean).map(esc).join(" · ")}</p>${tabs}${desk
+      ? `<p class="dim">What each office would see. One tap clears it.</p><ul class="rows">${mine.map((x) => `<li><div class="row"><span><b>${esc(x.office)}</b><small>${x.told ? "Student says it is settled: " : ""}${esc(x.why)}</small></span>${x.state === "clear" ? '<span class="tag g">✓ Cleared</span>' : ""}</div><div class="acts" style="margin:0 16px 12px">${x.state === "clear" ? `<button class="btn" data-i="${x.i}" data-to="waiting">Undo</button>` : `<button class="btn" data-i="${x.i}" data-to="clear">Clear</button>${x.state === "held" ? "" : `<button class="btn" data-i="${x.i}" data-to="held">Something is due</button>`}`}</div></li>`).join("")}${pg ? `<li><div class="row"><span><b>Advisor's certificate</b><small>All offices have been asked, none is left out</small></span></div><div class="acts" style="margin:0 16px 12px"><button class="btn" data-final${s.all && !d.final ? "" : " disabled"}>${d.final ? "✓ Verified" : "Verify"}</button></div></li>` : ""}</ul>`
+      : `<div class="card"><div class="big">${done ? "All clear" : `${s.clear} of ${s.n}`}</div><div>${done ? "Every office has cleared you. In this demo it is not a certificate." : s.held ? `${s.held} ${s.held === 1 ? "office needs" : "offices need"} something from you` : s.all ? "Waiting for your advisor's certificate" : "offices cleared"}</div>${meter}</div>
+        ${need.length ? `<h2>What you owe</h2><ul class="rows">${need.map((x) => `<li><div class="row"><span><b>${esc(x.why)}</b><small>${esc(x.office)}</small></span>${x.told ? '<span class="tag w">Office is checking</span>' : `<button class="btn" data-told="${x.i}">Settled</button>`}</div></li>`).join("")}</ul>` : ""}
+        ${s.clear || s.held ? "" : '<button class="btn main" data-run>Play the demo</button>'}
+        <h2>Offices</h2><ul class="rows">${mine.map((x) => `<li><div class="row"><span><b>${esc(x.office)}</b>${x.at ? `<small>${day(x.at)}</small>` : ""}</span><span class="tag ${NAME[x.state][1]}">${NAME[x.state][0]}</span></div></li>`).join("")}${cert}</ul>`}
+      <div class="acts noprint">${pg ? `<a class="btn" href="#dues/form?r=${d.id}">Print filled PGS-13</a>` : ""}<button class="btn stop" data-del>Delete</button></div>`, "#dues");
+    for (const b of app.querySelectorAll("[data-as]")) b.onclick = () => { duesRun++; location.hash = `#dues/${id}${b.dataset.as ? "?as=office" : ""}`; };
+    for (const b of app.querySelectorAll("[data-to]")) b.onclick = () => {
+      const i = +b.dataset.i;
+      if (b.dataset.to !== "held") { put(A.duesSet(d, i, b.dataset.to)); return; }
+      const box = b.parentElement; box.innerHTML = `${HOLDS.map((h) => `<button class="btn" data-h>${h}</button>`).join("")}<input maxlength="160" placeholder="Or write what is due, then Enter" aria-label="What is due">`;
+      for (const h of box.querySelectorAll("[data-h]")) h.onclick = () => put(A.duesSet(d, i, "held", h.textContent));
+      $("input", box).onkeydown = (e) => { if (e.key === "Enter" && e.target.value.trim()) put(A.duesSet(d, i, "held", e.target.value)); };
+    };
+    const fin = $("[data-final]"); if (fin) fin.onclick = () => put({ ...d, final: Date.now() });
+    // While the demo plays, an office that was told "settled" clears it by itself.
+    for (const b of app.querySelectorAll("[data-told]")) b.onclick = () => { const i = +b.dataset.told, run = duesRun; put(A.duesTold(d, i)); if (S.duesPlayed === id) setTimeout(() => { const n = db.get("dues", id); if (run !== duesRun || !here() || !n || !n.steps[i].told) return; const m = A.duesSet(n, i, "clear"); put(m); if (pg && m.steps.every((x) => x.state === "clear")) setTimeout(() => { const z = db.get("dues", id); if (run === duesRun && here() && z && z.steps.every((x) => x.state === "clear")) put({ ...z, final: Date.now() }); }, 1600); }, 1800); };
+    const play = $("[data-run]");
+    if (play) play.onclick = () => {
+      const run = ++duesRun, hold = { "University library": HOLDS[0], [d.steps.some((x) => x.office === "Hostel manager") ? "Hostel manager" : "Department store"]: d.steps.some((x) => x.office === "Hostel manager") ? HOLDS[1] : HOLDS[2], "College library": HOLDS[0] };
+      S.duesPlayed = id; play.disabled = true; play.textContent = "Offices are answering…";
+      const next = (k) => setTimeout(() => { const n = db.get("dues", id); if (run !== duesRun || !here() || !n || !n.steps[k]) return; put(A.duesSet(n, k, hold[n.steps[k].office] ? "held" : "clear", hold[n.steps[k].office])); next(k + 1); }, 650);
+      next(0);
+    };
     removeBtn($("[data-del]"), () => { db.remove("dues", id); location.hash = "#dues"; });
+  };
+  // The university's own form with the student's part filled in. Every signature is left empty, to be signed on paper.
+  S["dues/form"] = (_, q) => {
+    const d = db.get("dues", q.get("r"));
+    if (!d || d.prog === "btech") { S.dues(); return; }
+    const has = (o) => d.steps.some((x) => x.office === o), cell = (label, o) => `<td>${label}</td><td>${has(o) ? "" : "Not applicable"}</td>`, other = d.steps.filter((x) => !A.DUES.phd[1].includes(x.office)).map((x) => x.office).join(", ");
+    page("PGS-13, filled", `<p class="noprint">Your part is filled in. Print two copies and get them signed. The signatures stay empty.</p><button class="btn main noprint" data-print>Print or save as PDF</button>
+      <div class="paper"><p style="text-align:right">PGS-13 (Revised)</p><h3>COLLEGE OF POST GRADUATE STUDIES<br>G.B. Pant University of Agriculture &amp; Technology, Pantnagar-263145 (U.S. Nagar)</h3><p style="text-align:center">(To be submitted in duplicate)<br><b>PROVISIONAL ‘NO DUES’ PROFORMA</b></p>
+      <p>Name of the Student: <u>${esc(d.name)}</u></p><p>ID No.: <u>${esc(d.roll) || "&emsp;".repeat(8)}</u></p><p>Degree Programme: <u>${A.DUES[d.prog][0]}</u> &emsp; Major: <u>${esc(d.major) || "&emsp;".repeat(8)}</u></p><p>Name of the Advisor (with designation and department): <u>${esc(d.advisor) || "&emsp;".repeat(10)}</u></p><p style="text-align:right;margin-top:34px">Signature of Student</p>
+      <table>${[[["Advisor", "Advisor"], ["Head of the Deptt.", "Head of the Department"]], [["Deptt. Lab I/C", "Department laboratory"], ["Deptt. Store", "Department store"]], [["Deptt. Library", "Department library"], ["College Store/ Related Field", "College store or related field"]], [["Hostel Manager", "Hostel manager"], ["Hostel Warden", "Hostel warden"]], [["University Library", "University library"], ["Comptroller", "Comptroller"]]].map((x) => `<tr>${x.map((c) => cell(...c)).join("")}</tr>`).join("")}<tr><td>Any other${other ? ": " + esc(other) : ""}</td><td colspan="3"></td></tr></table>
+      <p style="text-align:center"><b>Certificate of Advisor</b></p><p>Verified that the Provisional ‘NO DUES’ have been obtained from all the concerned/related fields and no concerned Lab./Deptt. has been left from obtaining ‘NO DUES’.</p><p style="text-align:right;margin-top:40px">Signature of the Advisor<br>(with seal)</p></div>
+      <p class="dim noprint">Typed from the <a href="${PGS13}" target="_blank" rel="noopener">university's form</a>. If your office wants the original sheet, print that one.</p>`, "#dues/" + d.id);
+    $("[data-print]").onclick = () => print();
   };
 
   // The 12 suggested themes of the university's ADD VALUE 2026 notice, and what this project really has for each.
@@ -563,7 +605,7 @@
     ["Water recycling", "Estimate for one hostel. No treatment plant."],
     ["Bicycle sharing", "Plan docks; a lending list for one desk. No bicycles, docks or locks."],
     ["Landscaping", "Draw gardens and trees in 3D. Nothing planted."],
-    ["No dues", "A demo on one phone. Not connected to any office."],
+    ["No dues", "A working demo for Ph.D., Master's and B.Tech on one phone. Not connected to any office."],
     ["Campus lighting", "Estimate light on roads; report broken lights. Lamps shown in 3D are illustrations."],
     ["Tree tagging", "Record trees and print QR tags. Trees in 3D come from satellite data and have no species."],
     ["Clean and green", "Reports and tree lists on this phone. No cleaning team is connected."],

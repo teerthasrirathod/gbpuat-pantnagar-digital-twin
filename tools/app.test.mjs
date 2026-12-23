@@ -182,3 +182,13 @@ test("published outlines are for courses in the exam list, survive cleaning whol
   for (const [code, units] of Object.entries(A.OUTLINES)) { assert.ok(codes.has(code), code); assert.deepEqual(plain(A.clean("outlines", { id: "official-outline", code, units, done: [] }).units), plain(units)); }
   for (const d of A.DECKS) assert.ok(A.OUTLINES[d.codes[0]], d.codes[0]);
 });
+
+test("no dues: a hold keeps its reason, telling the office does not clear it, and a change takes the certificate back", () => {
+  let d = A.clean("dues", { id: "D-222222", name: "A", prog: "phd", final: 5, steps: A.DUES.phd[1].map((office) => ({ office, state: "clear" })) });
+  assert.equal(d.steps.length, 10); assert.equal(d.final, 5);
+  d = A.clean("dues", A.duesSet(d, 8, "held", "2 books not returned"));
+  assert.equal(d.final, 0); assert.equal(d.steps[8].why, "2 books not returned"); assert.equal(A.duesState(d).all, false);
+  d = A.clean("dues", A.duesTold(d, 8)); assert.equal(d.steps[8].told, true); assert.equal(d.steps[8].state, "held");
+  d = A.clean("dues", A.duesSet(d, 8, "clear")); assert.equal(d.steps[8].told, false); assert.equal(d.steps[8].why, ""); assert.ok(A.duesState(d).all);
+  assert.equal(A.clean("dues", { id: "D-333333", prog: "x", steps: [] }).prog, "phd");
+});
