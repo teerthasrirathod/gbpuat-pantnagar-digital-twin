@@ -763,15 +763,15 @@
       <h2>What is it?</h2><p>Everything you need on campus, in one place on your phone.</p><div class="tiles mini">${what.map(([i, t, x, c]) => `<div class="tile ${c}">${icon(i)}<b>${t}</b><small>${x}</small></div>`).join("")}</div>
       <section class="viplav"><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p></section>
       <p class="dim">Not an official university service. The picture at the top is made with AI.</p><div class="bar" data-bar></div></div>`;
-    const bar = $("[data-bar]"), web2 = () => { const b = $("[data-stay]"); if (b) b.onclick = () => { stay = true; try { sessionStorage.setItem("pantnagar-app:stay", "1"); } catch { /* only for this page */ } go(); }; }, STAY = '<button class="plain" data-stay>Open here without installing</button>';
+    const bar = $("[data-bar]"), web2 = () => { const b = $("[data-stay]"); if (b) b.onclick = () => { stay = true; try { sessionStorage.setItem("pantnagar-app:stay", "1"); } catch { /* only for this page */ } go(); }; }, STAY = `<button class="btn" data-stay>${A.cloud.on && !A.cloud.session ? "Register or log in here" : "Open without installing"}</button>`;
     const draw = (mode) => {
       if (!bar.isConnected) return;
       bar.dataset.mode = mode;
       bar.innerHTML = { done: "<b>Installed.</b><p>Open <b>Pantnagar</b> from your home screen.</p>",
-        prompt: '<button class="btn main" data-go>Install the app</button><small>Free. Small. No Play Store needed.</small>',
-        wait: '<button class="btn main" disabled>Getting ready\u2026</button>',
-        chrome: `<a class="btn main" href="${esc(chrome)}">Install the app</a><small>Opens Chrome, then tap Install once more.</small>`,
-        ios: INAPP ? `<b>Install on iPhone</b>${STEPS(["Tap <b>\u22ef</b> or the compass and choose <b>Open in Safari</b>", "Then tap <b>Share</b> and <b>Add to Home Screen</b>"])}` : `<b>Install on iPhone</b>${STEPS(['Tap <b>Share</b> <svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>', "Choose <b>Add to Home Screen</b>, then <b>Add</b>"])}`,
+        prompt: '<button class="btn main" data-go>Install the app</button>' + STAY + '<small>Free. Small. No Play Store needed.</small>',
+        wait: '<button class="btn main" disabled>Getting ready\u2026</button>' + STAY,
+        chrome: `<a class="btn main" href="${esc(chrome)}">Install the app</a>${STAY}<small>Opens Chrome, then tap Install once more.</small>`,
+        ios: INAPP ? `<b>Install on iPhone</b>${STEPS(["Tap <b>\u22ef</b> or the compass and choose <b>Open in Safari</b>", "Then tap <b>Share</b> and <b>Add to Home Screen</b>"])}${STAY}` : `<b>Install on iPhone</b>${STEPS(['Tap <b>Share</b> <svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>', "Choose <b>Add to Home Screen</b>, then <b>Add</b>"])}${STAY}`,
         menu: `<b>One step</b>${STEPS(["Tap <b>\u22ee</b> at the top right of Chrome", "Choose <b>Add to Home screen</b> or <b>Install app</b>"])}<small>Already have it? Open <b>Pantnagar</b> from your home screen.</small>${STAY}`,
         desk: `<button class="btn main" data-stay>Open the app</button><small>On your phone, open this same link to install it.</small>` }[mode];
       const b = $("[data-go]"); if (b) b.onclick = async () => { const i = installer; if (!i) { draw(ANDROID ? "menu" : "desk"); return; } b.disabled = true; i.prompt(); const r = await i.userChoice.catch(() => ({})); installer = null; if (r.outcome === "accepted") draw("done"); else draw(ANDROID ? "menu" : "desk"); };
