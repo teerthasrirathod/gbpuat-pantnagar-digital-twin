@@ -1,0 +1,44 @@
+/* One search for the whole app: screens, official links, phone numbers and courses. The model, without DOM code. */
+(() => {
+  "use strict";
+  const A = (window.CampusApp = window.CampusApp || {});
+  // [title, what it is, address, section, other words people type]
+  A.SCREENS = [
+    ["Exam dates", "Find yours by course code", "#exams", "exams", "exam date sheet schedule time table datesheet pariksha परीक्षा final"],
+    ["Study for exams", "Outlines, mind maps, flashcards", "#learn", "learn", "syllabus outline notes cards padhai पढ़ाई revise topics"],
+    ["Tuk-tuk", "See who is coming", "../tuktuk/#student", "tuk", "auto rickshaw toto e-rickshaw ride टुक driver"],
+    ["Campus market", "Skills, things and services", "#market", "market", "buy sell bazaar बाज़ार second hand printer cycle"],
+    ["Offer something", "Sell, lend or teach", "#market/new", "market", "sell post offer teach service"],
+    ["Messages", "About market offers", "#chats", "market", "chat inbox message reply"],
+    ["Fees and receipts", "Pay on the university site", "#fees", "fees", "fee pay payment receipt फीस rasid hostel mess money"],
+    ["No dues", "Demo of applying once", "#dues", "dues", "clearance no dues नो ड्यूज़ pgs-13 leaving"],
+    ["Ask Pantnagar", "Ask anything, small or big", "#asks", "asks", "question help पूछिए lost found"],
+    ["My groups", "Class, hostel, societies", "#groups", "groups", "class hostel warden society club batch complaint task attendance"],
+    ["Phone numbers", "Emergency, hospital, wardens", "#help", "help", "emergency hospital ambulance police warden ragging security doctor मदद number call sos"],
+    ["Certificates and forms", "Transcript, bonafide, leave", "#papers", "papers", "certificate bonafide character migration transcript leave degree form प्रमाण पत्र"],
+    ["Registration and notices", "AMS, calendar, holidays", "#study", "study", "ams registration calendar holiday scholarship notice placement"],
+    ["Library", "Journals and theses", "#library", "library", "book opac journal thesis पुस्तकालय"],
+    ["Campus in 3D", "Fly over Pantnagar", "#campus", "campus", "map 3d twin walk street"],
+    ["Report a problem", "Bins, lights, Wi-Fi, monkeys", "#report", "report", "complaint wifi light garbage monkey dog leak broken"],
+    ["Tree tags", "Record a tree, print its QR", "#trees", "trees", "tree plant qr पेड़"], ["Food waste", "Weigh it, cook the right amount", "#food", "food", "mess food waste खाना"],
+    ["Water reuse", "Estimate for one hostel", "#water", "water", "water recycle पानी"], ["Bicycles", "Lend and return", "#bikes", "bikes", "cycle bicycle साइकिल"],
+    ["Notices", "News for everybody", "#news", "news", "news announcement update"], ["My account", "Name, notifications, sign out", "#me", "me", "profile password log out sign out delete notification settings"],
+    ["Backup", "Save or move your lists", "#backup", "me", "export import data"], ["What is real", "What works and what is a demo", "#about", "about", "about viplav who made"],
+  ].map(([t, s, h, k, w]) => ({ t, s, h, k, w }));
+  const norm = (s) => String(s).toLowerCase().replace(/bhavan/g, "bhawan").replace(/wi-fi/g, "wifi");
+  const words = (s) => norm(s).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  // Every typed word must begin some word of the entry. A hit in the title counts most.
+  A.find = (list, q, max = 8) => {
+    const need = words(q);
+    if (!need.length) return [];
+    return list.map((x, i) => {
+      const t = words(x.t), all = [...t, ...words(x.s || ""), ...words(x.w || "")];
+      if (!need.every((n) => all.some((v) => v.startsWith(n)))) return null;
+      return { x, i, n: need.reduce((k, n) => k + (t.includes(n) ? 4 : t.some((v) => v.startsWith(n)) ? 3 : all.includes(n) ? 2 : 1), 0) + (norm(x.t).startsWith(norm(q).trim()) ? 3 : 0) };
+    }).filter(Boolean).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, max).map((r) => r.x);
+  };
+  A.serviceIndex = (V) => {
+    const link = (k) => ([t, s, u]) => ({ t, s, h: u, k, w: "" }), call = ([t, s, n]) => ({ t, s: s || "Call", h: "tel:" + n, k: "help", w: "phone number call" });
+    return [...V.papers.map(link("papers")), ...V.study.map(link("study")), ...V.library.map(link("library")), ...V.fees.more.map(link("fees")), ...V.urgent.map(call), ...V.phones.map(call)];
+  };
+})();

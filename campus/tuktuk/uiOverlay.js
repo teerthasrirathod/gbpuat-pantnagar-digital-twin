@@ -16,9 +16,9 @@
   const AIM = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke-linecap="round"/></svg>';
 
   const CSS = `
-  .tt { --t-bg:#fff; --t-ink:#17201a; --t-dim:#566159; --t-line:#dfe3da; --t-soft:#f0f2ec; --t-go:#17703c; --t-warn:#a04a06; --t-stop:#b3261e; --t-me:#1d5fc4;
-    position:fixed; inset:0; z-index:20; pointer-events:none; overflow:hidden; color:var(--t-ink); font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif; }
-  @media (prefers-color-scheme: dark) { .tt { --t-bg:#161c18; --t-ink:#eaf0ea; --t-dim:#a9b6ac; --t-line:#313a34; --t-soft:#242c27; --t-go:#2f9a5c; --t-warn:#c2660f; --t-stop:#d2453a; --t-me:#5b97f0; } }
+  .tt { --t-bg:#fff; --t-ink:#12142e; --t-dim:#575b78; --t-line:#d3d8e6; --t-soft:#e8ecf6; --t-go:#0c6b43; --t-warn:#a14400; --t-stop:#b8251c; --t-me:#2148c7;
+    position:fixed; inset:0; z-index:20; pointer-events:none; overflow:hidden; color:var(--t-ink); font:450 17px/1.36 Anek,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif; }
+  @media (prefers-color-scheme: dark) { .tt { --t-bg:#14173a; --t-ink:#f1f2ff; --t-dim:#a5aacb; --t-line:#2f3360; --t-soft:#22264f; --t-go:#23905c; --t-warn:#c2660f; --t-stop:#d2453a; --t-me:#8fa9ff; } }
   .tt[hidden], .tt [hidden] { display:none !important; }
   .tt * { box-sizing:border-box; }
   .tt button, .tt input { font:inherit; color:inherit; }
@@ -81,7 +81,14 @@
   @media (min-width:701px) { .tt-pick { inset:auto auto 10px 10px; width:400px; height:min(620px,calc(100% - 20px)); border-radius:20px; box-shadow:0 4px 24px rgba(0,0,0,.3); } }
   body.tuktuk #topbar, body.tuktuk #panel, body.tuktuk #controls, body.tuktuk #readout, body.tuktuk #sv-hint, body.tuktuk #wx-chip, body.tuktuk #wx-box, body.tuktuk #info, body.tuktuk #attrib { display:none !important; }
   @media (max-width:1240px) { body.tuktuk #modes { display:none; } }
-  body.tuktuk #modes { z-index:21; }`;
+  body.tuktuk #modes { z-index:21; }
+  .tt-bar { border-radius:30px; min-height:60px; padding:7px; } .tt-bar a.tt-home { padding:0; color:var(--t-ink); } body.tuktuk .tt-home { display:none; } .tt-bar b { font-size:21px; font-weight:780; font-stretch:112%; letter-spacing:-.02em; } .tt-x { border-radius:50%; background:var(--t-soft); }
+  .tt-pills button, .tt-chips button { border:0; min-height:44px; padding:0 17px; font-size:16px; font-weight:640; } .tt-chips button { background:var(--t-soft); } .tt [aria-pressed=true] { background:var(--t-ink); }
+  .tt-sheet { border-radius:32px; box-shadow:0 10px 34px #05061f59; } .tt-in { padding:0 18px 18px; } .tt-chips { margin:0 -18px; padding:3px 18px; } .tt-h { font-size:18px; font-weight:680; margin:14px 0 5px; } .tt-wait h2, .tt-pick h2 { font-size:25px; line-height:1.05; font-weight:780; font-stretch:112%; letter-spacing:-.02em; }
+  .tt-big { border-radius:99px; min-height:64px; font-size:21px !important; } .tt-big:not(.off) { background:#ffc83d; color:#17152e !important; } .tt[data-role=driver] .tt-big { border-radius:30px; }
+  .tt-list b { font-size:19px; line-height:1.15; font-weight:640; } .tt-list .r { font-size:24px; font-weight:780; line-height:1.1; } .tt-list small { font-size:15.5px; } .tt-list button { min-height:70px; }
+  .tt-act button { border:0; border-radius:99px; background:var(--t-soft); min-height:50px; } .tt input { border:0; border-radius:16px; min-height:56px; background:var(--t-soft); } .tt-seats button { border-radius:24px; }
+  .tt-aim { background:#ffc83d; color:#17152e !important; width:calc(56px*var(--z,1)); height:calc(56px*var(--z,1)); } .tt-toast { background:var(--t-ink); color:var(--t-bg); border-radius:20px; padding:12px 18px; } .tt-toast a { color:inherit; } .tt-tip { border-radius:30px; padding:9px 9px 9px 20px; } .tt-mk .tag { background:#12142ee6; border-radius:99px; padding:3px 10px; font-size:13px; }`;
 
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
   const setText = (n, s) => { if (n.textContent !== s) n.textContent = s; };
@@ -99,7 +106,7 @@
       <a class="tt-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · Overture · Google${map.kind === "twin" ? " · Copernicus" : ""}</a>
       <button class="tt-aim" aria-label="Show where I am">${AIM}</button>
       <div class="tt-top">
-        <div class="tt-bar"><b></b><button class="tt-st"></button>${web ? `<a class="tt-swap"></a>` : ""}${onClose ? `<button class="tt-x" aria-label="Close the tuk-tuk map">${X}</button>` : ""}</div>
+        <div class="tt-bar"><a class="tt-x tt-home" href="../app/#home" aria-label="Back to the app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b></b><button class="tt-st"></button>${web ? `<a class="tt-swap"></a>` : ""}${onClose ? `<button class="tt-x" aria-label="Close the tuk-tuk map">${X}</button>` : ""}</div>
         <div class="tt-pills" role="group" aria-label="Show"><button data-f="all">All</button><button data-f="seats">Seats available</button><button data-f="near">Approaching me</button></div>
       </div>
       <section class="tt-sheet"><button class="tt-grab" aria-label="Show more or less"><i></i></button><div class="tt-in"></div></section>

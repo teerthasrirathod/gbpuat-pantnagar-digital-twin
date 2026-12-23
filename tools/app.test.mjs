@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -210,4 +210,16 @@ test("market and asks: an ask finds offers that fit, not unrelated, closed or ow
   const all = [o("3D printing from your file"), o("Guitar for beginners"), o("Printing notes", { open: false }), o("Printing cards", { mine: true })];
   assert.deepEqual(plain(A.fitOffers(all, "Where can I print at night?").map((x) => x.title)), ["3D printing from your file"]);
   assert.equal(A.fitOffers(all, "Need a blanket for a dog").length, 0);
+});
+
+test("sky: the sun over Pantnagar rises, stands and sets when it should", () => {
+  const at = (h, m) => A.sun(Date.UTC(2026, 11, 23, h - 5, m - 30));
+  assert.ok(at(6, 50).alt < -1 && at(6, 50).up); assert.ok(at(7, 20).alt > 0); assert.ok(Math.abs(at(12, 12).alt - 37.5) < 1); assert.ok(at(17, 35).alt < 0 && !at(17, 35).up); assert.ok(at(23, 0).alt < -50);
+  for (const alt of [-90, -14, -3, 0, 12, 85]) assert.ok(A.skyColours(alt).every((c) => /^#[0-9a-f]{6}$/.test(c)));
+});
+
+test("search: finds by any word, in Hindi too, best match first", () => {
+  const first = (q) => (A.find(A.SCREENS, q)[0] || {}).h;
+  assert.equal(first("exam"), "#exams"); assert.equal(first("फीस"), "#fees"); assert.equal(first("pay fee"), "#fees"); assert.equal(first("tuk"), "../tuktuk/#student"); assert.equal(first("wi-fi"), "#report"); assert.equal(first("log out"), "#me");
+  assert.equal(A.find(A.SCREENS, "zebra").length, 0); assert.equal(A.find(A.SCREENS, "  ").length, 0);
 });

@@ -6,8 +6,8 @@
   TT.createLightMap = (canvas, D) => {
     const geo = TT.createGeo(D), ctx = canvas.getContext("2d");
     const dark = matchMedia("(prefers-color-scheme: dark)");
-    const LIGHT = { land: "#eef0e6", green: "#dfe9d0", water: "#b7d3e6", bld: "#d6d2c6", hostel: "#d9c8e2", academic: "#ecd6ab", case: "#c9c5b8", road: "#ffffff", big: "#fbe3a6", track: "#ddd8c8", ink: "#2b352e", halo: "rgba(255,255,255,.9)" };
-    const DARK = { land: "#161d19", green: "#1c2a20", water: "#1d3546", bld: "#2b332e", hostel: "#43334d", academic: "#4d4022", case: "#0e1310", road: "#4b564f", big: "#7a6530", track: "#2f3833", ink: "#dfe7e0", halo: "rgba(14,19,16,.9)" };
+    const LIGHT = { land: "#e9edf6", green: "#d3e8d8", water: "#b4d2f2", bld: "#cfd4e4", hostel: "#dccbf0", academic: "#ffdca0", case: "#bcc3d8", road: "#ffffff", big: "#ffd873", track: "#d6dbe9", ink: "#1c1f40", halo: "rgba(255,255,255,.9)" };
+    const DARK = { land: "#0d1029", green: "#12283a", water: "#173a68", bld: "#232850", hostel: "#43306e", academic: "#574226", case: "#070919", road: "#454b7c", big: "#a27a2c", track: "#282d55", ink: "#e6e8ff", halo: "rgba(10,12,31,.92)" };
     const cam = { x: -350, z: -250, s: 0.32 }, goal = { ...cam }; // s: pixels per metre
     let pad = [0, 0], tapFn = null, dirty = true, userMoved = false, w = 0, h = 0, dpr = 1;
     const MIN = 0.03, MAX = 4;

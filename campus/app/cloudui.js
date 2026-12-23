@@ -7,7 +7,7 @@
   const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master's", "Ph.D.", "Teacher", "Staff"];
   const G = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.5-.2-2.3H12v4.300h6.200a5.300 5.300 0 0 1-2.300 3.500v2.900h3.700c2.200-2 3.400-5 3.400-8.400z"/><path fill="#34A853" d="M12 23.500c3.100 0 5.700-1 7.600-2.800l-3.700-2.900c-1 .700-2.300 1.100-3.900 1.100-3 0-5.500-2-6.400-4.700H1.800v3A11.500 11.500 0 0 0 12 23.500z"/><path fill="#FBBC05" d="M5.600 14.200a6.900 6.900 0 0 1 0-4.400v-3H1.800a11.500 11.500 0 0 0 0 10.400z"/><path fill="#EA4335" d="M12 5.100c1.700 0 3.200.600 4.400 1.700l3.300-3.300A11.500 11.500 0 0 0 1.800 6.800l3.800 3C6.500 7.100 9 5.100 12 5.100z"/></svg>';
 
-  A.cloudScreens = ({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local, inapp, chrome, go }) => {
+  A.cloudScreens = ({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local, inapp, chrome, go, more }) => {
     const old = { market: S.market, new: S["market/new"], id: S["market/id"] };
     const live = () => C.on && C.session && C.profile && C.profile.ready;
     let timer = 0;
@@ -22,31 +22,42 @@
     // Phone numbers for emergencies never need an account.
     A.gate = () => (!C.on || ["#help", "#about"].includes(location.hash) ? null : !C.session ? S.login : !(C.profile && C.profile.ready) ? S.me : null);
     const about = (p) => `<div class="two"><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label></div>`;
-    const ways = { mode: "join", v: {} };
+    // Welcome, then one question at a time. `ways.at`: hello, enter, or the step of registering (1 to 3).
+    const ways = { at: "hello", v: {} }, BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    const pick = (name, title, list, on) => `<fieldset class="opts"><legend>${title}</legend>${list.map((x) => `<label><input type="radio" name="${name}" value="${esc(x)}"${x === on ? " checked" : ""}><span>${esc(x)}</span></label>`).join("")}</fieldset>`;
+    const secret = (join) => `<label>Password${join ? " <small>(8 or more characters)</small>" : ""}<span class="pw"><input name="password" type="password" maxlength="72" autocomplete="${join ? "new" : "current"}-password" required><button type="button" data-eye aria-pressed="false">Show</button></span></label>`;
+    const mail = (join) => `<label>Email<input name="email" type="email" inputmode="email" maxlength="120" autocomplete="${join ? "email" : "username"}" autocapitalize="off" required value="${esc(ways.v.email)}"></label>`;
     S.login = () => {
-      const join = ways.mode === "join", v = ways.v, W = C.ways;
-      app.innerHTML = `<div class="land login"><header class="low"><img src="logo-poster-192.png" alt="" width="76" height="76"><h1 tabindex="-1">Pantnagar Campus</h1></header>
-        ${W.password ? `<div class="tabs two-tabs" role="tablist"><button type="button" role="tab" data-mode="join" aria-selected="${join}">Register</button><button type="button" role="tab" data-mode="enter" aria-selected="${!join}">Log in</button></div>
-        <form novalidate>${join ? `<label>Full name<input name="name" maxlength="60" autocomplete="name" required value="${esc(v.name)}"></label>${about(v)}` : ""}<label>Email<input name="email" type="email" inputmode="email" maxlength="120" autocomplete="${join ? "email" : "username"}" autocapitalize="off" required value="${esc(v.email)}"></label><label>Password${join ? " <small>(8 or more characters)</small>" : ""}<span class="pw"><input name="password" type="password" maxlength="72" autocomplete="${join ? "new" : "current"}-password" required><button type="button" data-eye aria-pressed="false">Show</button></span></label><p class="err" role="alert">${esc(C.error)}</p><button class="btn main">${join ? "Create my account" : "Log in"}</button></form>` : `<p class="err" role="alert">${esc(C.error)}</p>`}
-        ${W.google ? (inapp ? `<a class="btn" href="${esc(chrome())}">Open in Chrome to use Google</a>` : `<button class="btn google" data-in>${G}<span>Continue with Google</span></button>`) : ""}
-        <p class="dim">${join || !W.password ? "Others see your name. Your email, college and year stay private, and you can delete your account at any time." : 'Forgot your password? <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%3A%20password">Write to us</a>'}</p><p><a href="#help">Emergency phone numbers</a></p></div>`;
-      C.error = "";
+      const W = C.ways, v = ways.v, at = ways.at, join = typeof at === "number", first = String(v.name || "").trim().split(/\s+/)[0], to = (x) => { ways.at = x; S.login(); scrollTo(0, 0); const h = $("h1"); if (h) h.focus({ preventScroll: true }); };
+      const google = W.google ? (inapp ? `<a class="btn glass" href="${esc(chrome())}">Open in Chrome to use Google</a>` : `<button type="button" class="btn google" data-in>${G}<span>Continue with Google</span></button>`) : "";
+      if (at === "hello" || !W.password) {
+        app.innerHTML = `<div class="gate"><div class="mark"><img src="logo-poster-192.png" alt=""><button class="pill" data-install hidden>Install the app</button></div><div class="in"><h1 tabindex="-1">Pantnagar Campus</h1><p>One app for Pantnagar</p><p class="err" role="alert">${esc(C.error)}</p>${W.password ? '<button class="btn main" data-to="1">Create account</button><button class="btn glass" data-to="enter">Log in</button>' : ""}${google}<p class="small">Made by students, not an official university service. The picture is made with AI. <a href="#help">Emergency numbers</a></p></div></div>`;
+      } else {
+        const T = { enter: ["Welcome back", ""], 1: ["What is your name?", "Others see it when you post or write."], 2: [`Hi ${esc(first)}. Where do you study?`, ""], 3: ["Last one. How will you log in?", "Your email, college and year stay private."] }[at];
+        app.innerHTML = `<div class="gate form"><div class="in"><div class="steps"><button type="button" class="back" data-back aria-label="Back">${BACK}</button>${join ? `<div class="bars" role="img" aria-label="Step ${at} of 3">${[1, 2, 3].map((n) => `<i${n <= at ? ' class="on"' : ""}></i>`).join("")}</div>` : ""}</div><h1 tabindex="-1">${T[0]}</h1>${T[1] ? `<p class="dim">${T[1]}</p>` : ""}<form novalidate>${{ enter: mail(false) + secret(false), 1: `<label>Full name<input name="name" maxlength="60" autocomplete="name" required value="${esc(v.name)}"></label>`, 2: pick("college", "College", COLLEGES, v.college) + pick("year", "Year", YEARS, v.year), 3: mail(true) + secret(true) }[at]}<p class="err" role="alert">${esc(C.error)}</p><button class="btn main">${{ enter: "Log in", 1: "Next", 2: "Next", 3: "Create my account" }[at]}</button></form>${at === "enter" ? google : ""}<p class="small">${at === "enter" ? 'Forgot your password? <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%3A%20password">Write to us</a>' : at === 3 ? "You can delete your account at any time." : ""}</p></div></div>`;
+      }
+      C.error = ""; A.install.bind();
+      for (const b of app.querySelectorAll("[data-to]")) b.onclick = () => to(b.dataset.to === "enter" ? "enter" : 1);
       const g = $("[data-in]"); if (g) g.onclick = async () => { g.disabled = true; try { await C.signIn(); } catch { g.disabled = false; $(".err").textContent = "No internet. Try again."; } };
-      if (!W.password) return;
-      const f = $("form"), hold = () => { const x = Object.fromEntries(new FormData(f)); delete x.password; Object.assign(v, x); };
-      for (const b of app.querySelectorAll("[data-mode]")) b.onclick = () => { hold(); ways.mode = b.dataset.mode; S.login(); };
-      const eye = $("[data-eye]"); eye.onclick = () => { const i = $("[name=password]"), on = i.type === "password"; i.type = on ? "text" : "password"; eye.textContent = on ? "Hide" : "Show"; eye.setAttribute("aria-pressed", on); };
+      const f = $("form"); if (!f) return;
+      const hold = () => { const x = Object.fromEntries(new FormData(f)); delete x.password; Object.assign(v, x); };
+      $("[data-back]").onclick = () => { hold(); to(join && at > 1 ? at - 1 : "hello"); };
+      const eye = $("[data-eye]"); if (eye) eye.onclick = () => { const i = $("[name=password]"), on = i.type === "password"; i.type = on ? "text" : "password"; eye.textContent = on ? "Hide" : "Show"; eye.setAttribute("aria-pressed", on); };
       onForm((x) => {
-        const bad = join ? C.badJoin(x) : !x.email.trim() || !x.password ? "Write your email and password." : ""; if (bad) return bad;
+        // Each step is checked with the rules of the whole registration, the later answers filled in for it.
+        const bad = !join ? (!x.email.trim() || !x.password ? "Write your email and password." : "") : C.badJoin({ name: v.name, college: at > 2 ? v.college : "-", year: at > 2 ? v.year : "-", email: "a@b.co", password: "fill-in-12", ...(at === 2 ? { college: "", year: "" } : {}), ...x });
+        if (bad) return bad;
+        if (join && at < 3) { hold(); to(at + 1); return ""; }
         const b = $("form .main"), was = b.textContent; b.disabled = true; b.textContent = "One moment…"; $(".err").textContent = "";
-        (join ? C.join(x) : C.enter(x.email, x.password)).then(() => { ways.v = {}; toast("Welcome, " + ((C.profile && C.profile.name) || "").split(" ")[0]); go(); }).catch((e) => { if (C.session) { go(); return; } b.disabled = false; b.textContent = was; hold(); if (/already registered/.test(C.say(e))) { C.error = C.say(e); ways.mode = "enter"; S.login(); } else $(".err").textContent = C.say(e); });
+        (join ? C.join({ ...v, ...x }) : C.enter(x.email, x.password)).then(() => { ways.v = {}; ways.at = "hello"; toast("Welcome, " + ((C.profile && C.profile.name) || "").split(" ")[0]); go(); }).catch((e) => { if (C.session) { go(); return; } b.disabled = false; b.textContent = was; hold(); if (/already registered/.test(C.say(e))) { C.error = C.say(e); to("enter"); } else $(".err").textContent = C.say(e); });
         return "";
       });
     };
     S.me = () => {
-      if (!C.on || !C.session) { S.login(); return; }
+      if (!C.on) { page("You", more()); A.install.bind(); return; }
+      if (!C.session) { S.login(); return; }
       const p = C.profile || {}, first = !p.ready;
-      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(C.session.email)}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p><form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(p.name)}"></label><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label><p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>${first ? "" : `<h2>Notifications</h2><div data-switch></div>${p.admin ? '<a class="btn" href="#news">Notices to everybody</a>' : ""}<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>`}`, first ? "" : "#home");
+      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(C.session.email)}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p><form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(p.name)}"></label><label>College<select name="college" required>${opts([["", "Choose"], ...COLLEGES.map((c) => [c, c])], p.college)}</select></label><label>Year<select name="year" required>${opts([["", "Choose"], ...YEARS.map((c) => [c, c])], p.year)}</select></label><p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>${first ? "" : `<h2>Notifications</h2><div data-switch></div>${p.admin ? '<a class="btn" href="#news">Notices to everybody</a>' : ""}<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>${more()}`}`, first ? "" : "#home"); A.install.bind();
       onForm((v) => {
         if ((v.name.match(/\p{L}/gu) || []).length < 3 || !v.college || !v.year) return "Write your full name, and choose college and year.";
         const b = $("form .main"); b.disabled = true;
@@ -106,6 +117,8 @@
       for (const b of app.querySelectorAll("[data-kind]")) b.onclick = () => { st.kind = st.kind === b.dataset.kind ? "" : b.dataset.kind; S.market(); };
       draw(); badge($("[data-n]"));
     };
+    // The newest offers, on the home screen. Nothing is shown when there are none.
+    A.fresh = async (el) => { if (!el || !live()) return; try { const r = (await C.offers({})).list.filter((o) => o.open).slice(0, 8); if (el.isConnected && r.length) el.innerHTML = `<div class="h-row"><h2>New in the market</h2><a href="#market">See all</a></div><div class="rail">${r.map((o) => card(o)).join("")}</div>`; } catch { /* shown next time */ } };
     const badge = async (el) => { if (!el || !live()) return; try { const n = await C.unread(); if (el.isConnected) { el.hidden = !n; el.textContent = n > 99 ? "99+" : n; } } catch { /* shown next time */ } };
     A.badge = badge;
 
