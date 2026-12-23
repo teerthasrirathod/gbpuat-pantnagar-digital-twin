@@ -92,21 +92,33 @@
 
   // --- Screens ---------------------------------------------------------------------------------------
   const S = {};
+  // Home: big coloured tiles for what most people come for, everything else one tap away under "More".
+  const ICON = {
+    exam: '<rect x="4" y="6" width="24" height="22" rx="4"/><path d="M4 13h24M11 3v6M21 3v6M11 21l3.5 3.5L21 18"/>', study: '<path d="M16 8c-3-2.500-7-3-12-3v20c5 0 9 .5 12 3 3-2.500 7-3 12-3V5c-5 0-9 .5-12 3zM16 8v20"/>',
+    dues: '<path d="M8 3h11l6 6v20H8zM19 3v6h6"/><path d="M12 20l3 3 6-6"/>', tuk: '<path d="M3 23V12c0-3 2-5 5-5h12l7 9v7h-3M10 23h9M14 7v9h13"/><circle cx="7" cy="24" r="3"/><circle cx="22" cy="24" r="3"/>',
+    fee: '<path d="M8 5h16M8 11h16M8 5h5c8 0 8 12 0 12H8l11 11"/>', ask: '<path d="M4 6h24v17H15l-7 6v-6H4z"/><path d="M13 12c0-4 6-4 6 0 0 2-3 2-3 4M16 19v.1"/>',
+    group: '<circle cx="11" cy="10" r="5"/><path d="M2 27c0-6 4-9 9-9s9 3 9 9M21 6c5 0 6 8 1 9M24 19c4 1 6 4 6 8"/>', phone: '<path d="M6 4h6l2 7-4 3c2 4 4 6 8 8l3-4 7 2v6c0 2-2 3-4 3C13 28 4 18 4 7c0-2 1-3 2-3z"/>',
+  };
+  const icon = (n) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+  const tile = (href, ic, t, sub, cls) => `<a class="tile ${cls}" href="${href}">${icon(ic)}<b>${t}</b><small>${esc(sub)}</small></a>`;
   S.home = () => {
-    const open = db.all("reports").filter((r) => !r.done).length, count = (l, w) => { const n = db.all(l).length; return n ? `${n} ${n === 1 ? w : w + "s"}` : ""; };
-    page("Pantnagar Campus", `<p class="dim">Made by students. Not an official university service.</p><div class="acts"><button class="btn" data-reel>▶ What is inside</button><a class="btn" href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></div>
-      <ul class="rows">${web ? link("../tuktuk/#student", "Tuk-tuk", "टुक-टुक · See who is coming", "Live trial", "g") + link("#campus", "Campus in 3D", "Walk around, or try an idea") : ""}</ul>
-      <ul class="rows">${link("#asks", "Ask Pantnagar", "पूछिए · Ask anything, small or big", "Preview", "w")}${link("#groups", "My groups", "मेरे ग्रुप · Class, department, hostel, societies", "Preview", "w")}</ul>
-      <h2>Student services</h2>
-      <ul class="rows">${EX ? link("#exams", "Exam dates", "परीक्षा · Find yours by course code", nextExam(), "g") : ""}${link("#learn", "Study for exams", "पढ़ाई · Topics, flashcards, daily pace", "New", "g")}${link("#fees", "Fees and receipts", "फीस और रसीद · Pay on the university site")}${link("#dues", "No dues", "अदेयता · Ph.D., Master's, B.Tech: apply from anywhere", "Demo", "w")}${link("#papers", "Certificates and forms", "प्रमाण पत्र · Transcript, bonafide, leave, no dues")}${link("#study", "Registration and notices", "रजिस्ट्रेशन · Calendar, holidays, scholarships")}${link("#library", "Library", "पुस्तकालय · Journals and theses")}${link("#help", "Phone numbers and help", "मदद · Hospital, anti-ragging, wardens")}</ul>
-      <h2>Tools to try</h2>
-      <ul class="rows">${link("#report", "Report a problem", "समस्या बताएं · Bins, lights, Wi-Fi, monkeys", open ? open + " open" : "", "w")}${link("#trees", "Tree tags", "पेड़ · Record a tree, print its QR", count("trees", "tree"))}${link("#food", "Food waste", "खाना · Weigh it, cook the right amount", count("meals", "meal"))}${link("#water", "Water reuse", "पानी · Estimate for one hostel")}${link("#bikes", "Shared bicycles", "साइकिल · Repair, lend, return", count("bikes", "bicycle"))}</ul>
-      <p class="dim">These tools keep what you enter on this phone only.</p>
-      <div class="acts"><a class="btn" href="#about">What is real</a><a class="btn" href="#backup">Backup</a><button class="btn" id="install" hidden>Install the app</button></div><h2>From our clubs</h2>${clubCard()}`, "");
+    const next = EX ? A.myExams(EX.rows, myCodes()).find((r) => r[2] >= today()) : null, n = next && A.daysTo(today(), next[2]);
+    page("Pantnagar Campus", `${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
+      <div class="tiles">${tile("#exams", "exam", "Exam dates", "When is mine?", "t-y")}${tile("#learn", "study", "Study", "What do I read today?", "t-g")}${tile("#dues", "dues", "No dues", "Apply from anywhere · demo", "t-c")}${web ? tile("../tuktuk/#student", "tuk", "Tuk-tuk", "Where is one? · trial", "t-b") : ""}
+        <a class="tile wide pic" href="#campus" style="background-image:linear-gradient(#0b1a1200 20%,#0b1a12d9),url(campus.jpg)"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
+        ${tile("#fees", "fee", "Fees", "Pay, get the receipt", "t-o")}${tile("#help", "phone", "Help", "Phone numbers", "t-r")}${tile("#asks", "ask", "Ask", "Anything · preview", "t-p")}${tile("#groups", "group", "My groups", "Class, hostel · preview", "t-c")}</div>
+      <div class="acts"><a class="btn" href="#more">Everything else</a><button class="btn" data-reel>▶ What is inside</button><button class="btn" id="install" hidden>Install the app</button></div>${clubCard()}
+      <p class="dim">Made by students. Not an official university service. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`, "");
     $("[data-reel]").onclick = reel;
     const b = $("#install");
     b.hidden = !installer;
     b.onclick = async () => { const i = installer; installer = null; b.hidden = true; if (i) await i.prompt(); };
+  };
+  S.more = () => {
+    const open = db.all("reports").filter((r) => !r.done).length, pill = (h, t) => `<a class="btn big" href="${h}">${t}</a>`;
+    page("Everything else", `<h2>From the university</h2><div class="pills">${pill("#papers", "Certificates and forms")}${pill("#study", "Registration and notices")}${pill("#library", "Library")}${pill("#fees", "Fees")}${pill("#help", "Phone numbers")}</div>
+      <h2>Tools to try</h2><p class="dim">What you enter stays on this phone.</p><div class="pills">${pill("#report", "Report a problem" + (open ? ` (${open})` : ""))}${pill("#trees", "Tree tags")}${pill("#food", "Food waste")}${pill("#water", "Water reuse")}${pill("#bikes", "Bicycles")}</div>
+      <h2>About</h2><div class="pills">${pill("#about", "What is real")}${pill("#backup", "Backup")}</div>`);
   };
 
   // --- Student services: the university's own pages, opened outside the app (services.js) -----------------
@@ -555,13 +567,12 @@
     const s = A.duesState(d), pg = d.prog !== "btech", NAME = { waiting: ["Waiting", "w"], clear: ["✓ Cleared", "g"], held: ["On hold", "s"] }, put = (n) => { if (!db.put("dues", n)) toast("Could not save on this phone."); again(); }, done = s.all && (!pg || d.final);
     const tabs = `<div class="tabs noprint" role="tablist"><button role="tab" aria-selected="${!desk}" data-as="">Student</button><button role="tab" aria-selected="${desk}" data-as="office">Offices</button></div>`;
     const mine = d.steps.map((x, i) => ({ ...x, i })), need = mine.filter((x) => x.state === "held"), meter = `<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${s.n}" aria-valuenow="${s.clear}"><i style="width:${(100 * s.clear) / s.n}%"></i></div>`;
-    const cert = pg ? `<li><div class="row"><span><b>Advisor's certificate</b><small>${d.final ? "Verified " + day(d.final) : "Last step, opens when every office has cleared"}</small></span><span class="tag ${d.final ? "g" : ""}">${d.final ? "✓ Done" : s.all ? "Waiting" : "Locked"}</span></div></li>` : "";
     page(d.name, `${DEMO}<p class="dim">${[A.DUES[d.prog][0], d.major, d.roll].filter(Boolean).map(esc).join(" · ")}</p>${tabs}${desk
       ? `<p class="dim">What each office would see. One tap clears it.</p><ul class="rows">${mine.map((x) => `<li><div class="row"><span><b>${esc(x.office)}</b><small>${x.told ? "Student says it is settled: " : ""}${esc(x.why)}</small></span>${x.state === "clear" ? '<span class="tag g">✓ Cleared</span>' : ""}</div><div class="acts" style="margin:0 16px 12px">${x.state === "clear" ? `<button class="btn" data-i="${x.i}" data-to="waiting">Undo</button>` : `<button class="btn" data-i="${x.i}" data-to="clear">Clear</button>${x.state === "held" ? "" : `<button class="btn" data-i="${x.i}" data-to="held">Something is due</button>`}`}</div></li>`).join("")}${pg ? `<li><div class="row"><span><b>Advisor's certificate</b><small>All offices have been asked, none is left out</small></span></div><div class="acts" style="margin:0 16px 12px"><button class="btn" data-final${s.all && !d.final ? "" : " disabled"}>${d.final ? "✓ Verified" : "Verify"}</button></div></li>` : ""}</ul>`
       : `<div class="card"><div class="big">${done ? "All clear" : `${s.clear} of ${s.n}`}</div><div>${done ? "Every office has cleared you. In this demo it is not a certificate." : s.held ? `${s.held} ${s.held === 1 ? "office needs" : "offices need"} something from you` : s.all ? "Waiting for your advisor's certificate" : "offices cleared"}</div>${meter}</div>
         ${need.length ? `<h2>What you owe</h2><ul class="rows">${need.map((x) => `<li><div class="row"><span><b>${esc(x.why)}</b><small>${esc(x.office)}</small></span>${x.told ? '<span class="tag w">Office is checking</span>' : `<button class="btn" data-told="${x.i}">Settled</button>`}</div></li>`).join("")}</ul>` : ""}
         ${s.clear || s.held ? "" : '<button class="btn main" data-run>Play the demo</button>'}
-        <h2>Offices</h2><ul class="rows">${mine.map((x) => `<li><div class="row"><span><b>${esc(x.office)}</b>${x.at ? `<small>${day(x.at)}</small>` : ""}</span><span class="tag ${NAME[x.state][1]}">${NAME[x.state][0]}</span></div></li>`).join("")}${cert}</ul>`}
+        <h2>Offices</h2><div class="offs">${mine.map((x) => `<div class="off ${x.state}"><i aria-hidden="true">${{ clear: "✓", held: "!", waiting: "…" }[x.state]}</i><b>${esc(x.office)}</b><span>${NAME[x.state][0].replace("✓ ", "")}</span></div>`).join("")}</div>${pg ? `<div class="off last ${d.final ? "clear" : "waiting"}"><i aria-hidden="true">${d.final ? "✓" : "★"}</i><b>Advisor's certificate</b><span>${d.final ? "Done" : s.all ? "Waiting" : "Opens last"}</span></div>` : ""}`}
       <div class="acts noprint">${pg ? `<a class="btn" href="#dues/form?r=${d.id}">Print filled PGS-13</a>` : ""}<button class="btn stop" data-del>Delete</button></div>`, "#dues");
     for (const b of app.querySelectorAll("[data-as]")) b.onclick = () => { duesRun++; location.hash = `#dues/${id}${b.dataset.as ? "?as=office" : ""}`; };
     for (const b of app.querySelectorAll("[data-to]")) b.onclick = () => {

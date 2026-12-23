@@ -10,5 +10,5 @@ self.addEventListener("fetch", (e) => {
   url.hash = ""; url.search = "";
   if (!FILES.some((f) => new URL(f, self.registration.scope).href === url.href)) return;
   // Network first, so an update shows at once; the saved copy when there is no connection.
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open("campus-app-" + VERSION).then((c) => c.put(url.href, copy))); } return r; }).catch(() => caches.match(url.href).then((r) => r || Response.error())));
+  e.respondWith(fetch(url.href, { cache: "no-cache" }).then((r) => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open("campus-app-" + VERSION).then((c) => c.put(url.href, copy))); } return r; }).catch(() => caches.match(url.href).then((r) => r || Response.error())));
 });
