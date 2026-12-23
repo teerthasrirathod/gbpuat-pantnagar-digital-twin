@@ -7,6 +7,8 @@ A trial app made by students. It is not an official university service.
 - `services.js` holds links to the university's own pages (fees, documents, registration, scholarships, library) and phone numbers, checked on 23 December 2026. The app opens them; it never asks for a student ID, password or card.
 - `exams.js` holds the dates of 668 course sittings from the university's final examination PDF for 2026-27, I Sem. `tools/exam_schedule.py` makes it and stops if a room's date, or a college's printed course total, does not agree. Student IDs, rooms and teachers are left out on purpose. **Make it again if the university publishes a new schedule**, and update it every semester.
 - My groups is a preview: see [groups.md](groups.md).
+- `study.js` is **Study for exams**: pasted course outlines become units and topics to tick off, with a daily pace until the exam and spaced flashcards. An outline reaches classmates inside a link, so nothing is collected centrally yet. When a teacher has checked one, add it to `OUTLINES` in `study.js`: the course then shows it to everyone and stops asking students to add it.
+- The starter flashcards are common textbook points written with AI help. **No teacher has checked them**, and they are not taken from a Pantnagar syllabus.
 
 ## The 12 ADD VALUE themes: what exists
 

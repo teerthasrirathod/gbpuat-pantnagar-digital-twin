@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "study.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -144,4 +144,34 @@ test("asks: closing needs an answer, order and search work, anonymous stores no 
   assert.deepEqual(plain(A.askList(db.all("asks"), "solved", "store").map((x) => x.title)), ["Lab coat"]);
   assert.equal(A.askList(db.all("asks"), "open", "zebra").length, 0);
   put({ title: "Secret", by: "" }); assert.equal(db.all("asks").find((x) => x.title === "Secret").by, "");
+});
+
+test("a pasted outline becomes units and topics, also when copied from a PDF with broken lines", () => {
+  const p = (s) => plain(A.parseOutline(s));
+  assert.deepEqual(p("Unit 1: Basics\nClassification, active site (shape, charge), cofactors\n\nUnit II - Kinetics\nMichaelis-Menten\nInhibition"), [
+    { name: "Unit 1: Basics", topics: ["Classification", "active site (shape, charge)", "cofactors"] }, { name: "Unit II: Kinetics", topics: ["Michaelis-Menten", "Inhibition"] }]);
+  assert.deepEqual(p("Structure of DNA, forms of\nDNA, replication in pro-\nkaryotes, repair"), [{ name: "Topics", topics: ["Structure of DNA", "forms of DNA", "replication in prokaryotes", "repair"] }]);
+  assert.equal(p("UNIT-I: Cells: membrane, nucleus UNIT-II: Genes: operon, codon").length, 2);
+  assert.deepEqual(p("  \n , "), []);
+});
+test("an outline survives a link, loses what was studied, and a broken link gives nothing", () => {
+  const o = A.clean("outlines", { id: "O-222222", code: "AGP218/BBC218", units: [{ name: "A & B", topics: ["x=1", "<b>y"] }], done: ["x=1", "gone"] });
+  assert.deepEqual(plain(o.done), ["x=1"]);
+  const back = A.readOutline(new URLSearchParams(A.outlineHash(o).split("?")[1]));
+  assert.deepEqual(plain(back), { code: "AGP218/BBC218", units: [{ name: "A & B", topics: ["x=1", "<b>y"] }] });
+  for (const q of ["", "c=BMB311&o=[", "c=BMB311&o=5", "c=<x>&o=[[\"a\",\"b\"]]"]) assert.equal(A.readOutline(new URLSearchParams(q)), null);
+});
+test("pace and cards respect the exam date", () => {
+  const o = { units: [{ name: "u", topics: ["a", "b", "c", "d", "e", "f", "g", "h"] }], done: [] };
+  assert.equal(A.pace(o, "2026-12-23", "2026-12-28").perDay, 2);
+  assert.equal(A.pace(o, "2026-12-27", "2026-12-28").perDay, 8);
+  assert.equal(A.pace(o, "2026-12-28", "2026-12-28").perDay, null);
+  assert.deepEqual(plain(A.nextCard({ box: 3 }, true, "2026-12-23", "2026-12-28")), { box: 4, due: "2026-12-27" });
+  assert.deepEqual(plain(A.nextCard({ box: 3 }, false, "2026-12-23", "2026-12-28")), { box: 0, due: "2026-12-23" });
+  assert.deepEqual(plain(A.nextCard(null, true, "2026-12-31", null)), { box: 1, due: "2027-01-01" });
+});
+test("starter decks point at real exam courses and have unique, storable cards", () => {
+  const codes = new Set(box.CAMPUS_EXAMS.rows.map((r) => r[0])), ids = new Set();
+  for (const d of A.DECKS) { for (const c of d.codes) assert.ok(codes.has(c), c); for (const c of d.cards) { assert.ok(c.q && c.a && !ids.has(c.id)); ids.add(c.id); assert.ok(A.clean("marks", { id: c.id, code: d.codes[0], box: 1, due: "2026-12-24" })); } }
+  assert.ok(box.CAMPUS_EXAMS.rows.every((r) => A.okCode(r[0])));
 });
