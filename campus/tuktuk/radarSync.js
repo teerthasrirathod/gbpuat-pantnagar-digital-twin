@@ -16,11 +16,14 @@
   TT.uid = () => { const a = crypto.getRandomValues(new Uint8Array(9)); return Array.from(a, (b) => b.toString(36).padStart(2, "0")).join(""); };
 
   TT.cleanPing = (p, inside) => (p && okId(p.id) && typeof p.lat === "number" && typeof p.lng === "number" && inside(p.lat, p.lng)
-    ? { id: p.id, tag: text(p.tag, 14) || "Tuk-tuk", name: text(p.name, 24), lat: p.lat, lng: p.lng, heading: typeof p.heading === "number" ? (num(p.heading, -360, 720, 0) + 360) % 360 : null, speed: num(p.speed, 0, 25, 0), seats: ["empty", "few", "full"].includes(p.seats) ? p.seats : "empty", ts: num(p.ts, 0, 1e14, 0), sim: p.sim === true }
+    ? { id: p.id, tag: text(p.tag, 14) || "Tuk-tuk", name: text(p.name, 24), lat: p.lat, lng: p.lng, heading: typeof p.heading === "number" ? (num(p.heading, -360, 720, 0) + 360) % 360 : null, speed: num(p.speed, 0, 25, 0), seats: ["empty", "few", "full"].includes(p.seats) ? p.seats : "empty", to: ids(p.to), ts: num(p.ts, 0, 1e14, 0), sim: p.sim === true }
     : null);
   TT.cleanWait = (p, inside) => (p && okId(p.id) && typeof p.lat === "number" && typeof p.lng === "number" && inside(p.lat, p.lng)
-    ? { id: p.id, lat: p.lat, lng: p.lng, place: text(p.place, 60) || "Campus road", dest: text(p.dest, 60), n: Math.round(num(p.n, 1, 4, 1)), left: num(p.left, 1, WAIT_MAX, WAIT_MAX), ts: num(p.ts, 0, 1e14, 0), sim: p.sim === true }
+    ? { id: p.id, lat: p.lat, lng: p.lng, place: text(p.place, 60) || "Campus road", dest: text(p.dest, 60), n: Math.round(num(p.n, 1, 4, 1)), ask: okId(p.ask) ? p.ask : "", left: num(p.left, 1, WAIT_MAX, WAIT_MAX), ts: num(p.ts, 0, 1e14, 0), sim: p.sim === true }
     : null);
+
+  // A ping's `to` lists the waiting students this driver has said yes to; a wait's `ask` is the tuk-tuk that student's phone is asking.
+  const ids = (v) => (Array.isArray(v) ? v.filter(okId).slice(0, 8) : []);
 
   // A key that must never be in a web page: Supabase service_role and secret keys can read and change everything.
   TT.isSecretKey = (key) => {

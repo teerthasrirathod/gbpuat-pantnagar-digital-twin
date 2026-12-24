@@ -139,6 +139,13 @@
     const a = (tuk.heading * Math.PI) / 180, ahead = distTo(tuk.x + Math.sin(a) * 25, tuk.z - Math.cos(a) * 25);
     return ahead <= now.d ? "toward" : "away";
   };
+  /* Which tuk-tuk to ask: the one that can be here soonest. list: { id, seats, min, dir, to, age s }; tried: id -> when it was asked.
+     One going the other way has to turn round, and one already fetching somebody comes after a free one. */
+  TT.soonest = (t) => t.min + (t.dir === "away" ? 1 : 0) + (t.to && t.to.length ? 5 : 0);
+  TT.pickTuk = (list, tried = {}, now = 0) => {
+    const free = list.filter((t) => t.min != null && t.seats !== "full" && t.age <= 30).sort((a, b) => TT.soonest(a) - TT.soonest(b) || a.d - b.d);
+    return free.find((t) => !(now - tried[t.id] < 90e3)) || free.sort((a, b) => (tried[a.id] || 0) - (tried[b.id] || 0))[0] || null;
+  };
   // Minutes to arrive, from road distance. Tuk-tuks here do 10 to 28 km/h; a parked one is assumed to do 15.
   TT.etaMin = (d, speed) => Math.max(1, Math.round(d / (speed < 0.8 ? 4.2 : Math.max(2.8, Math.min(7.8, speed))) / 60));
 
@@ -166,10 +173,18 @@
     const spawn = (i) => ({ id: "sim-" + i, tag: names[i][0], name: names[i][1], seats: seats[i], v: 4 + i * 0.5, k: big[Math.floor(((i + 0.5) / 5) * big.length)], dir: 1, s: 0 });
     const cars = names.map((_, i) => spawn(i));
     function move(c, dt) {
+      if (c.there) return;
       c.s += c.v * dt;
       while (c.s > geo.len[c.k]) {
         c.s -= geo.len[c.k];
         const v = geo.GE[c.k][c.dir > 0 ? 1 : 0];
+        if (c.goal) { // called by a student: always the road that gets closer, and stop on arrival
+          const far = (k) => { const o = geo.GE[k][geo.GE[k][0] === v ? 1 : 0]; return c.goal(geo.GN[o * 2], geo.GN[o * 2 + 1]); };
+          const best = geo.adj[v].filter((k) => geo.drivable[k]).sort((a, b) => far(a) - far(b))[0];
+          if (best == null || far(best) >= c.goal(geo.GN[v * 2], geo.GN[v * 2 + 1])) { c.s = 0; c.dir = geo.GE[c.k][0] === v ? 1 : -1; c.there = true; return; }
+          c.dir = geo.GE[best][0] === v ? 1 : -1; c.k = best;
+          continue;
+        }
         const next = geo.adj[v].filter((k) => k !== c.k && ok.has(k));
         const k = next.length ? next[Math.floor(rnd() * next.length)] : c.k;
         c.dir = geo.GE[k][0] === v ? 1 : -1;
@@ -181,9 +196,10 @@
       const [a, b] = geo.GE[c.k], p = c.dir > 0 ? a : b, q = c.dir > 0 ? b : a, t = geo.len[c.k] ? c.s / geo.len[c.k] : 0;
       const x0 = geo.GN[p * 2], z0 = geo.GN[p * 2 + 1], x1 = geo.GN[q * 2], z1 = geo.GN[q * 2 + 1];
       const [lat, lng] = geo.toLL(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t);
-      return { lat, lng, heading: geo.headingOf(x0, z0, x1, z1), speed: c.v };
+      return { lat, lng, heading: geo.headingOf(x0, z0, x1, z1), speed: c.there ? 0 : c.v };
     }
     let timer = 0, last = 0;
+    const this_ = { ask: "" };
     const waits = [["Tagore Bhawan", 2, "Library"], ["CBSH", 1, "Chotti Market"], ["Hospital", 3, "Nagla"]].map(([at, n, dest], i) => {
       const p = geo.popular.find((q) => q.label === at) || geo.places[i], r = geo.nearestRoad(p.x, p.z, 300) || p, [lat, lng] = geo.toLL(r.x, r.z);
       return { id: "simw-" + i, lat, lng, place: p.name, dest, n };
@@ -191,12 +207,25 @@
     function tick() {
       const now = Date.now(), dt = Math.min(3, (now - last) / 1000);
       last = now;
-      for (const c of cars) { move(c, dt); emit("ping", { id: c.id, tag: c.tag, name: c.name, seats: c.seats, ...fix(c), ts: now, sim: true }); }
-      for (const w of waits) emit("wait", { ...w, ts: now, left: 600, sim: true });
+      for (const c of cars) { move(c, dt); emit("ping", { id: c.id, tag: c.tag, name: c.name, seats: c.seats, to: c.to || [], ...fix(c), ts: now, sim: true }); }
+      for (const w of waits) emit("wait", { ...w, ask: w === waits[0] ? this_.ask : "", ts: now, left: 600, sim: true });
     }
     return {
+      // Which driver the first made-up student is asking, and a made-up driver saying yes (or, with no id, stopping).
+      set ask(id) { this_.ask = id; },
+      come(id, waitId, x, z) {
+        for (const c of cars) {
+          const on = c.id === id;
+          c.there = false; c.to = on ? [waitId] : []; c.goal = on ? geo.distancesFrom(x, z) : null;
+          if (!on) continue;
+          c.seats = c.seats === "full" ? "few" : c.seats;
+          const [a, b] = geo.GE[c.k], ahead = c.dir > 0 ? b : a, behind = c.dir > 0 ? a : b;
+          if (c.goal(geo.GN[behind * 2], geo.GN[behind * 2 + 1]) < c.goal(geo.GN[ahead * 2], geo.GN[ahead * 2 + 1])) { c.dir = -c.dir; c.s = geo.len[c.k] - c.s; }
+        }
+      },
       start() { if (timer) return; last = Date.now(); timer = setInterval(tick, 1000); tick(); },
       stop() { clearInterval(timer); timer = 0; for (const c of cars) emit("off", { id: c.id }); for (const w of waits) emit("cancel", { id: w.id }); },
+      step(dt) { for (const c of cars) move(c, dt); },
       get on() { return !!timer; },
       // A made-up drive for trying the driver screen away from campus.
       driver() { const c = { ...spawn(2), k: big[Math.floor(big.length * 0.33)], v: 5 }; let t = Date.now(); return () => { const now = Date.now(); move(c, Math.min(5, (now - t) / 1000)); t = now; return fix(c); }; },

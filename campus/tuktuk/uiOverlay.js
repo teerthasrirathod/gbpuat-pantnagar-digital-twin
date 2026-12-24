@@ -11,7 +11,9 @@
   };
 
   const SEATS = { empty: ["Empty", "खाली"], few: ["1–2 left", "1–2 सीट"], full: ["Full", "फुल"] };
-  const TUK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5V9.6C3 7 5 5.5 7.6 5.5h6.9c1 0 1.8.5 2.3 1.3l2.9 5.2c.8.3 1.3 1 1.3 1.9v2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 11.8h15.8M12.4 5.8v6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.3" cy="17.4" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="17.4" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 17.4h5.3" stroke="currentColor" stroke-width="1.8"/></svg>';
+  // Seen from above with the front wheel at the top, so it can be turned the way it is going.
+  const TOP = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20.5 2.5h7v7h-7zM5 29h6v12H5zM37 29h6v12h-6z" fill="#12142e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 7h8c2 0 3 1 4 2.5l5.5 9c.4.7.5 1.3.5 2V42c0 2-1.5 3.5-3.5 3.5h-21C11.5 45.5 10 44 10 42V20.5c0-.7.1-1.3.5-2l5.5-9C17 8 18 7 20 7z" fill="#2148c7" stroke="#fff" stroke-width="2.5"/><path d="M17.5 11.5h13l4 7h-21z" fill="#cfe6ff"/><rect x="13" y="20.5" width="22" height="22" rx="2.5" fill="#ffc83d"/><path d="M13 27.8h22M13 35.2h22" stroke="#12142e" stroke-opacity=".3" stroke-width="1.6"/></svg>';
+  const kmh = (v) => (v < 0.8 ? "Stopped" : v > 14 ? "Moving" : /* faster than 50 km/h is a GPS jump, not a tuk-tuk */ Math.max(3, Math.round(v * 3.6)) + " km/h");
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const AIM = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke-linecap="round"/></svg>';
 
@@ -19,6 +21,7 @@
   .tt { --t-bg:#fff; --t-ink:#12142e; --t-dim:#575b78; --t-line:#d3d8e6; --t-soft:#e8ecf6; --t-go:#0c6b43; --t-warn:#a14400; --t-stop:#b8251c; --t-me:#2148c7;
     position:fixed; inset:0; z-index:20; pointer-events:none; overflow:hidden; color:var(--t-ink); font:450 17px/1.36 Anek,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif; }
   @media (prefers-color-scheme: dark) { .tt { --t-bg:#14173a; --t-ink:#f1f2ff; --t-dim:#a5aacb; --t-line:#2f3360; --t-soft:#22264f; --t-go:#23905c; --t-warn:#c2660f; --t-stop:#d2453a; --t-me:#8fa9ff; } }
+  .tt-marks { position:absolute; inset:0; z-index:0; isolation:isolate; }
   .tt[hidden], .tt [hidden] { display:none !important; }
   .tt * { box-sizing:border-box; }
   .tt button, .tt input { font:inherit; color:inherit; }
@@ -88,7 +91,13 @@
   .tt-big { border-radius:99px; min-height:64px; font-size:21px !important; } .tt-big:not(.off) { background:#ffc83d; color:#17152e !important; } .tt[data-role=driver] .tt-big { border-radius:30px; }
   .tt-list b { font-size:19px; line-height:1.15; font-weight:640; } .tt-list .r { font-size:24px; font-weight:780; line-height:1.1; } .tt-list small { font-size:15.5px; } .tt-list button { min-height:70px; }
   .tt-act button { border:0; border-radius:99px; background:var(--t-soft); min-height:50px; } .tt input { border:0; border-radius:16px; min-height:56px; background:var(--t-soft); } .tt-seats button { border-radius:24px; }
-  .tt-aim { background:#ffc83d; color:#17152e !important; width:calc(56px*var(--z,1)); height:calc(56px*var(--z,1)); } .tt-toast { background:var(--t-ink); color:var(--t-bg); border-radius:20px; padding:12px 18px; } .tt-toast a { color:inherit; } .tt-tip { border-radius:30px; padding:9px 9px 9px 20px; } .tt-mk .tag { background:#12142ee6; border-radius:99px; padding:3px 10px; font-size:13px; }`;
+  .tt-aim { background:#ffc83d; color:#17152e !important; width:calc(56px*var(--z,1)); height:calc(56px*var(--z,1)); } .tt-toast { background:var(--t-ink); color:var(--t-bg); border-radius:20px; padding:12px 18px; } .tt-toast a { color:inherit; } .tt-tip { border-radius:30px; padding:9px 9px 9px 20px; } .tt-mk .tag { background:#12142ee6; border-radius:99px; padding:3px 10px; font-size:13px; }
+  .tt-mk.tuk { width:56px; height:56px; margin:-28px 0 0 -28px; z-index:1; } .tt-mk.tuk .arr { display:none; } .tt-mk.tuk .ball { inset:0; border:0; background:none; box-shadow:none; border-radius:0; } .tt-mk.tuk .ball svg { width:52px; height:52px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+  .tt-mk.tuk .tag { top:56px; display:flex; align-items:center; gap:6px; font-size:14px; font-variant-numeric:tabular-nums; } .tt-mk.tuk .tag::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--c); box-shadow:0 0 0 1.500px #fff; }
+  .tt-mk.sel.tuk .ball, .tt-mk.mine .ball { box-shadow:none; } .tt-mk.mine { z-index:2; } .tt-mk.mine .tag { background:#ffc83d; color:#17152e; }
+  .tt-mk.mine::before { content:""; position:absolute; inset:-5px; border-radius:50%; background:#ffc83d66; animation:tt-pulse 1.8s ease-out infinite; } @keyframes tt-pulse { from { transform:scale(.6); opacity:1; } to { transform:scale(1.35); opacity:0; } } @media (prefers-reduced-motion:reduce) { .tt-mk.mine::before { animation:none; } }
+  .tt-eta { display:grid; grid-template-columns:1fr auto; gap:0 12px; align-items:center; background:var(--t-soft); border-radius:22px; padding:12px 16px; margin:12px 0 0; } .tt-eta b { font-size:19px; font-weight:680; line-height:1.15; } .tt-eta small { display:block; color:var(--t-dim); font-size:15.500px; } .tt-eta strong { font-size:30px; font-weight:780; font-stretch:112%; letter-spacing:-.02em; line-height:1; white-space:nowrap; } .tt-eta.yes { background:#ffc83d; color:#17152e; } .tt-eta.yes small { color:#4a3c10; }
+  .tt-ask { background:#ffc83d; color:#17152e; border-radius:28px; padding:14px 16px 16px; margin:0 0 12px; } .tt-ask p { margin:0; font-weight:640; } .tt-ask h3 { margin:2px 0 0; font-size:25px; line-height:1.1; font-weight:780; } .tt .tt-ask button { width:100%; min-height:70px; margin-top:12px; border:0; border-radius:24px; background:#12142e; color:#fff; font-size:23px; font-weight:740; line-height:1.15; } .tt .tt-ask button small { display:block; font-size:15px; font-weight:600; } .tt .tt-ask.go { background:var(--t-soft); color:var(--t-ink); } .tt .tt-ask.go button { min-height:50px; font-size:17px; background:none; color:var(--t-stop); box-shadow:inset 0 0 0 2px var(--t-stop); }`;
 
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
   const setText = (n, s) => { if (n.textContent !== s) n.textContent = s; };
@@ -97,8 +106,11 @@
   const metres = (d) => (d < 950 ? Math.max(10, Math.round(d / 10) * 10) + " m" : (d / 1000).toFixed(1) + " km");
   const buzz = (p) => { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(p); };
 
+  let tone = null;
+  const beep = () => { try { tone = tone || new AudioContext(); const t = tone.currentTime; for (const [i, f] of [660, 880, 660, 880].entries()) { const o = tone.createOscillator(), g = tone.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.25, t + i * 0.22); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.22 + 0.2); o.connect(g).connect(tone.destination); o.start(t + i * 0.22); o.stop(t + i * 0.22 + 0.21); } } catch { /* no sound on this phone */ } };
+
   TT.createUI = ({ map, configUrl, onClose = null }) => {
-    const geo = map.geo, S = { role: "", open: false, demo: false, filter: "all", me: null, wait: null, duty: false, seats: "empty", fix: null, sel: "", net: "idle" };
+    const geo = map.geo, S = { role: "", open: false, demo: false, filter: "all", me: null, wait: null, duty: false, to: [], seats: "empty", fix: null, sel: "", net: "idle" };
     if (!document.getElementById("tt-css")) { const st = document.createElement("style"); st.id = "tt-css"; st.textContent = CSS; document.head.append(st); }
     const web = /^http/.test(location.protocol);
     const root = el(`<div class="tt" hidden>
@@ -129,7 +141,9 @@
       onHello() { if (S.wait) setTimeout(sendWait, Math.random() * 1200); },
       onChange(ev, id, item, old) {
         if (ev === "ping") track(item, old);
-        if (ev === "wait" && !old && S.role === "driver" && S.duty) buzz(250);
+        if (ev === "wait" && S.role === "driver" && S.duty) {
+          if (item.ask === carId && (!old || old.ask !== carId) && !S.to.includes(id) && S.seats !== "full") { buzz([300, 120, 300, 120, 300]); beep(); } else if (!old) buzz(250);
+        }
         paint();
       },
     });
@@ -166,7 +180,10 @@
       // Glide to the new point over about the time between two pings; jump if it is far (first fix, or signal was lost).
       const far = Math.hypot(at[0] - t.x, at[1] - t.z) > 250;
       Object.assign(m, { from: far ? [t.x, t.z] : at, to: [t.x, t.z], t0: now, ms: old ? Math.max(300, Math.min(5500, t.rx - old.rx)) : 1 });
+      // Time to arrive goes by its usual moving speed, so one slow turn or stop does not double it.
+      if (t.speed > 1.5 && t.speed < 14) m.v = m.v ? m.v * 0.8 + t.speed * 0.2 : t.speed;
       motion.set(t.id, m);
+      if (S.wait && t.to.includes(S.wait.id) && !map.userMoved()) both(t);
       const d = refDistances();
       if (d && S.role === "student") { m.hist.push({ t: t.rx, d: d(t.x, t.z) }); while (m.hist.length > 2 && t.rx - m.hist[0].t > 25e3) m.hist.shift(); }
     }
@@ -176,14 +193,41 @@
       if (!d || !m) return { ...t, d: null, dir: null, min: null };
       if (!m.hist.length) m.hist.push({ t: t.rx, d: d(t.x, t.z) });
       const dist = m.hist[m.hist.length - 1].d, dir = dist < 25 ? "here" : TT.direction(m.hist, t, d);
-      return { ...t, d: dist, dir, min: TT.etaMin(dist, t.speed) };
+      return { ...t, d: dist, dir, min: TT.etaMin(dist, m.v || 0) };
     }
     function shownTuks() {
       const all = [...sync.tuks.values()].map(describe);
       const list = S.filter === "seats" ? all.filter((t) => t.seats !== "full") : S.filter === "near" ? all.filter((t) => t.dir === "toward" || t.dir === "here") : all;
-      const rank = (t) => (t.dir === "here" ? 0 : t.dir === "toward" ? 1 : t.dir === "stopped" ? 2 : 3) + (t.seats === "full" ? 4 : 0);
-      return list.sort((a, b) => (a.d == null ? a.tag.localeCompare(b.tag) : rank(a) - rank(b) || a.d - b.d));
+      // Soonest first; full ones and ones that have gone quiet go last, and the one coming for you is always on top.
+      const now = Date.now(), rank = (t) => (S.wait && t.to.includes(S.wait.id) ? 0 : t.seats === "full" || now - t.rx > TT.FADE ? 2 : 1);
+      return list.sort((a, b) => (a.d == null ? a.tag.localeCompare(b.tag) : rank(a) - rank(b) || TT.soonest(a) - TT.soonest(b) || a.d - b.d));
     }
+    // Shows the student and the tuk-tuk coming for them together.
+    function both(t) { const w = S.wait; map.focus({ x: (t.x + w.x) / 2, z: (t.z + w.z) / 2, dist: Math.max(550, Math.hypot(t.x - w.x, t.z - w.z) * 4.4) }); }
+
+    // --- Asking the nearest tuk-tuk --------------------------------------------------------
+    // The student's phone asks one tuk-tuk at a time, the soonest first, and moves to the next if there is no answer in 25 s.
+    const ASK_MS = 25e3;
+    const coming = () => { const now = Date.now(); let best = null; if (S.wait) for (const t of sync.tuks.values()) if (t.to.includes(S.wait.id) && now - t.rx < TT.DROP) { const d = describe(t); if (!best || d.min < best.min) best = d; } return best; };
+    function askNearest() {
+      const w = S.wait;
+      if (!w) return;
+      const now = Date.now(), yes = coming(), list = [...sync.tuks.values()].map((t) => ({ ...describe(t), age: (now - t.rx) / 1000 }));
+      w.tried = w.tried || {};
+      let next;
+      if (yes) next = yes.id;
+      else {
+        const cur = list.find((t) => t.id === w.ask);
+        if (cur && w.yes !== w.ask && cur.seats !== "full" && cur.age <= 30 && now - w.askAt < ASK_MS) return;
+        if (w.ask && w.askAt) w.tried[w.ask] = now;
+        w.yes = "";
+        const t = TT.pickTuk(list, w.tried, now);
+        next = t ? t.id : "";
+      }
+      if (S.demo && next && !yes) { const id = next, wid = w.id; setTimeout(() => { if (S.demo && S.wait && S.wait.id === wid) sim.come(id, wid, S.wait.x, S.wait.z); }, 2500); }
+      if (next !== w.ask) { w.ask = next; w.askAt = now; saveWait(); sendWait(); } else w.askAt = now;
+    }
+    function goTo(list) { S.to = list; ping(true); paint(); }
 
     // --- Markers --------------------------------------------------------------------------
     const marks = new Map();
@@ -207,24 +251,25 @@
         m.n.style.display = p ? "" : "none";
         if (!p) return;
         m.n.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
-        const arr = m.n.firstChild;
+        const car = m.cls.startsWith("tuk"), arr = m.n.children[car ? 1 : 0];
+        if (car && heading == null) return;
         arr.style.display = heading == null ? "none" : "";
         if (heading == null) return;
         const a = (heading * Math.PI) / 180, q = map.project(x + Math.sin(a) * 12, z - Math.cos(a) * 12);
-        if (q) arr.style.transform = `rotate(${Math.atan2(q[0] - p[0], -(q[1] - p[1]))}rad)`;
+        if (q) arr.style.transform = `rotate(${Math.atan2(q[0] - p[0], -(q[1] - p[1]))}rad)${car ? " scale(var(--z,1))" : ""}`;
       };
       if (S.role === "student") {
         for (const t of visible) {
           const live = sync.tuks.get(t.id), mo = motion.get(t.id);
           if (!live || !mo) continue;
-          const m = mark("t" + t.id, `s-${live.seats}${wall - live.rx > TT.FADE ? " old" : ""}${S.sel === t.id ? " sel" : ""}`, TUK, () => select(t.id)), [x, z] = where(mo, now);
-          setText(m.n.lastChild, `${live.tag} · ${SEATS[live.seats][0]}`);
+          const m = mark("t" + t.id, `tuk${S.wait && live.to.includes(S.wait.id) ? " mine" : ""} s-${live.seats}${wall - live.rx > TT.FADE ? " old" : ""}${S.sel === t.id ? " sel" : ""}`, TOP, () => select(t.id)), [x, z] = where(mo, now);
+          setText(m.n.lastChild, `${S.sel === t.id ? live.tag + " · " : ""}${wall - live.rx > TT.FADE ? "No signal" : kmh(live.speed)}`);
           put(m, x, z, live.heading);
         }
         if (S.wait) { const m = mark("wait", "pin me car", ""); setText(m.n.children[1], String(S.wait.n)); setText(m.n.lastChild, "You are waiting"); put(m, S.wait.x, S.wait.z, null); } else if (S.me) { const m = mark("me", "me", ""); setText(m.n.lastChild, "You"); put(m, S.me.x, S.me.z, null); }
       } else {
         for (const g of groups) { const m = mark("g" + g.id, "pin" + (S.sel === g.id ? " sel" : ""), "", () => select(g.id)); setText(m.n.children[1], String(g.n)); setText(m.n.lastChild, g.place); put(m, g.x, g.z, null); }
-        if (S.fix) { const m = mark("car", "me car", TUK); setText(m.n.lastChild, "आप / You"); put(m, S.fix.x, S.fix.z, S.fix.heading); }
+        if (S.fix) { const m = mark("car", "tuk s-" + S.seats, TOP); setText(m.n.lastChild, "आप / You · " + kmh(S.fix.speed)); put(m, S.fix.x, S.fix.z, S.fix.heading); }
       }
       for (const [id, m] of marks) if (!m.used) { m.n.remove(); marks.delete(id); }
     }
@@ -267,14 +312,15 @@
       const w = S.wait;
       if (!w) return;
       const [lat, lng] = geo.toLL(w.x, w.z);
-      sync.send(sync.CH_WAIT, "wait", { id: w.id, lat, lng, place: w.place, dest: w.dest, n: w.n, left: Math.max(1, Math.round((w.exp - Date.now()) / 1000)), ts: Date.now(), sim: S.demo }, S.demo);
+      sync.send(sync.CH_WAIT, "wait", { id: w.id, lat, lng, place: w.place, dest: w.dest, n: w.n, ask: w.ask || "", left: Math.max(1, Math.round((w.exp - Date.now()) / 1000)), ts: Date.now(), sim: S.demo }, S.demo);
       w.sent = Date.now();
     }
     // The pin goes on the nearest road, not the exact spot: enough for a driver, and it does not give away a room or a doorway.
     function startWait(x, z, name) {
       const r = geo.nearestRoad(x, z, 300, true) || { x, z }, old = S.wait;
       S.wait = { id: old ? old.id : TT.uid(), x: r.x, z: r.z, place: name || geo.placeName(x, z), dest: old ? old.dest : "", n: old ? old.n : 1, exp: old ? old.exp : Date.now() + WAIT_MS };
-      saveWait(); build(); channels(); sendWait();
+      if (S.demo) sim.come("");
+      saveWait(); build(); channels(); sendWait(); askNearest();
       look(S.wait, 1100);
     }
     const saveWait = () => tab.set("wait", S.wait && !S.demo ? S.wait : null);
@@ -282,6 +328,7 @@
       if (!S.wait) return;
       sync.send(sync.CH_WAIT, "cancel", { id: S.wait.id }, S.demo);
       const { x, z } = S.wait;
+      if (S.demo) sim.come("");
       S.wait = null; S.me = S.me || { x, z };
       saveWait(); channels(); build();
       if (msg) toast(msg);
@@ -349,9 +396,10 @@
       if (!S.duty || !S.fix) return;
       const f = S.fix, now = Date.now(), l = lastSent;
       if (now - f.t > 60e3) return;
+      if (now - f.t > 8e3) f.speed = 0; // many phones report nothing at all while standing still
       if (!force && l) { const age = now - l.t; if (age < 4900 || (age < 11900 && Math.hypot(f.x - l.x, f.z - l.z) < 8)) return; }
       lastSent = { t: now, x: f.x, z: f.z };
-      sync.send(sync.CH_TUK, "ping", { id: carId, tag: S.tag, name: S.name, lat: +f.lat.toFixed(6), lng: +f.lng.toFixed(6), heading: f.heading == null ? null : Math.round(f.heading), speed: +f.speed.toFixed(1), seats: S.seats, ts: now, sim: S.demo }, S.demo);
+      sync.send(sync.CH_TUK, "ping", { id: carId, tag: S.tag, name: S.name, lat: +f.lat.toFixed(6), lng: +f.lng.toFixed(6), heading: f.heading == null ? null : Math.round(f.heading), speed: +f.speed.toFixed(1), seats: S.seats, to: S.to, ts: now, sim: S.demo }, S.demo);
     }
     function duty(on) {
       if (on) {
@@ -360,7 +408,7 @@
         S.tag = tag; S.name = f.name.value.trim().slice(0, 24);
         kept.set("tag", S.tag); kept.set("name", S.name);
         if (!S.demo && !navigator.geolocation) { toast("इस फ़ोन में GPS नहीं / This browser has no GPS"); return; }
-        S.duty = true; S.fix = null; S.gpsMsg = ""; trail = lastSent = null;
+        S.duty = true; S.to = []; S.fix = null; S.gpsMsg = ""; trail = lastSent = null;
         channels();
         if (S.demo) simDrive = sim.driver();
         else {
@@ -373,7 +421,7 @@
         if (watchId != null) navigator.geolocation.clearWatch(watchId);
         watchId = simDrive = null;
         sync.send(sync.CH_TUK, "off", { id: carId }, S.demo);
-        S.duty = false; S.fix = null;
+        S.duty = false; S.to = []; S.fix = null;
         channels(); keepAwake(false);
       }
       build();
@@ -407,7 +455,7 @@
       const foot = `<p class="tt-note tt-more"><button data-a="demo">${S.demo ? "Stop the demo" : "Try the demo"}</button> &nbsp;·&nbsp; <button data-a="role">${S.role === "student" ? "ड्राइवर? / Driver?" : "Student?"}</button></p>`;
       if (S.role === "student") {
         inner.innerHTML = (S.wait
-          ? `<div class="tt-wait"><div class="row"><h2></h2><time></time></div><div class="tt-more"><div class="tt-h">Going to</div><div class="tt-chips" data-g="dest"></div><div class="tt-h">How many of you?</div><div class="tt-chips tt-num" data-g="n"></div></div><div class="tt-act"><button data-a="move">Change place</button><button class="stop" data-a="cancel">Cancel</button></div></div>`
+          ? `<div class="tt-wait"><div class="row"><h2></h2><time></time></div><div class="tt-eta" role="status"><span><b></b><small></small></span><strong></strong></div><div class="tt-more"><div class="tt-h">Going to</div><div class="tt-chips" data-g="dest"></div><div class="tt-h">How many of you?</div><div class="tt-chips tt-num" data-g="n"></div></div><div class="tt-act"><button data-a="move">Change place</button><button class="stop" data-a="cancel">Cancel</button></div></div>`
           : `<button class="tt-big" data-a="wait">I'm waiting here</button>`) + `<ul class="tt-list" aria-label="Tuk-tuks"></ul><p class="tt-note" data-n></p>${foot}`;
         if (S.wait) {
           const w = S.wait, labels = geo.popular.map((p) => p.label), chip = (t, on, fn) => { const b = document.createElement("button"); b.textContent = t; b.setAttribute("aria-pressed", on); b.onclick = fn; return b; };
@@ -417,7 +465,7 @@
           inner.querySelector("[data-g=n]").append(...[1, 2, 3, 4].map((n) => chip(String(n), w.n === n, () => { w.n = n; saveWait(); sendWait(); build(); })));
         }
       } else if (S.duty) {
-        inner.innerHTML = `<p class="tt-gps"><span></span><span></span></p><div class="tt-seats">${Object.entries(SEATS).map(([k, [en, hi]]) => `<button class="s-${k}" data-s="${k}" aria-pressed="${S.seats === k}">${hi}<small>${en}</small></button>`).join("")}</div>
+        inner.innerHTML = `<p class="tt-gps"><span></span><span></span></p><div class="tt-ask" hidden><p></p><h3></h3><button></button></div><div class="tt-seats">${Object.entries(SEATS).map(([k, [en, hi]]) => `<button class="s-${k}" data-s="${k}" aria-pressed="${S.seats === k}">${hi}<small>${en}</small></button>`).join("")}</div>
           <div class="tt-more"><div class="tt-h"></div><ul class="tt-list" aria-label="Waiting students"></ul></div><button class="tt-big off" data-a="off">ड्यूटी बंद करें <small>Go OFF DUTY</small></button>`;
       } else {
         inner.innerHTML = `<form class="tt-form" onsubmit="return false"><label>ऑटो नंबर / Auto number<input name="tag" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="UK06 TA 1234"></label><label>नाम / Name<input name="name" maxlength="24" autocomplete="off"></label><button type="button" class="tt-big" data-a="on">ड्यूटी चालू करें <small>Go ON DUTY</small></button></form>
@@ -461,8 +509,9 @@
           p.dot.className = "dot s-" + t.seats;
           setText(p.title, t.tag + (t.name ? " · " + t.name : ""));
           p.sub.className = (t.dir === "toward" || t.dir === "here") && age <= 30 ? "toward" : "";
-          setText(p.sub, age > 30 ? `Last seen ${age} s ago` : t.d == null ? "Near " + geo.placeName(t.x, t.z).replace(/^Campus road$/, "the campus roads") : `${DIR[t.dir]}${t.dir === "here" ? "" : " · " + metres(t.d)}`);
-          setText(p.r1, t.d == null || age > 30 ? "" : t.dir === "here" ? "Now" : t.dir === "away" ? "" : t.min + " min");
+          const first = t === visible[0] && t.d != null && t.seats !== "full" && age <= 30 && !(S.wait && t.to.includes(S.wait.id));
+          setText(p.sub, age > 30 ? `Last seen ${age} s ago` : t.d == null ? "Near " + geo.placeName(t.x, t.z).replace(/^Campus road$/, "the campus roads") : `${first ? "Nearest · " : ""}${t.dir === "here" ? DIR.here : metres(t.d) + " · " + (t.speed < 0.8 ? "Not moving" : kmh(t.speed) + (t.dir === "stopped" ? "" : " · " + DIR[t.dir].toLowerCase()))}`);
+          setText(p.r1, t.d == null || age > 30 ? "" : t.dir === "here" ? "Now" : t.min + " min");
           setText(p.r2, SEATS[t.seats][0]);
         });
         const note = inner.querySelector("[data-n]"), some = sync.tuks.size;
@@ -471,7 +520,16 @@
         if (S.wait) {
           const left = Math.max(0, Math.round((S.wait.exp - now) / 1000));
           setText(inner.querySelector("time"), `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
-          const near = visible.find((t) => t.dir === "toward" && t.seats !== "full" && t.d < 350);
+          const yes = coming(), t = yes || (S.wait.ask && sync.tuks.has(S.wait.ask) ? describe(sync.tuks.get(S.wait.ask)) : null), box = inner.querySelector(".tt-eta"), here = yes && yes.d != null && yes.d < 60;
+          const to = S.wait.dest && geo.places.find((p) => p.name === S.wait.dest || (geo.popular.find((o) => o.label === S.wait.dest) || {}).name === p.name), d = refDistances();
+          const ride = to && d && t && t.min != null ? t.min + TT.etaMin(d(to.x, to.z), 0) : 0;
+          box.classList.toggle("yes", !!yes);
+          setText(box.querySelector("b"), here ? `${yes.tag} is here` : yes ? `${yes.tag} is coming` : t ? `Asking the nearest: ${t.tag}` : "No free tuk-tuk right now");
+          setText(box.querySelector("small"), !t ? "Your pin stays up. The next one to come on duty is asked." : [here ? "" : t.d == null ? "" : metres(t.d), here ? "" : kmh(t.speed), ride ? `${S.wait.dest} in about ${ride} min` : ""].filter(Boolean).join(" · "));
+          setText(box.querySelector("strong"), !t || t.min == null ? "" : here ? "Now" : t.min + " min");
+          setText(inner.querySelector("[data-a=cancel]"), here ? "I got in" : "Cancel");
+          if (yes && S.wait.yes !== yes.id) { S.wait.yes = yes.id; buzz([200, 100, 200]); both(yes); }
+          const near = yes && yes.d < 350 ? yes : null;
           if (near && alerted !== near.id) { alerted = near.id; buzz([200, 100, 200]); }
         }
       } else {
@@ -483,6 +541,16 @@
           a.parentNode.classList.toggle("bad", !!msg);
           setText(a, msg || (S.demo ? "डेमो / Demo" : S.net === "live" ? "छात्रों को दिख रहे हैं / Visible to students" : S.net === "offline" ? "इंटरनेट नहीं / No internet" : S.net === "local" ? "लाइव चालू नहीं / Not live yet" : "जुड़ रहे हैं… / Connecting…"));
           setText(b, S.tag);
+          const ask = inner.querySelector(".tt-ask"), mine = groups.find((g) => g.items.some((w) => S.to.includes(w.id))), want = S.seats === "full" ? null : groups.find((g) => g.items.some((w) => w.ask === carId)), g = mine || want;
+          ask.hidden = !g;
+          if (g) {
+            ask.classList.toggle("go", !!mine);
+            setText(ask.querySelector("p"), mine ? "आप यहाँ जा रहे हैं / You are going to" : "सबसे पास आप हैं / You are the nearest");
+            setText(ask.querySelector("h3"), `${g.place} · ${g.n} छात्र${g.d == null ? "" : " · " + metres(g.d)}`);
+            const btn = ask.querySelector("button"), label = mine ? "नहीं जा सकता / Can't go" : "मैं आ रहा हूँ<small>I'm coming</small>";
+            if (btn.dataset.h !== label) { btn.dataset.h = label; btn.innerHTML = label; }
+            btn.onclick = () => goTo(mine ? [] : g.items.map((w) => w.id));
+          }
           setText(inner.querySelector(".tt-h"), groups.length ? `इंतज़ार में छात्र / Waiting students: ${groups.reduce((n, g) => n + g.n, 0)}` : "अभी कोई इंतज़ार में नहीं / No one is waiting now");
           rows(inner.querySelector(".tt-list"), groups, row, (li, g) => {
             const p = parts(li);
@@ -502,6 +570,7 @@
       const wide = innerWidth > 700;
       map.setPadding(wide ? 0 : $(".tt-top").offsetHeight + 10, wide ? 0 : h + 10);
       $(".tt-aim").style.bottom = `calc(${wide ? 24 : h + 22}px + env(safe-area-inset-bottom,0px))`;
+      if (S.role === "driver" && S.fix && !map.userMoved()) map.focus({ x: S.fix.x, z: S.fix.z });
       $(".tt-osm").style.bottom = `calc(${h + 14}px + env(safe-area-inset-bottom,0px))`;
     }
     addEventListener("resize", () => { sheetH = -1; if (S.open) layout(); });
@@ -510,6 +579,8 @@
     setInterval(() => {
       if (!S.open && !S.wait) return;
       if (S.wait) { if (Date.now() >= S.wait.exp) endWait("Your 10 minutes are up. Tap “I'm waiting here” again if you still need a ride."); else if (Date.now() - S.wait.sent > 30e3) sendWait(); }
+      askNearest();
+      if (S.to.length) { const left = S.to.filter((id) => sync.waits.has(id)); if (left.length !== S.to.length) goTo(left); }
       if (S.duty) { if (simDrive) { const f = simDrive(); onFix(f.lat, f.lng, f.speed, f.heading, 5); } else ping(false); }
       paint();
     }, 1000);
@@ -529,6 +600,7 @@
       if (S.duty) duty(false);
       S.demo = on;
       S.sel = "";
+      sim.ask = on && S.role === "driver" ? carId : ""; sim.come("");
       if (on) { sim.start(); look({ x: -330, z: -250 }, 2300); } else sim.stop();
       build();
     }

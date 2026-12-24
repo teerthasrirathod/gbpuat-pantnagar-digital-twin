@@ -45,6 +45,25 @@ test("road distance is at least the straight line, symmetric, and finite in the 
     if (a.kind === "hostel" && b.kind === "hostel") assert.ok(Math.abs(d - e) < 400);
   }
 });
+test("the soonest free tuk-tuk is asked first, then the next one", () => {
+  const t = (id, min, o = {}) => ({ id, min, d: min * 250, seats: "empty", dir: "stopped", to: [], age: 3, ...o });
+  const list = [t("far", 9), t("full", 1, { seats: "full" }), t("quiet", 1, { age: 50 }), t("busy", 2, { to: ["w9"] }), t("near", 3), t("away", 3, { dir: "away" })];
+  const pick = (tried) => TT.pickTuk(list.slice(), tried, 1e6);
+  assert.equal(pick({}).id, "near");
+  assert.equal(pick({ near: 1e6 - 1000 }).id, "away");
+  assert.equal(pick({ near: 1e6 - 95e3 }).id, "near");
+  assert.equal(pick({ near: 1e6 - 3, away: 1e6 - 9, busy: 1e6 - 2, far: 1e6 - 1 }).id, "away");
+  assert.equal(TT.pickTuk([list[1], list[2]], {}, 1e6), null);
+});
+test("a made-up tuk-tuk that says yes really arrives", () => {
+  let last = {};
+  const sim = TT.createSim(geo, (ev, p) => { if (ev === "ping") last[p.id] = p; }), at = geo.popular.find((p) => p.label === "Library"), r = geo.nearestRoad(at.x, at.z, 300, true);
+  sim.come("sim-1", "wait-1", r.x, r.z);
+  const c = sim.cars[1], d0 = c.goal(...[geo.GN[geo.GE[c.k][0] * 2], geo.GN[geo.GE[c.k][0] * 2 + 1]]);
+  for (let i = 0; i < 900 && !c.there; i++) sim.step(1);
+  const v = geo.GE[c.k][c.dir > 0 ? 0 : 1];
+  assert.ok(c.there && c.goal(geo.GN[v * 2], geo.GN[v * 2 + 1]) < Math.min(80, d0), "arrives");
+});
 test("direction: coming, leaving, parked", () => {
   const dist = (x) => Math.abs(x), at = (x, heading, speed) => ({ x, z: 0, heading, speed });
   assert.equal(TT.direction([{ d: 500 }, { d: 420 }], at(420, 270, 5), dist), "toward");
