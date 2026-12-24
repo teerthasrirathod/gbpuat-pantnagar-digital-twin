@@ -6,6 +6,8 @@
   const A = (window.CampusApp = window.CampusApp || {});
   // [YouTube id, title, channel, about when, length, topic]
   A.WATCH = [
+    ["E3D4fNJHiXE", "Chakku Talks with Pantnagar students", "Engraved", "2019", "7:45", "Campus"],
+    ["tZ9aoiE0ALA", "Chakku Talks 2.0 with Rana, all about Pantnagar University", "Chakku Pantnagar", "2023", "14:13", "Campus"],
     ["Ma5j0RAkCdA", "Rich history and campus tour of Pantnagar University", "Deepak kholiya", "2022", "13:47", "Campus"],
     ["-RiRZtxwnM0", "Pantnagar Alumni Meet 2026, cultural program 4", "Dr. Jitendra Bhatt", "2026-11", "2:45", "Alumni"],
     ["efzLi1630zI", "Pantnagar University campus tour 2026", "Dipesh Maindolia", "2026-05", "12:18", "Campus"],
