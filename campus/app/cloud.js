@@ -93,7 +93,7 @@
 
   // --- Market ---
   const PAGE = 60;
-  const offer = (r) => ({ id: r.id, at: Date.parse(r.created_at), kind: A.OFFER[r.kind] ? r.kind : "skill", title: String(r.title), by: String(r.by_name || "Someone"), place: r.place || "", note: r.note || "", price: r.price == null ? null : +r.price, unit: r.unit in A.UNITS ? r.unit : "all", open: r.open, hidden: r.hidden, mine: r.owner === C.uid(), owner: r.owner, path: r.photo || "", photo: /^[0-9a-f-]{36}\/[0-9a-z-]+\.jpg$/.test(r.photo || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/offers/${r.photo}` : "" });
+  const offer = (r) => ({ id: r.id, at: Date.parse(r.created_at), kind: A.OFFER[r.kind] ? r.kind : "skill", title: String(r.title), by: String(r.by_name || "Someone"), place: r.place || "", note: r.note || "", price: r.price == null ? null : +r.price, unit: r.unit in A.UNITS ? r.unit : "all", open: r.open, hidden: r.hidden, held: !!r.held, mine: r.owner === C.uid(), owner: r.owner, path: r.photo || "", photo: /^[0-9a-f-]{36}\/[0-9a-z-]+\.jpg$/.test(r.photo || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/offers/${r.photo}` : "" });
   C.offers = async ({ kind = "", q = "", from = 0 } = {}) => {
     const p = new URLSearchParams({ select: "*", order: "open.desc,created_at.desc", limit: PAGE, offset: from }), w = q.replace(/[^\p{L}\p{N} -]/gu, " ").trim().split(/\s+/).filter(Boolean).slice(0, 5);
     if (kind) p.set("kind", "eq." + kind);
@@ -126,7 +126,7 @@
   // --- Groups: who is in them is worked out in the database from what a person said about themselves ---
   C.rooms = () => !!(C.profile && "role" in C.profile);   // false until the database has groups
   C.spaces = () => call("/rest/v1/rpc/my_spaces", { method: "POST", body: {} });
-  C.room = (id) => call(`/rest/v1/posts?select=id,author,by_name,by_line,by_ok,body,created_at&space=eq.${id}&order=id.desc&limit=200`).then((l) => l.reverse());
+  C.room = (id) => call(`/rest/v1/posts?select=id,author,by_name,by_line,by_ok,body,hidden,created_at&space=eq.${id}&order=id.desc&limit=200`).then((l) => l.reverse());
   C.post = (id, body) => call("/rest/v1/posts", { method: "POST", body: { space: id, body: A.text(body, 1000) } });
   C.dropPost = (id) => call("/rest/v1/posts?id=eq." + id, { method: "DELETE" });
   C.reportPost = async (id) => { try { await call("/rest/v1/post_reports", { method: "POST", body: { post: id } }); } catch (e) { if (e.code !== "23505") throw e; } };
@@ -159,6 +159,9 @@
   };
   C.talkLike = (post) => rpcs("talk_like", { post }); C.talkReport = (post) => rpcs("talk_report", { post }); C.talkOk = (post) => rpcs("talk_ok", { post });
   C.talkDrop = async (post) => { await unfile(await rpcs("talk_drop", { post })); };
+  // What waits for an admin in the market and the groups, and the words that hold a post back.
+  C.held = () => rpcs("held_list"); C.decide = async (kind, id, what) => { await unfile(await rpcs("held_decide", { kind, id, what })); };
+  C.words = () => rpcs("held_words").then((l) => l.map((x) => (typeof x === "string" ? x : x.held_words))); C.word = (w, on_list) => rpcs("held_word", { w, on_list });
   C.mySurveys = () => rpcs("my_surveys");
   C.answer = async (survey, answers) => { try { await call("/rest/v1/survey_answers", { method: "POST", body: { survey, answers } }); } catch (e) { if (e.code !== "23505") throw e; } };
   C.surveys = () => call("/rest/v1/surveys?select=id,title,questions,audience,open,created_at&order=created_at.desc&limit=50");
@@ -194,5 +197,5 @@
   C.dropNews = (id) => call("/rest/v1/notices?id=eq." + id, { method: "DELETE" });
 
   // What went wrong, in words a person can act on.
-  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "You are already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong phone, email or PIN."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /too many groups/.test(m) ? "You have started 5 groups today. Try again tomorrow." : /too many surveys/.test(m) ? "Only 5 surveys a day." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
+  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "You are already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong phone, email or PIN."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /unfit words/.test(m) ? "Some of these words are not allowed here. Please change them." : /too many groups/.test(m) ? "You have started 5 groups today. Try again tomorrow." : /too many surveys/.test(m) ? "Only 5 surveys a day." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
 })();

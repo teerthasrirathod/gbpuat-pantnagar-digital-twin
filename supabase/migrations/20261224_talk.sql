@@ -1,6 +1,23 @@
 -- Talk: one public feed for students, alumni and teachers. Words appear at once. Photos, reels and links wait until an admin
 -- has seen that they are from Pantnagar. The tables are closed; everything goes through the functions below.
 
+-- One layer over everything that others can read: words on this list hold a post back until an admin has looked at it.
+-- Admins change the list inside the app. Nothing is thrown away because of a word: "rolling chair" only waits.
+create table private.held_words (word text primary key check (char_length(word) between 2 and 40));
+insert into private.held_words (word) select unnest(array['tansen', 'rolling', 'gutkha', 'gutka', 'khaini', 'tambaku', 'tobacco', 'cigarette', 'cigar', 'bidi', 'beedi', 'hookah', 'vape', 'ganja', 'charas', 'bhang', 'smack', 'heroin', 'cocaine', 'mdma', 'lsd', 'daru', 'daaru', 'sharab', 'whisky', 'whiskey', 'vodka', 'rum', 'beer', 'alcohol', 'liquor', 'pistol', 'porn', 'nude', 'escort', 'casino', 'betting', 'satta',
+  'fuck', 'fucker', 'fucking', 'motherfucker', 'bitch', 'slut', 'whore', 'asshole', 'bastard', 'chutiya', 'chutiye', 'madarchod', 'behenchod', 'bhenchod', 'bhosdike', 'gandu', 'randi', 'lavda', 'lanja', 'lanjakodaka', 'तानसेन', 'तंबाकू', 'गुटखा', 'गांजा', 'चरस', 'दारू', 'शराब', 'చూతియా', 'మాదర్చోద్', 'తాన్సేన్', 'గంజా', 'గుట్కా', 'సిగరెట్', 'లంజ']);
+create function private.squash(t text) returns text language sql immutable set search_path = '' as $$ select regexp_replace(t, '(.)\1+', '\1', 'g') $$;
+create function private.unfit(t text) returns boolean language sql stable security definer set search_path = '' as $$
+  with a as (select translate(lower(coalesce(t, '')), '013457@$!' || chr(8203) || chr(8204) || chr(8205), 'oieastasi') s),
+    b as (select s || ' ' || regexp_replace(s, '(?<=(^|[^a-z])[a-z])[^a-z]+(?=[a-z]([^a-z]|$))', '', 'g') s from a),  -- also "t a n s e n" and "r.o.l.l.i.n.g"
+    w as (select distinct x from b, regexp_split_to_table(b.s, '[[:space:]!-/:-@\[-`{-~।॥]+') x where x <> '')
+  select exists (select 1 from w join private.held_words h on w.x = h.word or w.x = h.word || 's' or (char_length(h.word) >= 5 and private.squash(w.x) in (private.squash(h.word), private.squash(h.word || 's'))))
+$$;
+create function private.tell_admins() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.push_subs s join public.profiles p on p.id = s.person where p.admin) then perform private.push_out('look', 'x', 0); end if;
+end $$;
+
 create table public.talk (
   id uuid primary key default gen_random_uuid(),
   person uuid not null references public.profiles (id) on delete cascade,
@@ -43,7 +60,7 @@ create function public.talk_list(tab text, before timestamptz default null, post
   from public.talk t join public.profiles p on p.id = t.person
   where private.may_post() and not p.blocked and private.sees(t)
     and case when talk_list.post is not null then t.id = talk_list.post or t.parent = talk_list.post
-      else t.parent is null and (talk_list.before is null or t.created_at < talk_list.before) and case tab
+      else (t.parent is null or tab = 'waiting') and (talk_list.before is null or t.created_at < talk_list.before) and case tab
         when 'alumni' then t.ok and not t.hidden and p.role in ('alumni', 'retired') and cardinality(t.files) = 0 and t.link = ''
         when 'all' then not t.hidden and cardinality(t.files) = 0 and t.link = ''
         when 'media' then not t.hidden and (t.ok or t.person = (select auth.uid())) and (cardinality(t.files) > 0 or t.link <> '')
@@ -62,7 +79,7 @@ begin
     select * into up from public.talk where id = reply_to;
     if up.id is null or not up.ok or up.hidden then raise exception 'not found' using errcode = 'P0002'; end if;
     if w = '' or n > 0 or u <> '' then raise exception 'words only' using errcode = '22023'; end if;
-    insert into public.talk (person, parent, body) values (me, coalesce(up.parent, up.id), w) returning id into made;
+    insert into public.talk (person, parent, body, ok) values (me, coalesce(up.parent, up.id), w, not private.unfit(w)) returning id into made;
     return made;
   end if;
   if w = '' and n = 0 and u = '' then raise exception 'empty' using errcode = '22023'; end if;
@@ -75,7 +92,7 @@ begin
   if u <> '' and (char_length(u) > 300 or u !~ '^https://(www\.|m\.)?(instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch)/[^[:space:]<>"]+$') then raise exception 'link' using errcode = '22023'; end if;
   if (n > 0 or u <> '') and (char_length(btrim(coalesce(place, ''))) < 2 or year is null or year > extract(year from now())::int) then raise exception 'place and year' using errcode = '22023'; end if;
   insert into public.talk (person, body, files, link, spot, taken, ok)
-    values (me, w, coalesce(pics, '{}'), u, case when n > 0 or u <> '' then btrim(place) else '' end, case when n > 0 or u <> '' then year end, (n = 0 and u = '') or private.is_admin()) returning id into made;
+    values (me, w, coalesce(pics, '{}'), u, case when n > 0 or u <> '' then btrim(place) else '' end, case when n > 0 or u <> '' then year end, (n = 0 and u = '' and not private.unfit(w)) or private.is_admin()) returning id into made;
   return made;
 end $$;
 
@@ -115,8 +132,8 @@ end $$;
 -- Notifications: a reply goes to the writer, something waiting goes to the admins.
 create function private.push_talk() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if new.parent is not null and exists (select 1 from public.talk t join public.push_subs s on s.person = t.person where t.id = new.parent and t.person <> new.person) then perform private.push_out('reply', new.id::text, 0);
-  elsif not new.ok and exists (select 1 from public.push_subs s join public.profiles p on p.id = s.person where p.admin) then perform private.push_out('look', new.id::text, 0); end if;
+  if not new.ok then perform private.tell_admins();
+  elsif new.parent is not null and exists (select 1 from public.talk t join public.push_subs s on s.person = t.person where t.id = new.parent and t.person <> new.person) then perform private.push_out('reply', new.id::text, 0); end if;
   return null;
 end $$;
 create trigger push_talk after insert on public.talk for each row execute function private.push_talk();
@@ -135,11 +152,81 @@ create or replace function public.push_job(what text, row_id text, page int) ret
     when 'reply' then (select jsonb_build_object('title', p.name || ' replied to you', 'body', left(r.body, 140), 'url', '#talk/' || r.parent, 'tag', r.parent,
         'to', (select coalesce(jsonb_agg(jsonb_build_object('e', s.endpoint, 'k', s.p256dh, 'a', s.auth)), '[]') from public.push_subs s where s.person = t.person))
       from public.talk r join public.talk t on t.id = r.parent join public.profiles p on p.id = r.person where r.id::text = row_id)
-    when 'look' then (select jsonb_build_object('title', 'A photo or reel is waiting', 'body', p.name || ', ' || t.spot || ', ' || t.taken || '. Is it Pantnagar?', 'url', '#talk/waiting', 'tag', 'talk-waiting',
-        'to', (select coalesce(jsonb_agg(jsonb_build_object('e', s.endpoint, 'k', s.p256dh, 'a', s.auth)), '[]') from public.push_subs s join public.profiles a on a.id = s.person where a.admin))
-      from public.talk t join public.profiles p on p.id = t.person where t.id::text = row_id)
+    when 'look' then (select jsonb_build_object('title', 'Something is waiting for you', 'body', 'A post, photo or offer has to be checked before others see it.', 'url', '#talk/waiting', 'tag', 'waiting',
+        'to', (select coalesce(jsonb_agg(jsonb_build_object('e', s.endpoint, 'k', s.p256dh, 'a', s.auth)), '[]') from public.push_subs s join public.profiles a on a.id = s.person where a.admin)))
   end
 $$;
+
+-- The same layer over the market and the groups.
+alter table public.offers add column held boolean not null default false;
+alter table public.posts add column held boolean not null default false;
+create function private.hold_offer() returns trigger language plpgsql security definer set search_path = '' as $$
+declare bad boolean := private.unfit(new.title || ' ' || new.note || ' ' || new.place);
+begin
+  if bad and not (tg_op = 'UPDATE' and old.title = new.title and old.note = new.note and old.place = new.place) then
+    new.hidden := true; new.held := true; perform private.tell_admins();
+  elsif not bad and new.held then new.held := false; new.hidden := (select count(*) from public.reports r where r.offer = new.id) >= 3; end if;
+  return new;
+end $$;
+create trigger hold_offer before insert or update of title, note, place on public.offers for each row execute function private.hold_offer();
+create function private.hold_post() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if private.unfit(new.body) then new.hidden := true; new.held := true; perform private.tell_admins(); end if;
+  return new;
+end $$;
+create trigger hold_post before insert on public.posts for each row execute function private.hold_post();
+-- The name of a group and the words on a person's page are refused at once.
+create function private.refuse_words() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_table_name = 'spaces' then if private.unfit(new.name || ' ' || new.about) then raise exception 'unfit words' using errcode = 'P0001'; end if;
+  elsif private.unfit(new.about || ' ' || new.skills || ' ' || new.work) then raise exception 'unfit words' using errcode = 'P0001'; end if;
+  return new;
+end $$;
+create trigger refuse_words before insert on public.spaces for each row execute function private.refuse_words();
+create trigger refuse_words before update of about, skills, work on public.profiles for each row execute function private.refuse_words();
+-- An offer always carries the name of the account that sells, also after the name is changed.
+create function private.offer_names() returns trigger language plpgsql security definer set search_path = '' as $$
+begin update public.offers set by_name = new.name where owner = new.id and by_name <> new.name; return null; end $$;
+create trigger offer_names after update of name on public.profiles for each row when (old.name is distinct from new.name) execute function private.offer_names();
+update public.offers o set by_name = p.name from public.profiles p where p.id = o.owner and o.by_name <> p.name;
+
+-- For admins: what is held in the market and the groups, and what to do with it. Talk has its own list above.
+create function public.held_list() returns table (kind text, id text, who text, line text, body text, photo text, why text, created_at timestamptz) language sql stable security definer set search_path = '' as $$
+  select 'offer', o.id::text, p.name, private.line(p), concat_ws(E'\n', o.title, nullif(o.note, ''), nullif(o.place, '')), o.photo, case when o.held then 'words' else 'reports' end, o.created_at
+    from public.offers o join public.profiles p on p.id = o.owner where private.is_admin() and o.hidden and (o.held or (select count(*) from public.reports r where r.offer = o.id) >= 3)
+  union all
+  select 'post', m.id::text, p.name, 'In the group ' || s.name, m.body, '', case when m.held then 'words' else 'reports' end, m.created_at
+    from public.posts m join public.profiles p on p.id = m.author join public.spaces s on s.id = m.space where private.is_admin() and m.hidden and (m.held or (select count(*) from public.post_reports r where r.post = m.id) >= 3)
+  order by 8 desc limit 100
+$$;
+-- what: keep, remove, or block (remove, and the person can no longer write anything). Gives back files of a talk post to take away.
+create function public.held_decide(kind text, id text, what text) returns text[] language plpgsql security definer set search_path = '' as $$
+declare them uuid; f text[] := '{}'; k text := held_decide.kind; i text := held_decide.id;
+begin
+  if not private.is_admin() or what not in ('keep', 'remove', 'block') then raise exception 'not allowed' using errcode = '42501'; end if;
+  if k = 'offer' then
+    update public.offers o set hidden = (what <> 'keep'), held = false where o.id::text = i returning o.owner into them; delete from public.reports r where r.offer::text = i;
+  elsif k = 'post' then
+    update public.posts m set hidden = (what <> 'keep'), held = false where m.id::text = i returning m.author into them; delete from public.post_reports r where r.post::text = i;
+  elsif k = 'talk' and what = 'keep' then perform public.talk_ok(i::uuid); return f;
+  elsif k = 'talk' then delete from public.talk t where t.id::text = i returning t.person, t.files into them, f; end if;
+  if them is null then raise exception 'not found' using errcode = 'P0002'; end if;
+  if what = 'block' then update public.profiles p set blocked = true where p.id = them and not p.admin; end if;
+  return f;
+end $$;
+create function public.held_words() returns setof text language sql stable security definer set search_path = '' as $$ select word from private.held_words where private.is_admin() order by word $$;
+create function public.held_word(w text, on_list boolean) returns void language plpgsql security definer set search_path = '' as $$
+declare x text := btrim(lower(w));
+begin
+  if not private.is_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
+  if x ~ '[[:space:][:punct:]]' or char_length(x) not between 2 and 40 then raise exception 'one word' using errcode = '22023'; end if;
+  if on_list then insert into private.held_words values (x) on conflict do nothing; else delete from private.held_words where word = x; end if;
+end $$;
+alter table private.held_words enable row level security;
+revoke all on private.held_words from public, anon, authenticated;
+revoke all on function private.squash(text), private.unfit(text), private.tell_admins(), private.hold_offer(), private.hold_post(), private.refuse_words(), private.offer_names() from public, anon, authenticated;
+revoke all on function public.held_list(), public.held_decide(text, text, text), public.held_words(), public.held_word(text, boolean) from public, anon;
+grant execute on function public.held_list(), public.held_decide(text, text, text), public.held_words(), public.held_word(text, boolean) to authenticated;
 
 revoke all on function private.sees(public.talk), private.push_talk() from public, anon, authenticated;
 revoke all on function public.talk_list(text, timestamptz, uuid), public.talk_say(text, text[], text, text, int, uuid), public.talk_like(uuid), public.talk_report(uuid), public.talk_drop(uuid), public.talk_ok(uuid) from public, anon;
