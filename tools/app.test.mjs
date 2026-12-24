@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -237,6 +237,14 @@ test("old Kumaon: every design has a border and a source", () => {
 test("colleges: every one has a dean, and every department can be found and opened", () => {
   for (const c of A.SCHOOLS) { assert.ok(A.OFFICERS[c.dean], c.title); assert.ok(A.UNI.includes(c.name)); assert.equal(new Set(c.depts.map((d) => A.nameSlug(d[0]))).size, c.depts.length); }
   assert.equal(A.find(A.collegeIndex(), "plant patho")[0].h, "#colleges/agriculture?d=plant-pathology");
+});
+test("surveys: bad ones are refused in words, answers are counted, odd answers do no harm", () => {
+  const d = { title: "Exam week", qs: [{ t: "How was it?", k: "stars" }, { t: "Which?", k: "many", o: "A\nB\nB\n" }, { t: "Say more", k: "text" }], roles: ["student"], college: "" };
+  const { survey: v } = A.cleanSurvey(d); assert.deepEqual(plain(v.questions[1].o), ["A", "B"]); assert.deepEqual(plain(v.audience), { roles: ["student"] });
+  assert.match(A.cleanSurvey({ ...d, qs: [{ t: "One?", k: "one", o: "only" }] }).error, /two answers/); assert.ok(A.cleanSurvey({ ...d, title: "" }).error); assert.ok(A.cleanSurvey({ ...d, qs: [] }).error);
+  const rows = [{ name: "X", answers: ["4", ["A", "A", "B"], "good"] }, { name: "Y", answers: ["2", ["Z"], ""] }, { name: "Z", answers: { a: 1 } }];
+  assert.equal(A.tally(v.questions[0], 0, rows).avg, "3.0"); assert.deepEqual(plain(A.tally(v.questions[1], 1, rows).bars), [{ o: "A", n: 1 }, { o: "B", n: 1 }]); assert.equal(A.tally(v.questions[2], 2, rows).texts.length, 1);
+  assert.equal(A.audienceText({}), "everybody"); assert.equal(A.audienceText({ roles: ["alumni"], college: "Technology" }), "alumni in Technology");
 });
 test("hostels: every one has a warden who can be called and a chief warden", () => {
   assert.equal(new Set(A.HOSTELS.map((h) => h.id)).size, 25);

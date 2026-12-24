@@ -135,6 +135,25 @@
   C.count = () => call("/rest/v1/rpc/people_count", { method: "POST", body: {} });
   C.feedback = (mood, body) => call("/rest/v1/feedback", { method: "POST", body: { mood, body: A.text(body, 600) } });
   C.dashboard = () => call("/rest/v1/rpc/dashboard", { method: "POST", body: {} });
+  const rpcs = (name, body = {}) => call("/rest/v1/rpc/" + name, { method: "POST", body });
+  C.findPeople = (q) => rpcs("find_people", { q });
+  C.madeGroups = () => rpcs("made_groups");
+  C.startGroup = (title, why, about) => rpcs("start_group", { title: A.text(title, 60), why, about_it: A.text(about, 240) });
+  C.joinGroup = (s) => rpcs("join_group", { s });
+  C.leaveGroup = (s) => rpcs("leave_group", { s });
+  C.closeGroup = (s) => rpcs("close_group", { s });
+  // A photo of the person, square and small. The old one is removed.
+  C.face = async (blob) => { const was = C.profile.icon || "", path = `${C.uid()}/face-${Date.now().toString(36)}.jpg`; await call("/storage/v1/object/offers/" + path, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg", "Cache-Control": "max-age=31536000" } }); await C.icon(path); if (was.includes("/")) await call("/storage/v1/object/offers/" + was, { method: "DELETE" }).catch(() => {}); };
+  C.icon = (icon) => { const was = (C.profile && C.profile.icon) || ""; return C.savePage({ icon }).then(() => { if (was.includes("/") && !icon.includes("/")) call("/storage/v1/object/offers/" + was, { method: "DELETE" }).catch(() => {}); }); };
+  C.faceUrl = (icon) => (cfg && /^[0-9a-f-]{36}\/face-[0-9a-z]+\.jpg$/.test(icon || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/offers/${icon}` : "");
+  C.mySurveys = () => rpcs("my_surveys");
+  C.answer = async (survey, answers) => { try { await call("/rest/v1/survey_answers", { method: "POST", body: { survey, answers } }); } catch (e) { if (e.code !== "23505") throw e; } };
+  C.surveys = () => call("/rest/v1/surveys?select=id,title,questions,audience,open,created_at&order=created_at.desc&limit=50");
+  C.putSurvey = async (v) => (await call("/rest/v1/surveys?select=id", { method: "POST", headers: { Prefer: "return=representation" }, body: v }))[0];
+  C.openSurvey = (id, open) => call("/rest/v1/surveys?id=eq." + id, { method: "PATCH", body: { open } });
+  C.dropSurvey = (id) => call("/rest/v1/surveys?id=eq." + id, { method: "DELETE" });
+  C.audience = (a) => rpcs("audience_size", { a });
+  C.results = (s) => rpcs("survey_results", { s });
   C.savePage = async (v) => { const r = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: v }); C.profile = r[0]; write(WHO, C.profile); };
   C.waiting = () => call("/rest/v1/rpc/people_waiting", { method: "POST", body: {} });
   C.confirm = (id) => call("/rest/v1/rpc/confirm_person", { method: "POST", body: { who: id } });
@@ -162,5 +181,5 @@
   C.dropNews = (id) => call("/rest/v1/notices?id=eq." + id, { method: "DELETE" });
 
   // What went wrong, in words a person can act on.
-  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "You are already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong phone, email or PIN."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
+  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "You are already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong phone, email or PIN."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /too many groups/.test(m) ? "You have started 5 groups today. Try again tomorrow." : /too many surveys/.test(m) ? "Only 5 surveys a day." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
 })();

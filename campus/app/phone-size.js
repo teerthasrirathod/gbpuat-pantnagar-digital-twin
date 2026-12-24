@@ -11,6 +11,7 @@
     let big = false; try { big = localStorage.getItem("pantnagar-big") === "1"; } catch { /* private mode */ }
     d.style.setProperty("--z", ((w / want) * (big ? 1 : +d.dataset.size || 1)).toFixed(3));
     window.PHONE_AS_DESKTOP = want < w;
+    d.classList.toggle("phone", want < w);
   };
   fit();
   window.fitPhone = fit;

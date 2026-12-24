@@ -27,11 +27,11 @@
     ["Folk Culture Museum, Bhimtal", "Founded in 1983 by the archaeologist and painter Dr. Yashodhar Mathpal, who copied the rock paintings by hand.", "https://en.wikipedia.org/wiki/Yashodhar_Mathpal"],
   ];
   // Which border belongs to which screen.
-  const AT = { groups: "lakhudiyar", people: "lakhudiyar", waiting: "lakhudiyar", campus: "lakhudiyar", market: "dann", chats: "dann", me: "dann", fees: "dann", bikes: "dann", person: "dann", hostels: "likhai", colleges: "likhai", learn: "likhai", library: "likhai", trees: "likhai", tag: "likhai", report: "likhai" };
+  const AT = { groups: "lakhudiyar", circles: "lakhudiyar", people: "lakhudiyar", waiting: "lakhudiyar", campus: "lakhudiyar", market: "dann", chats: "dann", me: "dann", fees: "dann", bikes: "dann", person: "dann", hostels: "likhai", colleges: "likhai", learn: "likhai", library: "likhai", trees: "likhai", tag: "likhai", report: "likhai" };
   A.bandOf = (k) => AT[k] || "vasudhara";
 
-  // Mist the way woodblock printers drew it: flat bars with round ends, one above the other.
-  A.mist = () => `<svg class="mist" viewBox="0 0 800 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="m1"><path d="M-60 40h210a9 9 0 0 1 0 18H70a8 8 0 0 0 0 16h190a9 9 0 0 1 0 18H-60z"/><path d="M430 52h230a8 8 0 0 0 0-16h-60a9 9 0 0 1 0-18h280v72H560a9 9 0 0 1 0-18h-130a10 10 0 0 1 0-20z"/></g><g class="m2"><path d="M330 100h150a7 7 0 0 1 0 14H290a7 7 0 0 1 0-14z"/></g></svg>`;
+  // Mist in the valley: two soft clouds, no edges.
+  A.mist = () => '<i class="cloud a"></i><i class="cloud b"></i>';
   A.geese = () => `<svg class="geese" viewBox="0 0 90 44" aria-hidden="true"><g fill="none" stroke="#17122a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${[["a", "q4-6 8-1 4-5 8 1"], ["b", "q4 4 8 1 4 3 8-1"]].map(([c, d]) => `<g class="${c}">${[[62, 20], [47, 13], [47, 28], [31, 7], [31, 35]].map(([x, y]) => `<path d="M${x} ${y}${d}"/>`).join("")}</g>`).join("")}</g></svg>`;
 
   // The two leaves of a carved window (tyapari): indigo boards in a frame with rows of lotus, creeper and pearls.

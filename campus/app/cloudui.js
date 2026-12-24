@@ -87,22 +87,28 @@
     };
     S.driver = () => { keepDriver(C.profile && C.profile.name); location.replace(DUTY); };
     const draft = { role: "", name: "" };   // kept while somebody changes who they are
-    S.me = () => {
+    const tail = (p) => `${p.admin ? '<h2>Running the app</h2><div class="two"><a class="btn main" href="#dashboard" style="margin:0">Dashboard</a><a class="btn" href="#surveys" style="min-height:58px">Surveys</a></div>' : ""}<h2>Notifications</h2><div data-switch></div>${p.role === "teacher" && p.confirmed && !p.admin ? '<a class="btn" href="#waiting">Confirm people</a>' : ""}<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>${more()}`;
+    S["me/edit"] = () => S.me("edit");
+    // Answers that are saved are shown, not asked again. The questions come back only behind "Change".
+    S.me = (mode) => {
+      const edit = mode === "edit";
       if (!C.on) { page("You", more()); A.install.bind(); return; }
       if (!C.session) { S.login(); return; }
       const p = C.profile || {}, first = !p.ready;
       const driver = p.year === DRIVER, role = driver ? "" : draft.role || A.guessRole(p) || ways.v.role || "";
-      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(A.showId(C.session.email))}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p>${driver ? "" : role ? `<div class="acts"><span class="btn">${A.ROLES[role][0]}</span><button class="plain" data-swap>Not me, change</button></div>` : roles("")}${driver || role ? `<form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(draft.name || p.name)}"></label>${driver ? "" : ask(role, p) + `<p class="dim">${SEEN}${A.needsConfirm(role) && !p.confirmed ? ` The ${role === "staff" ? "staff" : role === "retired" ? "retired teachers'" : "teachers'"} group opens after somebody confirms you.` : ""}</p>`}<p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>` : ""}${first ? "" : `${driver ? "" : `<h2>My page</h2><div class="acts"><a class="btn" href="#person/${C.uid()}">See it</a><a class="btn" href="#me/profile">Change it</a></div>`}${p.admin ? '<h2>Running the app</h2><a class="btn main" href="#dashboard">Dashboard</a>' : ""}<h2>Notifications</h2><div data-switch></div>${p.admin ? '<a class="btn" href="#news">Notices to everybody</a> ' : ""}${p.admin || (p.role === "teacher" && p.confirmed) ? '<a class="btn" href="#waiting">Confirm people</a>' : ""}<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>${more()}`}`, first ? "" : "#home"); A.install.bind();
+      const done = !first && !edit && (driver || !C.rooms() || (p.role && p.listed));
+      const mail = `<p class="dim">${esc(A.showId(C.session.email))}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p>`;
+      page(first ? "Who are you?" : edit ? "Change my answers" : "My account", done ? `<div class="person"><a href="#me/icon" aria-label="Change my picture">${A.face(p.name, "t", p.icon)}</a><h2>${esc(p.name)}</h2><p>${esc(A.meLine(p))}</p>${driver ? "" : `<p>${{ public: "Public", private: "Private" }[p.seen_as] || "Public or private: not chosen yet"}</p>`}</div><div class="acts">${driver ? "" : `<a class="btn" href="#person/${C.uid()}">See my page</a><a class="btn" href="#me/profile">Skills and links</a>`}<a class="btn" href="#me/icon">Picture</a><a class="btn" href="#me/edit">Change my answers</a></div>${mail}${tail(p, driver)}` : `${mail}${driver ? "" : role ? `<div class="acts"><span class="btn">${A.ROLES[role][0]}</span><button class="plain" data-swap>Not me, change</button></div>` : roles("")}${driver || role ? `<form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(draft.name || p.name)}"></label>${driver ? "" : ask(role, p) + `<p class="dim">${SEEN}${A.needsConfirm(role) && !p.confirmed ? ` The ${role === "staff" ? "staff" : role === "retired" ? "retired teachers'" : "teachers'"} group opens after somebody confirms you.` : ""}</p>`}<p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>` : ""}${first || edit ? "" : tail(p, driver)}`, first ? "" : edit ? "#me" : "#home"); A.install.bind();
       const keepName = () => { const n = $("[name=name]"); if (n) draft.name = n.value; }, swap = $("[data-swap]");
       if (swap) swap.onclick = () => { keepName(); swap.parentElement.outerHTML = roles(role); $("form").hidden = true; bindRoles(); };
-      const bindRoles = () => { for (const b of app.querySelectorAll("[data-role]")) b.onclick = () => { draft.role = b.dataset.role; S.me(); }; };
+      const bindRoles = () => { for (const b of app.querySelectorAll("[data-role]")) b.onclick = () => { draft.role = b.dataset.role; S.me(mode); }; };
       bindRoles(); if (role) bindAsk(role);
       if ($("form")) onForm((v) => {
         if ((v.name.match(/\p{L}/gu) || []).length < 3) return "Write your full name.";
         const w = driver ? { profile: { college: p.college, year: p.year } } : A.readWho(role, v), bad = w.error || (driver ? "" : badWho(role, v)); if (bad) return bad;
         const asked = !first && !p.seen_as;
         const b = $("form .main"); b.disabled = true;
-        C.saveProfile({ name: A.text(v.name, 60), ...w.profile }).then(() => { draft.role = draft.name = ""; toast(first ? "Welcome, " + C.profile.name.split(" ")[0] : "Saved"); if (first) go(); else location.hash = asked && !driver ? "#feedback?saved" : C.rooms() ? "#groups" : "#home"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); });
+        C.saveProfile({ name: A.text(v.name, 60), ...w.profile }).then(() => { draft.role = draft.name = ""; toast(first ? "Welcome, " + C.profile.name.split(" ")[0] : "Saved"); if (first) go(); else location.hash = asked && !driver ? "#feedback?saved" : edit ? "#me" : C.rooms() ? "#groups" : "#home"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); });
         return "";
       });
       sw($("[data-switch]"));
@@ -211,7 +217,7 @@
     // --- Groups: the ones that follow from who you are --------------------------------------------------------
     const oldGroups = S.groups, oldGroup = S["groups/id"], SEENKEY = "pantnagar-app:v1:rooms-seen";
     const seen = () => { try { return JSON.parse(localStorage.getItem(SEENKEY)) || {}; } catch { return {}; } }, see = (id, n) => { try { localStorage.setItem(SEENKEY, JSON.stringify({ ...seen(), [id]: n })); } catch { /* the dot stays */ } };
-    const GI = { campus: ["k", "home"], class: ["y", "study"], batch: ["m", "cap"], department: ["g", "leaf"], college: ["o", "board"], alumni: ["m", "cap"], teachers: ["b", "board"], retired: ["g", "leaf"], staff: ["t", "key"] }, RANK = Object.keys(GI);
+    const GI = { campus: ["k", "home"], class: ["y", "study"], batch: ["m", "cap"], department: ["g", "leaf"], college: ["o", "board"], alumni: ["m", "cap"], teachers: ["b", "board"], retired: ["g", "leaf"], staff: ["t", "key"], made: ["p", "study"] }, RANK = Object.keys(GI);
     const known = () => C.rooms() && C.profile.role && C.profile.listed;
     const groupRow = (g) => { const [c, i] = GI[g.kind] || GI.campus, fresh = g.last_id && g.last_id > (seen()[g.id] || 0); return `<li><a class="hit" href="#groups/${g.id}"><span class="found t-${c}">${icon(i)}</span><span><b>${esc(g.name)}</b><small class="one">${g.last_body ? esc(g.last_by.split(" ")[0]) + ": " + esc(g.last_body) : g.people + (g.people === 1 ? " person" : " people") + ". Say hello first"}</small></span>${fresh ? '<i class="dot" aria-label="New"></i>' : g.last_at ? `<span class="tag">${when(g.last_at)}</span>` : ""}</a></li>`; };
     const order = (l) => l.sort((a, b) => (b.last_id || 0) - (a.last_id || 0) || RANK.indexOf(a.kind) - RANK.indexOf(b.kind));
@@ -226,17 +232,18 @@
     // On the home screen: the groups with something new, or the one question older accounts were never asked.
     A.homeGroups = async (el) => {
       if (!el || !live() || !C.rooms() || C.profile.year === DRIVER) return;
-      const card = (t, s) => `<a class="next join" href="#me"><span class="num">?</span><span><b>${t}</b><small>${s}</small></span></a>`;
+      const card = (t, s, to = "#me") => `<a class="next join" href="${to}"><span class="num">?</span><span><b>${t}</b><small>${s}</small></span></a>`;
       if (!known()) { el.innerHTML = card("Which degree are you doing?", "Four quick picks, and you are in your class and department groups."); return; }
-      const open = C.profile.seen_as === "" ? card("Can others find you?", "Choose public or private.") : ""; el.innerHTML = open;
+      const open = C.profile.seen_as === "" ? card("Can others find you?", "Choose public or private.", "#me/seen") : ""; el.innerHTML = open;
       try { const l = order(await C.spaces()).slice(0, 3); if (el.isConnected && l.length) el.innerHTML = `${open}<div class="h-row"><h2>Your people</h2><a href="#groups">All groups</a></div>${ul(l.map(groupRow).join(""))}`; } catch { /* shown next time */ }
     };
     S["groups/old"] = () => oldGroups();
     S.groups = async () => {
       if (!live() || !C.rooms()) { oldGroups(); return; }
       if (!known()) { location.replace("#me"); return; }
-      const at = here(), p = C.profile, wait = A.needsConfirm(p.role) && !p.confirmed; page("Your groups", `${wait ? `<div class="note"><b>Waiting to be confirmed.</b> The ${p.role === "staff" ? "staff" : "teachers'"} group opens when somebody confirms who you are.</div>` : ""}<div data-box><p class="dim">Loading…</p></div><div class="acts"><button class="btn main" data-ask="student">Invite classmates</button><button class="btn" data-ask="teacher">Invite your teachers</button><button class="btn" data-ask="alumni">Invite alumni</button><button class="btn" data-ask="retired">Invite retired teachers</button></div><p class="dim">Your groups follow from what you told us. <a href="#me">Change it</a>. To plan tasks and attendance, try the <a href="#groups/old">group tools on this phone</a>.</p>`);
+      const at = here(), p = C.profile, wait = A.needsConfirm(p.role) && !p.confirmed; page("Your groups", `${wait ? `<div class="note"><b>Waiting to be confirmed.</b> The ${p.role === "staff" ? "staff" : "teachers'"} group opens when somebody confirms who you are.</div>` : ""}<div data-box><p class="dim">Loading…</p></div><h2>Study groups</h2><div data-made><p class="dim">Study for an exam, build something, or chase a question together.</p></div><div class="acts"><a class="btn" href="#circles/new">Start a group</a><a class="btn" href="#circles">See all</a><a class="btn" href="#people">Find people</a></div><h2>Bring them in</h2><div class="acts"><button class="btn main" data-ask="student">Invite classmates</button><button class="btn" data-ask="teacher">Invite your teachers</button><button class="btn" data-ask="alumni">Invite alumni</button><button class="btn" data-ask="retired">Invite retired teachers</button></div><p class="dim">Your groups follow from what you told us. <a href="#me">Change it</a>. To plan tasks and attendance, try the <a href="#groups/old">group tools on this phone</a>.</p>`);
       for (const b of app.querySelectorAll("[data-ask]")) b.onclick = () => inviteTo(b.dataset.ask);
+      A.openGroups($("[data-made]"));
       const draw = async () => { try { const l = order(await C.spaces()); if (here() === at) $("[data-box]").innerHTML = ul(l.map(groupRow).join("")); } catch (e) { if (here() === at) failed($("[data-box]"), e, draw); } };
       await draw(); if (here() === at && !timer) timer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 15000);
     };
@@ -245,7 +252,8 @@
       const at = here(), me = C.uid(); page("Group", '<div data-box><p class="dim">Loading…</p></div>', "#groups");
       let g, list; try { const [a, b] = await Promise.all([C.spaces(), C.room(id)]); g = a.find((x) => x.id === id); list = b; } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["groups/id"](id)); return; }
       if (here() !== at) return; if (!g) { location.replace("#groups"); return; }
-      page(g.name, `<a class="about" href="#people/${id}"><b>${g.people} ${g.people === 1 ? "person" : "people"}</b><span>See who</span></a><div class="talk" data-talk aria-live="polite"></div><form class="say"><textarea name="text" rows="1" maxlength="1000" required aria-label="Message" placeholder="Message"></textarea><button class="btn main" aria-label="Send">Send</button></form><p class="err" role="alert"></p><p class="dim">Only this group sees it. A ✓ means somebody confirmed who they are.</p>`, "#groups");
+      page(g.name, `<a class="about" href="#people/${id}"><b>${g.people} ${g.people === 1 ? "person" : "people"}</b><span>See who</span></a><div class="talk" data-talk aria-live="polite"></div><form class="say"><textarea name="text" rows="1" maxlength="1000" required aria-label="Message" placeholder="Message"></textarea><button class="btn main" aria-label="Send">Send</button></form><p class="err" role="alert"></p><p class="dim">Only this group sees it. A ✓ means somebody confirmed who they are.</p><div data-foot></div>`, "#groups");
+      if (g.kind === "made") A.groupFoot($("[data-foot]"), id);
       let last = -1;
       const show = (l) => { const n = l.length ? l[l.length - 1].id : 0; if (n + l.length / 1e4 === last) return; last = n + l.length / 1e4; see(id, n);
         $("[data-talk]").innerHTML = l.map((m) => `<div class="b${m.author === me ? " me" : ""}" data-m="${m.id}" tabindex="0">${m.author === me ? "" : `<b>${esc(m.by_name)}${m.by_ok ? ' <i title="Confirmed">✓</i>' : ""}</b><em>${esc(m.by_line)}</em>`}${esc(m.body)}<small>${when(m.created_at)} <button type="button" class="plain" data-${m.author === me || C.profile.admin ? "drop" : "bad"}="${m.id}">${m.author === me || C.profile.admin ? "Delete" : "Report"}</button></small></div>`).join("") || '<p class="dim">Nobody has written yet. Say who you are and what you are up to.</p>'; scrollTo(0, document.body.scrollHeight); };
@@ -259,7 +267,7 @@
       const at = here(); page("People", '<input type="search" data-q aria-label="Search people" placeholder="Name, department or lab" autocomplete="off"><div data-box><p class="dim">Loading…</p></div>', "#groups/" + id);
       let l; try { l = await C.people(id); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["people/id"](id)); return; }
       if (here() !== at) return;
-      const draw = () => { const q = $("[data-q]").value.trim().toLowerCase(), r = l.filter((p) => !q || [p.name, p.line, p.lab].join(" ").toLowerCase().includes(q)); $("[data-box]").innerHTML = r.length ? ul(r.map((p) => { const in1 = `<span><b>${esc(p.name)}${p.ok ? ' <span class="tag g">✓ Confirmed</span>' : ""}</b><small>${esc(p.line)}${p.lab ? "<br>Lab: " + esc(p.lab) : ""}</small></span>`; return `<li>${C.isId(p.id) ? `<a href="#person/${p.id}">${in1}<span class="go" aria-hidden="true">›</span></a>` : `<div class="row">${in1}</div>`}</li>`; }).join("")) + (q ? "" : '<p class="dim">People who chose private are not listed.</p>') : "<p>Nobody by that name here.</p>"; };
+      const draw = () => { const q = $("[data-q]").value.trim().toLowerCase(), r = l.filter((p) => !q || [p.name, p.line, p.lab].join(" ").toLowerCase().includes(q)); $("[data-box]").innerHTML = r.length ? ul(r.map((p) => { const in1 = `<span><b>${esc(p.name)}${p.ok ? ' <span class="tag g">✓ Confirmed</span>' : ""}</b><small>${esc(p.line)}${p.lab ? "<br>Lab: " + esc(p.lab) : ""}</small></span>`; const pic = A.face(p.name, "t", p.icon); return `<li>${C.isId(p.id) ? `<a class="hit" href="#person/${p.id}">${pic}${in1}<span class="go" aria-hidden="true">›</span></a>` : `<div class="row hit">${pic}${in1}</div>`}</li>`; }).join("")) + (q ? "" : '<p class="dim">People who chose private are not listed.</p>') : "<p>Nobody by that name here.</p>"; };
       $("[data-q]").oninput = draw; draw();
     };
     S.waiting = async () => {
