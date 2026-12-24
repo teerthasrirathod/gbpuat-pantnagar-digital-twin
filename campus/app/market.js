@@ -14,7 +14,8 @@
   A.cleanOffer = (r, base) => (A.text(r.title, 80) && A.text(r.by, 60) ? { ...base, kind: A.OFFER[r.kind] ? r.kind : "skill", title: A.text(r.title, 80), by: A.text(r.by, 60), place: A.text(r.place, 60), price: r.price == null || r.price === "" ? null : A.num(r.price, 0, 1e6), unit: r.unit in A.UNITS ? r.unit : "all", open: r.open !== false,
     photo: typeof r.photo === "string" && r.photo.length < 250000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.photo) ? r.photo : "" } : null);
   A.priceText = (o) => (o.kind === "want" ? (o.price ? `Up to ₹${o.price.toLocaleString("en-IN")}` : "Name your price") : o.price == null ? "Price in chat" : o.price === 0 ? "Free" : `₹${o.price.toLocaleString("en-IN")}${A.UNITS[o.unit] ? " " + A.UNITS[o.unit] : ""}`);
-  A.hasPhone = (s) => /(?:\+?91[\s-]?)?(?<!\d)[6-9](?:[\s-]?\d){9}(?!\d)/.test(s);
+  // No look-behind in patterns anywhere: iPhones before iOS 16.4 refuse the whole file.
+  A.hasPhone = (s) => /(?:^|\D)(?:91[\s-]?)?[6-9](?:[\s-]?\d){9}(?!\d)/.test(s);
   A.findOffers = (list, kind, q) => { const w = String(q).toLowerCase().split(/\s+/).filter(Boolean); return list.filter((o) => (!kind || o.kind === kind) && w.every((x) => `${o.title} ${o.note} ${o.place} ${o.by}`.toLowerCase().includes(x))).sort((a, b) => b.open - a.open || b.at - a.at); };
   // Open offers that could answer an ask: they share a meaningful word with it. A word in the title counts double.
   A.fitOffers = (list, ask, max = 2) => { const a = A.askWords(ask), hits = (v) => [...A.askWords(v)].filter((w) => a.has(w)).length; return list.filter((o) => o.open && !o.mine).map((o) => ({ o, n: hits(o.title) * 2 + hits(o.note) })).filter((s) => s.n >= 2).sort((p, q) => q.n - p.n || q.o.at - p.o.at).slice(0, max).map((s) => s.o); };

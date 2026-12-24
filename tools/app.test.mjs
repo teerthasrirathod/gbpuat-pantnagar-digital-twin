@@ -328,3 +328,8 @@ test("no function of the shared data is defined twice", () => {
   const names = [...fs.readFileSync(path.join(root, "campus/app/cloud.js"), "utf8").matchAll(/\bC\.(\w+) = (?:async )?\(/g)].map((m) => m[1]);
   assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });
+
+test("older iPhones can read every file: no look-behind in patterns", () => {
+  const dir = path.join(root, "campus/app"); for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".js"))) assert.ok(!/\(\?<[=!]/.test(fs.readFileSync(path.join(dir, f), "utf8")), f);
+  for (const t of ["call 9876543210", "+91 98765 43210", "919876543210", "0-98765-43210"]) assert.ok(A.hasPhone(t), t); for (const t of ["2026 2027", "code 129876543210", "₹1500"]) assert.ok(!A.hasPhone(t), t);
+});
