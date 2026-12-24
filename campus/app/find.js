@@ -6,6 +6,7 @@
   A.SCREENS = [
     ["Exam dates", "Find yours by course code", "#exams", "exams", "exam date sheet schedule time table datesheet pariksha परीक्षा final"],
     ["Study for exams", "Outlines, mind maps, flashcards", "#learn", "learn", "syllabus outline notes cards padhai पढ़ाई revise topics"],
+    ["Food Technology: complete guides", "Reading, daily plan, cards and tests", "#learn/class?k=food", "learn", "food tech technology afst guide notes exam study"],
     ["Tuk-tuk", "See who is coming", "../tuktuk/#student", "tuk", "auto rickshaw toto e-rickshaw ride टुक driver"],
     ["Drive a tuk-tuk", "ड्यूटी चालू करें, for drivers", "#driver", "tuk", "driver duty ड्राइवर auto"],
     ["Campus market", "Buy things, skills and services", "#market", "market", "buy purchase shop olx kharidna khareedna खरीदना kharid konali konu కొనాలి కొనడం bazaar बाज़ार second hand marketplace product"],

@@ -259,19 +259,20 @@
 
   // --- Study for exams (model in study.js) -------------------------------------------------------------------
   const HUES = ["#17703c", "#1d5fc4", "#a04a06", "#7b3fa0", "#0b7a75", "#b3261e"];
-  const examOf = (code) => EX.rows.find((r) => r[0] === code), outlineOf = (code) => db.all("outlines").find((o) => o.code === code) || (A.OUTLINES[code] ? A.clean("outlines", { id: "official-outline", code, units: A.OUTLINES[code], done: [] }) : null);
-  const cardsOf = (code) => [...db.all("cards").filter((c) => c.code === code), ...A.decksFor(code).flatMap((d) => d.cards)];
+  const examOf = (code) => EX.rows.find((r) => r[0] === code), outlineOf = (code) => (A.GUIDES[code] ? ((o) => A.clean("outlines", { ...o, code, units: A.GUIDES[code].units }))(db.all("outlines").find((o) => o.code === code) || { id: "official-outline", done: [] }) : null) || db.all("outlines").find((o) => o.code === code) || (A.OUTLINES[code] ? A.clean("outlines", { id: "official-outline", code, units: A.OUTLINES[code], done: [] }) : null);
+  const cardsOf = (code) => [...db.all("cards").filter((c) => c.code === code), ...A.decksFor(code).flatMap((d) => d.cards), ...A.guideCards(code)];
   const left = (d) => { const n = A.daysTo(today(), d); return n < 0 ? "Done" : n === 0 ? "Today" : n === 1 ? "Tomorrow" : n + " days"; };
   const STARTER = "Written from the published outline. No teacher has checked these questions yet.", OFFICIAL = 'From the university\'s <a href="https://www.gbpuat.ac.in/colleges/COT/D9/11.10.2022_BTech_Curriculum.pdf" target="_blank" rel="noopener">B.Tech Mechanical curriculum, 2022 batch</a>. Ask your teacher if yours has changed.';
   S.learn = () => {
     const my = A.myExams(EX.rows, myCodes()).filter((r) => r[2] >= today()), marks = db.all("marks");
     page("Study for exams", `${my.length ? ul(my.map((r) => { const o = outlineOf(r[0]), p = o && A.pace(o, today(), r[2]), n = A.dueCards(cardsOf(r[0]), marks, today()).length; return link("#learn/" + encodeURIComponent(r[0]), r[1], [p ? (p.left ? `${p.left} of ${p.all} topics left` : "All topics done") : "No outline yet", n && `${n} cards`].filter(Boolean).join(" · "), left(r[2]), A.daysTo(today(), r[2]) < 3 ? "w" : ""); }).join("")) : '<p>Choose your exams first. Then each one shows its topics, cards and days left.</p>'}
       <a class="btn${my.length ? "" : " main"}" href="#exams">${my.length ? "Change my exams" : "Choose my exams"}</a>
-      ${clubCard()}<h2>Courses ready to study</h2><p class="dim">Outlines the university has published. Is yours missing? Add it once and send it to your class.</p>${ul(Object.keys(A.OUTLINES).map((c) => [c, examOf(c)]).filter(([, x]) => x[2] >= today()).sort((a, b) => (a[1][2] < b[1][2] ? -1 : 1)).map(([c, x]) => link("#learn/" + c, x[1], `${c} · ${dayName(x[2])}${A.decksFor(c).length ? " · with questions" : ""}`)).join(""))}`);
+      ${A.classList() ? `<h2>Complete guides</h2>${ul(A.classList())}` : ""}${clubCard()}<h2>Courses ready to study</h2><p class="dim">Outlines the university has published. Is yours missing? Add it once and send it to your class.</p>${ul(Object.keys(A.OUTLINES).map((c) => [c, examOf(c)]).filter(([, x]) => x[2] >= today()).sort((a, b) => (a[1][2] < b[1][2] ? -1 : 1)).map(([c, x]) => link("#learn/" + c, x[1], `${c} · ${dayName(x[2])}${A.decksFor(c).length ? " · with questions" : ""}`)).join(""))}`);
   };
   S["learn/id"] = (raw) => {
     const code = decodeURIComponent(raw), ex = examOf(code);
     if (!ex) { S.learn(); return; }
+    if (A.GUIDES[code]) { A.guideHome(code); return; }
     const o = outlineOf(code), cards = cardsOf(code), due = A.dueCards(cards, db.all("marks"), today()).length, p = o && A.pace(o, today(), ex[2]), to = encodeURIComponent(code);
     page(ex[1], `<p class="dim">${esc(code)} · ${dayName(ex[2])}, ${ex[3] === 1 ? "morning" : "afternoon"}</p>
       <div class="card"><div class="big">${left(ex[2])}</div>${p ? `<p>${!p.left ? "All topics done. Revise with the cards." : p.perDay ? `${p.left} topics left. <b>${p.perDay} a day</b>${p.days > 1 ? " leaves the last day free to revise" : ""}.` : `${p.left} topics left.`}</p>` : ""}</div>
@@ -389,7 +390,9 @@
     };
     step(false);
   };
-  S["learn/cards"] = (_, q) => { const code = q.get("c"), ex = examOf(code); if (!ex) { S.learn(); return; } flash(ex[1], A.dueCards(cardsOf(code), db.all("marks"), today()), code, ex[2], "#learn/" + encodeURIComponent(code), (c) => c.id.startsWith("S-")); };
+  S["learn/cards"] = (_, q) => { const code = q.get("c"), ex = examOf(code); if (!ex) { S.learn(); return; } if (A.GUIDES[code] && !A.guideNow(code)) { const at = location.hash; page(ex[1], '<p class="dim">Opening the cards…</p>', "#learn/" + encodeURIComponent(code)); A.guide(code).then(() => { if (location.hash === at) S["learn/cards"](_, q); }).catch(() => { if (location.hash === at) page(ex[1], "<p>These cards are not on your phone yet. Connect once, and they stay here.</p>", "#learn/" + encodeURIComponent(code)); }); return; } flash(ex[1], A.dueCards(cardsOf(code), db.all("marks"), today()), code, ex[2], "#learn/" + encodeURIComponent(code), (c) => c.id.startsWith("S-")); };
+
+  A.learnScreens({ S, app, page, esc, ul, link, db, today, dayName, toast, examOf, outlineOf, myCodes, openMindMap, setCodes: (m) => { try { storage.setItem(EXKEY, JSON.stringify([...new Set(m)].slice(0, 40))); } catch { toast("Could not save on this phone."); } } });
 
   // --- My groups (model in groups.js) ----------------------------------------------------------------------
   const MEKEY = "pantnagar-app:v1:me";

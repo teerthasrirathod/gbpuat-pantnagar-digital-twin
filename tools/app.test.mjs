@@ -5,12 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { indexOf, readGuides } from "./guides.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "guides.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -332,4 +333,17 @@ test("no function of the shared data is defined twice", () => {
 test("older iPhones can read every file: no look-behind in patterns", () => {
   const dir = path.join(root, "campus/app"); for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".js"))) assert.ok(!/\(\?<[=!]/.test(fs.readFileSync(path.join(dir, f), "utf8")), f);
   for (const t of ["call 9876543210", "+91 98765 43210", "919876543210", "0-98765-43210"]) assert.ok(A.hasPhone(t), t); for (const t of ["2026 2027", "code 129876543210", "₹1500"]) assert.ok(!A.hasPhone(t), t);
+});
+
+test("study guides: in the exam list, list up to date, every question has one right answer, the plan holds every topic once", () => {
+  const gs = readGuides(root), codes = new Set(box.CAMPUS_EXAMS.rows.map((r) => r[0]));
+  assert.equal(fs.readFileSync(path.join(root, "campus/app/guides.js"), "utf8"), indexOf(gs), "run node tools/guides.mjs");
+  for (const g of gs) {
+    assert.ok(codes.has(g.code), g.code); const names = g.units.flatMap((u) => u.topics.map((t) => t.t)); assert.equal(new Set(names).size, names.length, g.code + " repeats a topic name");
+    const units = A.GUIDES[g.code].units; assert.deepEqual(plain(A.clean("outlines", { id: "official-outline", code: g.code, units, done: [] }).units), plain(units));
+    for (const q of g.quiz) assert.equal(new Set(q.slice(1, 5)).size, 4, q[0]);
+    assert.ok(g.cards.length >= 8 && g.quiz.length >= 10 && g.links.length >= 2, g.code);
+    for (const from of ["2026-12-25", "2026-12-28", "2027-01-04"]) for (const to of ["2027-01-04", "2027-01-05"]) { const p = A.dayPlan(g.code, [names[0]], from, to); assert.deepEqual(plain(p.flatMap((d) => d.topics.map((t) => t.t))), names.slice(1)); }
+  }
+  const t = A.pickTest(gs[0].quiz); assert.equal(t.length, 10); for (const c of t) assert.ok(c.options.includes(c.right) && c.options.length === 4);
 });
