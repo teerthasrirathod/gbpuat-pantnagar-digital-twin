@@ -20,10 +20,10 @@
   const toast = (s) => { const t = document.getElementById("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500); };
   const save = (list, r) => { const ok = db.put(list, r); toast(ok ? "Saved on this phone" : "Could not save. This browser is blocking storage or it is full."); return ok; };
   // The colour and icon of each section. `page` opens every screen with them.
-  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
+  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], hostels: ["o", "house"], people: ["t", "group"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
   const sec = (k) => SEC[k] || ["k", "more"];
   let where = ["home", ""];
-  const page = (title, html, back = "#home") => { const [c, ic] = sec(where[0]), main = !where[1] && back === "#home"; app.innerHTML = `<header class="head t-${c}${main ? "" : " slim"}">${back ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1>${icon(ic)}</header>${html}`; };
+  const page = (title, html, back = "#home") => { const [c, ic] = sec(where[0]), main = !where[1] && back === "#home"; app.innerHTML = `<header class="head t-${c}${main ? "" : " slim"}">${back ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1>${icon(ic)}${A.aipan()}</header>${html}`; };
   const rows = (items, empty) => (items.length ? `<ul class="rows">${items.join("")}</ul>` : `<p class="dim">${empty}</p>`);
   const link = (href, title, sub, tag = "", cls = "") => `<li><a href="${esc(href)}"><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${tag ? `<span class="tag ${cls}">${esc(tag)}</span>` : '<span class="go" aria-hidden="true">›</span>'}</a></li>`;
   const opts = (list, on) => list.map((v) => `<option value="${esc(v[0])}"${v[0] === on ? " selected" : ""}>${esc(v[1])}</option>`).join("");
@@ -104,6 +104,7 @@
     group: '<circle cx="11" cy="10" r="5"/><path d="M2 27c0-6 4-9 9-9s9 3 9 9M21 6c5 0 6 8 1 9M24 19c4 1 6 4 6 8"/>', phone: '<path d="M6 4h6l2 7-4 3c2 4 4 6 8 8l3-4 7 2v6c0 2-2 3-4 3C13 28 4 18 4 7c0-2 1-3 2-3z"/>',
   };
   Object.assign(ICON, { market: '<path d="M4 13l3-9h18l3 9M4 13v15h24V13M4 13c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/>', skill: '<circle cx="16" cy="9" r="5"/><path d="M5 28c0-7 5-10 11-10s11 3 11 10"/><path d="M24 4l4 2-4 2"/>', product: '<path d="M16 3l12 6v14l-12 6-12-6V9zM4 9l12 6 12-6M16 15v14"/>', service: '<path d="M20 4a8 8 0 00-8 11L4 23l5 5 8-8a8 8 0 0011-8l-5 4-5-5z"/>' });
+  Object.assign(ICON, { house: '<path d="M4 15L16 5l12 10M7 13v15h18V13M13 28v-8h6v8"/>', cap: '<path d="M2 12l14-6 14 6-14 6zM8 15v7c5 4 11 4 16 0v-7M30 12v9"/>', board: '<path d="M4 5h24v15H4zM16 20v8M10 28h12M9 10h9M9 14h13"/>', leaf: '<path d="M6 26C6 12 14 5 27 5c0 13-7 21-21 21zM6 26l12-12"/>', key: '<circle cx="10" cy="22" r="6"/><path d="M14 18L27 5M22 10l4 4M18 14l3 3"/>' });
   const icon = (n) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
   Object.assign(ICON, { cube: '<path d="M16 3l12 7v12l-12 7-12-7V10zM4 10l12 7 12-7M16 17v12"/>', flag: '<path d="M7 29V4M7 5h17l-4 6 4 6H7"/>', tree: '<path d="M16 29V16M16 22l5-4M16 3a7 7 0 017 7 6 6 0 01-2 11H11A6 6 0 019 10a7 7 0 017-7z"/>', bowl: '<path d="M4 15h24a12 12 0 01-24 0zM12 10c0-3 2-3 2-6M19 10c0-3 2-3 2-6"/>', drop: '<path d="M16 3c6 8 9 12 9 17a9 9 0 01-18 0c0-5 3-9 9-17z"/>', bike: '<circle cx="8" cy="21" r="6"/><circle cx="24" cy="21" r="6"/><path d="M8 21l5-11h7l4 11M13 10l4 11H8M11 7h5"/>', bell: '<path d="M7 23V14a9 9 0 0118 0v9l2 2H5zM13 28h6"/>', user: '<circle cx="16" cy="11" r="6"/><path d="M4 28c1-7 6-9 12-9s11 2 12 9"/>', more: '<path d="M6 6h7v7H6zM19 6h7v7h-7zM6 19h7v7H6zM19 19h7v7h-7z"/>', home: '<path d="M4 15L16 5l12 10v13h-8v-8h-8v8H4z"/>', seek: '<circle cx="14" cy="14" r="9"/><path d="M21 21l7 7"/>' });
   const TUK = "../tuktuk/#student";
@@ -114,18 +115,18 @@
     app.innerHTML = `<header class="sky" style="background:linear-gradient(${c[0]},${c[1]} 42%,${c[2]} 68%)">${A.skySvg(alt, still)}<div class="top"><span>${now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</span><a class="round" href="#news" aria-label="Notices">${icon("bell")}</a></div><h1 tabindex="-1"><span>${A.hello(now.getHours())}${name ? "," : ""}</span>${esc(name || "Pantnagar")}</h1></header>
       <a class="ask-any" href="#find">${icon("seek")}<span>What do you need?</span></a>
       ${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
-      <div data-push></div>
-      <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${appIcon("learn", "Study")}${web ? appIcon("tuk", "Tuk-tuk", TUK) : ""}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("dues", "No dues")}${appIcon("help", "Help")}</nav>
+      ${me && me.year === "Driver" ? '<a class="btn main" href="#driver">ड्यूटी चालू करें / Go on duty</a>' : ""}<div data-people></div><div data-push></div>
+      <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${appIcon("learn", "Study")}${web ? appIcon("tuk", "Tuk-tuk", TUK) : ""}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("hostels", "Hostels")}${appIcon("help", "Help")}</nav>
       <div class="two" style="margin-top:18px"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#market" style="min-height:58px">Buy something</a></div>
-      <div data-fresh></div>
+      <div data-put></div><div data-fresh></div>
       <a class="film" href="#campus"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
-      <div class="acts" style="margin-top:28px"><a class="btn" href="#more">Everything else</a><button class="btn" data-install hidden>Install the app</button></div>
+      <div class="acts" style="margin-top:28px"><a class="btn" href="#more">Everything else</a><button class="btn" data-invite>Invite friends</button></div>
       <p class="foot">Made by students. Not an official university service. The sky above follows the real sun over Pantnagar. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`;
-    A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); bindInstall();
+    A.homeGroups($("[data-people]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
   };
   // One box that looks through screens, official links, phone numbers, courses and the market.
   S.find = (_, query) => {
-    const V = window.CAMPUS_SERVICES, all = [...A.SCREENS, ...A.serviceIndex(V)], out = (h) => /^https?:/.test(h);
+    const V = window.CAMPUS_SERVICES, all = [...A.SCREENS, ...A.hostelIndex(), ...A.serviceIndex(V)], out = (h) => /^https?:/.test(h);
     const row = (x) => { const [c, i] = sec(x.k); return `<li><a class="hit" href="${esc(x.h)}"${out(x.h) ? ' target="_blank" rel="noopener"' : ""}><span class="found t-${c}">${icon(i)}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${out(x.h) ? '<span class="go" aria-hidden="true">↗</span>' : ""}</a></li>`; };
     app.innerHTML = `<h1 class="finder" tabindex="-1"><input type="search" data-q aria-label="Search the whole app" placeholder="What do you need?" autocomplete="off" enterkeyhint="search" value="${esc(query && query.get("q") || "")}"></h1><div data-found aria-live="polite"></div><div data-fits></div>`;
     const q = $("[data-q]"), box = $("[data-found]");
@@ -163,6 +164,13 @@
   S.papers = () => page("Certificates and forms", `${OUT}${ul(SV.papers.map(site).join(""))}<p class="dim">Check every detail before you submit a document request. The university does not allow changes once it is verified.</p>${checked}`);
   S.study = () => page("Registration and notices", `${OUT}${ul(SV.study.map(site).join(""))}${checked}`);
   S.library = () => page("Library", `${OUT}${ul(SV.library.map(site).join("") + tel(["Call the library", "", "05944233557"]))}${checked}`);
+  // --- Hostels: who to call -------------------------------------------------------------------------------------
+  S.hostels = () => { page("Hostels", `<input type="search" data-q aria-label="Search hostels" placeholder="Tagore, Gandhi, a warden" autocomplete="off"><div data-box></div>`); const draw = () => { const v = $("[data-q]").value.trim(), l = v ? A.find(A.hostelIndex(), v, 30) : A.hostelIndex(); $("[data-box]").innerHTML = l.length ? ul(l.map((x) => link(x.h, x.t, x.s)).join("")) : "<p>No hostel by that name.</p>"; }; $("[data-q]").oninput = draw; draw(); };
+  S["hostels/id"] = (id) => {
+    const h = A.hostel(id); if (!h) { S.hostels(); return; }
+    const c = A.OFFICERS[h.chief] || ["", ""], person = (job, name, sub, phone, mail) => `<section class="officer"><small>${job}</small><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}<div>${phone ? `<a class="btn main" href="tel:${phone}">Call</a>` : ""}${mail ? `<a class="btn" href="mailto:${esc(mail)}">Email</a>` : ""}</div></section>`;
+    page(h.name, `<p class="dim">${h.who ? h.who + "' hostel, " : ""}${h.beds} places</p>${person("Warden", h.warden, showTel(h.phone), h.phone, h.mail)}${person("Chief warden", c[0] || h.chief, h.chief + (c[1] ? ", " + showTel(c[1]) : ""), c[1])}${h.differs ? '<div class="note">The university\'s own two lists give different wardens or numbers here. This is the one from the Dean Student Welfare. If nobody answers, call the chief warden.</div>' : ""}<p class="dim">From <a href="${A.HOSTEL_SOURCE}" target="_blank" rel="noopener">the university's page</a>, read on 24 December 2026.</p>`, "#hostels");
+  };
   S.help = () => page("Phone numbers and help", `<h2 style="margin-top:8px">Urgent</h2>${ul(SV.urgent.map(tel).join(""))}<h2>University offices</h2>${ul(SV.phones.map(tel).join(""))}<h2>More</h2>${ul(SV.help.map(site).join(""))}${checked}`);
 
   // Exams: chosen course codes are kept on this phone.
@@ -173,13 +181,16 @@
   S.exams = () => {
     page("Exam dates", `<div class="note">Final exams, ${esc(EX.title)}. Copied from the university's PDF on ${SV.checked}. <b>Rooms are not shown here:</b> open the PDF and search for your student ID. Check notices again the day before.</div>
       <div class="acts"><a class="btn" href="${esc(EX.source)}" target="_blank" rel="noopener">Official PDF ↗</a><a class="btn" href="https://gbpuat.ac.in/student_corner/index.html" target="_blank" rel="noopener">Notices ↗</a></div>
-      <label>Course code or name<input type="search" data-q placeholder="TME322 or Machines" autocomplete="off" autocapitalize="characters"></label><div data-found></div><h2>My exams</h2><div data-mine></div><a class="btn main" href="#learn">Study for these</a>`);
+      <label>Course code or name<input type="search" data-q placeholder="TME322 or Machines" autocomplete="off" autocapitalize="characters"></label><div data-found></div><h2>My exams</h2><div data-mine></div><button class="btn" data-cal hidden>Remind me the evening before</button><a class="btn main" href="#learn">Study for these</a>`);
     const line = (r, on) => `<li><div class="row"><span><b>${esc(r[0])}</b><small>${esc(r[1])}</small><small><b>${dayName(r[2])}, ${esc(EX.times[r[3]].replace(/^0/, "").replace("12:00 NOON", "12 noon").replace(/:00/g, ""))}</b></small></span><button class="btn${on ? " stop" : ""}" data-code="${esc(r[0])}">${on ? "Remove" : "Add"}</button></div></li>`;
     const q = $("[data-q]"), draw = () => {
       const mine = myCodes(), hit = A.findExams(EX.rows, q.value), my = A.myExams(EX.rows, mine);
       $("[data-found]").innerHTML = hit.length ? ul(hit.map((r) => line(r, mine.includes(r[0]))).join("")) : q.value.trim().length > 1 ? '<p class="dim">Not found. Try only the letters and numbers of the code, or look in the PDF.</p>' : "";
       $("[data-mine]").innerHTML = my.length ? ul(my.map((r) => line(r, true)).join("")) : '<p class="dim">Search for a course above and press Add.</p>';
+      $("[data-cal]").hidden = !my.some((r) => r[2] > today());
     };
+    const cal = $("[data-cal]"), ahead = () => A.myExams(EX.rows, myCodes()).filter((r) => r[2] > today());
+    cal.onclick = () => { download("my-exams.ics", "text/calendar", A.examCalendar(ahead(), Date.now())); toast("Open the file and add it to your calendar. It rings at 7:30 the evening before."); };
     q.oninput = draw;
     app.onclick = (e) => { const b = e.target.closest("[data-code]"); if (!b) return; const c = b.dataset.code, m = myCodes(); try { storage.setItem(EXKEY, JSON.stringify(m.includes(c) ? m.filter((x) => x !== c) : [...m, c])); } catch { toast("Could not save on this phone."); } draw(); };
     draw();
@@ -741,7 +752,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. ${A.cloud.on ? "The campus market is shared: everyone who registers sees the offers. Emails are not checked yet, so a name is only what someone typed, and only the two people in a conversation see its messages. Your name, email, college and year are kept in the app's database. Ask Pantnagar and My groups are previews on your own phone." : "The campus market, Ask Pantnagar and My groups are previews on your own phone: registering is not open yet, and a market offer reaches others only through its link."} The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. ${A.cloud.on ? "The campus market is shared: everyone who registers sees the offers. Phone numbers and emails are not checked yet, so a name is only what someone typed, and only the two people in a conversation see its messages. Your name, email, college and year are kept in the app's database. Ask Pantnagar and My groups are previews on your own phone." : "The campus market, Ask Pantnagar and My groups are previews on your own phone: registering is not open yet, and a market offer reaches others only through its link."} The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
@@ -783,6 +794,15 @@
     if (installer) { const i = installer; installer = null; await i.prompt(); return; }
     if (IOS) iosGuide(); else if (INAPP) location.href = inChrome(); else guide("Install the app", ["Tap <b>\u22ee</b> at the top right of Chrome", "Choose <b>Add to Home screen</b> or <b>Install app</b>"], '<p class="dim">Already have it? Open <b>Pantnagar</b> from your home screen.</p>');
   };
+  const invite = () => share("Pantnagar Campus", `Exam dates, tuk-tuks, fees, a campus market and more, in one app for Pantnagar. Free, made by students.\n${location.href.split(/[?#]/)[0]}`);
+  // Why to install, shown where it helps. "Later" keeps it away for two days.
+  const LATER = "pantnagar-app:v1:install-later";
+  const putCard = (box) => {
+    let until = 0; try { until = +localStorage.getItem(LATER) || 0; } catch { /* storage is blocked */ }
+    if (!box || !canInstall() || Date.now() < until) return;
+    box.innerHTML = `<section class="put"><div class="mini" aria-hidden="true">${"<i></i>".repeat(5)}<img src="logo-poster-192.png" alt=""><i></i><i></i></div><div><h2>Keep Pantnagar one tap away</h2><p>Full screen like any app. Exam dates open without internet. Your phone tells you when someone messages.</p><button class="btn main" data-install>Install the app</button><button class="plain" data-no>Later</button></div></section>`;
+    $("[data-no]", box).onclick = () => { try { localStorage.setItem(LATER, String(Date.now() + 1728e5)); } catch { /* shown again next time */ } box.innerHTML = ""; }; bindInstall();
+  };
   const bindInstall = () => { for (const b of document.querySelectorAll("[data-install]")) { b.hidden = !canInstall(); b.onclick = install; } };
   A.install = { bind: bindInstall };
 
@@ -801,13 +821,13 @@
 
   function go() {
     const [path, query = ""] = location.hash.slice(1).split("?"), [a, b] = path.split("/");
-    const f = b ? S[a + "/" + b] || S[a + "/id"] : S[a];
+    const f = a === "join" ? null : b ? S[a + "/" + b] || S[a + "/id"] : S[a];
     where = f ? [a, b || ""] : ["home", ""];
     document.getElementById("pick").hidden = true;
     app.onclick = null;
     const first = A.gate();
     if (first) first(); else (f || S.home)(b, new URLSearchParams(query));
-    showDock(!first && !(a === "chats" && b));
+    showDock(!first && !((a === "chats" || a === "groups") && b));
     scrollTo(0, 0);
     if (go.ran && !(f === S.find && document.activeElement && document.activeElement.matches("input"))) { const h = $("h1"); if (h) h.focus({ preventScroll: true }); }
     go.ran = true;
@@ -819,17 +839,18 @@
   const move = () => {
     const from = where[0], skip = swiped || !document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches; swiped = false;
     if (skip) { go(); return; }
-    const old = icon1 && icon1.isConnected ? icon1 : $(".head"); icon1 = null;
+    const opening = go.tapped; go.tapped = false; A.fx.aim(); document.documentElement.classList.toggle("opening", !!opening);
+    const old = opening ? null : $(".head"); icon1 = null;
     if (old) old.style.viewTransitionName = "band";
     let fresh = null;
-    const t = document.startViewTransition(() => { if (old) old.style.viewTransitionName = ""; go(); fresh = $(".head") || (where[0] === "home" ? $(`.app[data-k="${CSS.escape(from)}"] i`) : null); if (fresh) fresh.style.viewTransitionName = "band"; });
-    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (fresh) fresh.style.viewTransitionName = ""; });
+    const t = document.startViewTransition(() => { if (old) old.style.viewTransitionName = ""; go(); fresh = opening ? null : $(".head") || (where[0] === "home" ? $(`.app[data-k="${CSS.escape(from)}"] i`) : null); if (fresh) fresh.style.viewTransitionName = "band"; });
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { document.documentElement.classList.remove("opening"); if (fresh) fresh.style.viewTransitionName = ""; });
   };
   let installer = null;
-  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; bindInstall(); });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; bindInstall(); const b = $("[data-put]"); if (b && !b.innerHTML) putCard(b); });
   addEventListener("appinstalled", () => { installer = null; bindInstall(); toast("Installed. Open Pantnagar from your home screen."); });
   addEventListener("hashchange", move);
-  const known = () => [A.cloud.on, !!A.cloud.session, !!(A.cloud.profile && A.cloud.profile.ready)].join(), before = known(), returning = /[?&](code|error)=/.test(location.search);
+  const known = () => [A.cloud.on, !!A.cloud.session, !!(A.cloud.profile && A.cloud.profile.ready), ...["role", "admin", "confirmed", "listed"].map((k) => A.cloud.profile && A.cloud.profile[k])].join(), before = known(), returning = /[?&](code|error)=/.test(location.search);
   if (returning) app.innerHTML = '<p style="padding:40vh 0;text-align:center">Signing in…</p>'; else go();
   // The ways to log in may have changed since the last visit: draw them again, unless someone is already typing.
   const ways = () => !!A.cloud.ways.google + "," + !!A.cloud.ways.password, shown = ways();

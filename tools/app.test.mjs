@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -212,6 +212,23 @@ test("market and asks: an ask finds offers that fit, not unrelated, closed or ow
   assert.equal(A.fitOffers(all, "Need a blanket for a dog").length, 0);
 });
 
+test("who you are: each kind of person is asked the right things", () => {
+  const w = (r, v) => A.readWho(r, v, 2026);
+  assert.match(w("student", { college: "Technology", year: "3rd year" }).error, /degree/i);
+  assert.match(w("student", { degree: "B.Tech", college: "Technology", year: "3rd year" }).error, /branch/i);
+  assert.equal(w("alumni", { degree: "B.Tech", college: "Technology", to_year: "1998" }).profile.year, "Class of 1998");
+  assert.match(w("alumni", { degree: "B.Tech", college: "Technology", to_year: "98" }).error, /between/);
+  assert.match(w("retired", { college: "Technology", department: "Physics", from_year: "2001", to_year: "1980" }).error, /first year/);
+  assert.equal(w("staff", { department: "Library" }).profile.college, "University office");
+  assert.ok(w("boss", {}).error);
+  for (const r of Object.keys(A.ROLES)) assert.ok(A.ROLES[r][0].length <= 20, "fits the year column");
+});
+test("hostels: every one has a warden who can be called and a chief warden", () => {
+  assert.equal(new Set(A.HOSTELS.map((h) => h.id)).size, 25);
+  for (const h of A.HOSTELS) { assert.match(h.phone, /^\+91[6-9]\d{9}$/, h.name); assert.ok(A.OFFICERS[h.chief], h.name); assert.ok(!h.mail || /^(warden|pantbhawan)/.test(h.mail), h.name); }
+  assert.equal(A.find(A.hostelIndex(), "tagor")[0].h, "#hostels/tagore");
+  assert.equal(A.find(A.hostelIndex(), "warden tagore")[0].t, "Tagore Bhawan");
+});
 test("sky: the sun over Pantnagar rises, stands and sets when it should", () => {
   const at = (h, m) => A.sun(Date.UTC(2026, 11, 23, h - 5, m - 30));
   assert.ok(at(6, 50).alt < -1 && at(6, 50).up); assert.ok(at(7, 20).alt > 0); assert.ok(Math.abs(at(12, 12).alt - 37.5) < 1); assert.ok(at(17, 35).alt < 0 && !at(17, 35).up); assert.ok(at(23, 0).alt < -50);
@@ -222,4 +239,18 @@ test("search: finds by any word, in Hindi too, best match first", () => {
   const first = (q) => (A.find(A.SCREENS, q)[0] || {}).h;
   assert.equal(first("exam"), "#exams"); assert.equal(first("फीस"), "#fees"); assert.equal(first("pay fee"), "#fees"); assert.equal(first("tuk"), "../tuktuk/#student"); assert.equal(first("wi-fi"), "#report"); assert.equal(first("log out"), "#me");
   assert.equal(A.find(A.SCREENS, "zebra").length, 0); assert.equal(A.find(A.SCREENS, "  ").length, 0);
+});
+
+test("phone: numbers become one form, easy PINs are refused, the number reads well again", () => {
+  for (const v of ["9876543210", "+91 98765 43210", "09876543210", "919876543210", "98765-43210"]) assert.equal(A.phone(v), "919876543210");
+  for (const v of ["12345", "5876543210", "98765432101", "a@b.co", ""]) assert.equal(A.phone(v), "");
+  assert.equal(A.loginId("98765 43210"), "919876543210@phone.pantnagar.invalid"); assert.equal(A.loginId(" Asha@X.in "), "asha@x.in"); assert.equal(A.showId("919876543210@phone.pantnagar.invalid"), "+91 98765 43210"); assert.equal(A.showId("a@b.co"), "a@b.co");
+  for (const bad of ["12345", "123456", "654321", "111111", "121212", "543210", "987654"]) assert.ok(A.weak(bad, "9876543210"), bad);
+  assert.equal(A.weak("482913", "9876543210"), ""); assert.ok(A.weak("482913", "a@b.co")); assert.ok(A.weak("password1", "a@b.co")); assert.equal(A.weak("mango-tree-7", "a@b.co"), "");
+});
+
+test("exam calendar: right hours in India and an alarm the evening before", () => {
+  const c = A.examCalendar([["TME322", "Machines, Kinematics", "2026-12-29", 1], ["X1", "Late", "2027-01-02", 2]], Date.UTC(2026, 11, 23));
+  assert.ok(c.includes("DTSTART:20261229T033000Z") && c.includes("DTEND:20261229T063000Z") && c.includes("DTSTART:20270102T083000Z"));
+  assert.ok(c.includes("TRIGGER;VALUE=DATE-TIME:20261228T140000Z") && c.includes("SUMMARY:Exam: Machines\\, Kinematics")); assert.equal(c.split("BEGIN:VEVENT").length, 3);
 });

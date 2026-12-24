@@ -104,6 +104,8 @@
   const store = (area) => ({ get(k) { try { return JSON.parse(window[area].getItem("tuktuk-" + k)); } catch { return null; } }, set(k, v) { try { v == null ? window[area].removeItem("tuktuk-" + k) : window[area].setItem("tuktuk-" + k, JSON.stringify(v)); } catch { /* private mode */ } } });
   const kept = store("localStorage"), tab = store("sessionStorage");
   const metres = (d) => (d < 950 ? Math.max(10, Math.round(d / 10) * 10) + " m" : (d / 1000).toFixed(1) + " km");
+  // The campus app keeps its sign-in on the same site; only whether there is one matters here.
+  const signedIn = () => { try { return !!JSON.parse(localStorage.getItem("pantnagar-app:v1:session")); } catch { return false; } };
   const buzz = (p) => { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(p); };
 
   let tone = null;
@@ -452,7 +454,7 @@
       if (onClose) root.querySelector(".tt-bar .tt-x").hidden = S.duty;
       showStatus();
       inner.scrollTop = 0;
-      const foot = `<p class="tt-note tt-more"><button data-a="demo">${S.demo ? "Stop the demo" : "Try the demo"}</button> &nbsp;·&nbsp; <button data-a="role">${S.role === "student" ? "ड्राइवर? / Driver?" : "Student?"}</button></p>`;
+      const foot = `<p class="tt-note tt-more"><button data-a="demo">${S.demo ? "Stop the demo" : "Try the demo"}</button> &nbsp;·&nbsp; <button data-a="role">${S.role === "student" ? "ड्राइवर? / Driver?" : "Student?"}</button>${web && S.role === "driver" && !signedIn() ? ' &nbsp;·&nbsp; <a class="tt-link" href="../app/#driver">लॉग इन / Log in</a>' : ""}</p>`;
       if (S.role === "student") {
         inner.innerHTML = (S.wait
           ? `<div class="tt-wait"><div class="row"><h2></h2><time></time></div><div class="tt-eta" role="status"><span><b></b><small></small></span><strong></strong></div><div class="tt-more"><div class="tt-h">Going to</div><div class="tt-chips" data-g="dest"></div><div class="tt-h">How many of you?</div><div class="tt-chips tt-num" data-g="n"></div></div><div class="tt-act"><button data-a="move">Change place</button><button class="stop" data-a="cancel">Cancel</button></div></div>`

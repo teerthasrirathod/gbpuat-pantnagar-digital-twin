@@ -13,6 +13,25 @@
   const stamp = (v) => num(v, 0, 4e12, 0);
   const okId = (v) => typeof v === "string" && /^[A-Za-z0-9-]{3,24}$/.test(v);
   A.text = text; A.num = num;
+  // An Indian mobile number as 91XXXXXXXXXX, however it was typed, or "".
+  A.phone = (v) => { const d = String(v || "").replace(/[\s().-]/g, "").replace(/^(\+?91|0)(?=[6-9]\d{9}$)/, ""); return /^[6-9]\d{9}$/.test(d) ? "91" + d : ""; };
+  // Supabase knows people by an email address, so a phone number becomes one that can never receive mail.
+  const PHONE_AT = "@phone.pantnagar.invalid";
+  A.loginId = (v) => { const p = A.phone(v); return p ? p + PHONE_AT : String(v || "").trim().toLowerCase(); };
+  A.showId = (e) => { const m = /^91(\d{5})(\d{5})@phone\.pantnagar\.invalid$/.exec(String(e || "")); return m ? `+91 ${m[1]} ${m[2]}` : String(e || ""); };
+  // Why a PIN or password is too easy, or "".
+  A.weak = (secret, id) => {
+    const s = String(secret || ""), p = A.phone(id), low = s.toLowerCase();
+    if (s.length < (p ? 6 : 8)) return p ? "Use at least 6 digits for the PIN." : "Use at least 8 characters for the password.";
+    const run = /^\d+$/.test(s) && ("01234567890123456789".includes(s) || "98765432109876543210".includes(s)), same = /^(.{1,3})\1+$/.test(s);
+    return run || same || /^(password|pantnagar|gbpuat|qwerty|iloveyou|welcome|abcdefgh|abcd1234)\d*$/.test(low) || (p && p.includes(s)) || (!p && low === String(id || "").split("@")[0].toLowerCase()) ? (p ? "That PIN is too easy to guess." : "That password is too easy to guess.") : "";
+  };
+  // A calendar file for exams, with an alarm at 7:30 the evening before. Times are Indian, written in UTC.
+  A.examCalendar = (rows, stampMs) => {
+    const z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, ""), t = (v) => String(v).replace(/[\\;,]/g, (c) => "\\" + c);
+    const ev = rows.map((r) => { const day = Date.parse(r[2] + "T00:00:00+05:30"), a = day + (r[3] === 1 ? 9 : 14) * 36e5; return ["BEGIN:VEVENT", `UID:${r[0]}-${r[2]}@pantnagar-campus`, `DTSTAMP:${z(stampMs)}`, `DTSTART:${z(a)}`, `DTEND:${z(a + 3 * 36e5)}`, `SUMMARY:${t("Exam: " + r[1])}`, `DESCRIPTION:${t(r[0] + ". Copied from the university PDF. Check the notices and your room the day before.")}`, "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${t("Exam tomorrow: " + r[1])}`, `TRIGGER;VALUE=DATE-TIME:${z(day - 4.5 * 36e5)}`, "END:VALARM", "END:VEVENT"].join("\r\n"); });
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pantnagar Campus//Exams//EN", ...ev, "END:VCALENDAR", ""].join("\r\n");
+  };
   A.newId = (prefix) => prefix + "-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => "23456789ABCDEFGHJKMNPQRSTUVWXYZ"[b % 31]).join("");
 
   A.KINDS = {

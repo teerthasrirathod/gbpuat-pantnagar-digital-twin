@@ -1,7 +1,7 @@
 {
   "name": "Pantnagar Campus",
   "short_name": "Pantnagar",
-  "description": "A student-made app for the Pantnagar campus. Not an official university service.",
+  "description": "Exam dates, study, tuk-tuks, fees, phone numbers and a campus market. Made by students, not an official university service.",
   "id": "./",
   "start_url": "./",
   "scope": "../",
@@ -12,6 +12,12 @@
     { "src": "logo-poster-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "logo-poster-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "logo-poster-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["education", "utilities"],
+  "screenshots": [
+    { "src": "shot-home.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Home, with the sky over Pantnagar right now" },
+    { "src": "shot-exams.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Your exam dates" },
+    { "src": "shot-market.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "The campus market" }
   ],
   "shortcuts": [
     { "name": "Tuk-tuk", "url": "../tuktuk/#student", "icons": [{ "src": "logo-poster-192.png", "sizes": "192x192" }] },
