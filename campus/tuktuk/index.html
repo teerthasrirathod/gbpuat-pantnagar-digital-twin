@@ -9,33 +9,50 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1029">
   <script src="../app/phone-size.js"></script>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="logo-poster-192.png">
+  <link rel="icon" href="fav.png">
   <link rel="apple-touch-icon" href="logo-poster-192.png">
+  <link rel="preload" href="campus-core.js" as="script">
   <style>
     @font-face { font-family: Anek; src: url(../app/anek.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
     html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #e9edf6; }
     #map { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
     @media (prefers-color-scheme: dark) { html, body { background: #0d1029; } }
+    /* Shown at once, before the map has arrived; the real screen replaces it. */
+    #boot { position: fixed; inset: 0; font: 600 17px/1.36 system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #17152e; }
+    #boot header, #boot section { position: absolute; left: 10px; right: 10px; background: #fff; border-radius: 28px; }
+    #boot header { top: calc(10px + env(safe-area-inset-top, 0px)); padding: 8px; display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 750; max-width: 400px; }
+    #boot header a { width: 44px; height: 44px; border-radius: 50%; background: #e9edf6; display: grid; place-items: center; color: inherit; }
+    #boot section { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 24px 20px; max-width: 400px; }
+    #boot p { margin: 0; } #boot p + p { margin-top: 4px; font-weight: 450; opacity: .75; } #boot section a { display: inline-block; margin-top: 12px; color: #1c4fd8; }
+    @media (prefers-color-scheme: dark) { #boot { color: #f1f2ff; } #boot header, #boot section { background: #14173a; } #boot header a { background: #22264f; } #boot section a { color: #8fa9ff; } }
   </style>
 </head>
 <body>
+  <div id="boot"><header><a href="../app/#home" aria-label="Back to the app"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>Tuk-tuk</header>
+    <section role="status"><p>Opening the map…</p><p>नक्शा खुल रहा है…</p></section></div>
   <canvas id="map" aria-label="Map of the Pantnagar campus"></canvas>
-  <!-- tools/tuktuk_site.mjs inlines these scripts and writes campus-lite.js -->
-  <script src="campus-lite.js"></script>
+  <!-- tools/tuktuk_site.mjs inlines these scripts and writes campus-core.js -->
+  <script>/* settings */</script>
   <script src="../../vendor/supabase-realtime.min.js"></script>
   <script src="radarGeo.js"></script>
   <script src="radarSync.js"></script>
   <script src="lightMap.js"></script>
   <script src="uiOverlay.js"></script>
+  <script src="campus-core.js"></script>
   <script>
     (() => {
+      const boot = document.getElementById("boot");
+      if (!window.CAMPUS) { boot.querySelector("section").innerHTML = '<p>The internet is too weak to load the map.</p><p>इंटरनेट कमज़ोर है, नक्शा नहीं खुला।</p><a href="">Try again / फिर कोशिश करें</a>'; return; }
       const TT = window.TukTuk, ui = TT.createUI({ map: TT.createLightMap(document.getElementById("map"), window.CAMPUS), configUrl: "config.json" });
       let last = "student";
       try { last = JSON.parse(localStorage.getItem("tuktuk-role")) || last; } catch { /* first visit */ }
       const go = () => { const h = TT.parseHash(location.hash) || { role: last === "driver" ? "driver" : "student" }; ui.open(h.role, h); };
       addEventListener("hashchange", go);
       go();
+      boot.remove();
       window.__tuktuk = ui;
+      // Keeps this page and its map on the phone, so the next visit opens without waiting for the internet.
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) setTimeout(() => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}), 4000);
     })();
   </script>
 </body>

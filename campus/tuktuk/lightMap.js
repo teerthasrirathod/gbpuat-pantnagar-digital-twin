@@ -1,5 +1,5 @@
 /* Tuk-tuk radar: a plain 2D campus map on a canvas, for phones where the 3D twin is slow. Same data as the twin
-   (campus-lite.js is cut from campus-data.js by tools/tuktuk_site.mjs) and the same methods as twinLayer.js. */
+   (campus-core.js is cut from campus-data.js by tools/tuktuk_site.mjs) and the same methods as twinLayer.js. */
 (() => {
   "use strict";
   const TT = (window.TukTuk = window.TukTuk || {});
@@ -25,6 +25,13 @@
     for (const b of D.buildings) add(b.t === "hostel" ? "hostel" : b.t === "academic" ? "academic" : "bld", b.r[0], true);
     const BIG = new Set(["trunk", "primary", "secondary", "tertiary", "trunk_link", "secondary_link"]), SMALL = new Set(["track", "path", "footway"]);
     for (const r of D.roads) add(BIG.has(r.c) ? "big" : SMALL.has(r.c) ? "track" : "road", r.p, false);
+
+    // The plain buildings come in a second file, asked for once the map is up and the phone has nothing better to do.
+    if (D.more) {
+      window.CAMPUS_BLOCKS = (list) => { for (const f of list) { for (let i = 2; i < f.length; i++) f[i] += f[i - 2]; add("bld", f, true); } dirty = true; };
+      const get = () => { const s = document.createElement("script"); s.src = D.more; s.async = true; document.head.append(s); };
+      setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(get, { timeout: 4000 }) : get()), 1200);
+    }
 
     const popular = new Map(geo.popular.map((p) => [p.name, p.label]));
     const labels = geo.places.map((p) => ({ ...p, name: popular.get(p.name) || p.name, pr: popular.has(p.name) ? 0 : p.kind === "hostel" ? 1 : p.kind === "academic" ? 2 : 3 })).sort((a, b) => a.pr - b.pr);

@@ -40,7 +40,7 @@
 
   // --- Choosing a place: search, own location or a tap on the map ------------------------------------
   let map = null, loading = null;
-  const mapData = () => (loading = loading || new Promise((res, rej) => { if (window.CAMPUS) { res(window.CAMPUS); return; } const s = document.createElement("script"); s.src = "../tuktuk/campus-lite.js"; s.onload = () => res(window.CAMPUS); s.onerror = () => { loading = null; rej(new Error("The map could not be loaded.")); }; document.head.append(s); }));
+  const mapData = () => (loading = loading || new Promise((res, rej) => { if (window.CAMPUS) { res(window.CAMPUS); return; } const s = document.createElement("script"); s.src = "../tuktuk/campus-core.js"; s.onload = () => res(window.CAMPUS); s.onerror = () => { loading = null; rej(new Error("The map could not be loaded.")); }; document.head.append(s); }));
   async function openMap({ at = null, pins = [], choose = true }) {
     const box = document.getElementById("pick");
     let D; try { D = await mapData(); } catch (e) { toast(e.message); return null; }

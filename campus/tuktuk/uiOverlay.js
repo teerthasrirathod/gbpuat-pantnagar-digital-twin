@@ -240,13 +240,24 @@
     function locate() {
       return new Promise((res, rej) => {
         if (!navigator.geolocation) { rej(new Error("This browser cannot give a location. Choose your place instead.")); return; }
-        navigator.geolocation.getCurrentPosition((p) => {
-          const { latitude: la, longitude: lo, accuracy: acc } = p.coords;
+        // Ask the network (quick, rough) and GPS (slow indoors, exact) together. A good fix is used at once; after 4 s a fair one will do.
+        let best = null, over = false, watch = null;
+        const settle = (err) => {
+          if (over || (!best && !err)) return;
+          over = true; clearTimeout(t1); clearTimeout(t2); if (watch != null) navigator.geolocation.clearWatch(watch);
+          if (!best) { rej(err); return; }
+          const { latitude: la, longitude: lo, accuracy: acc } = best.coords;
           if (!geo.inside(la, lo)) { rej(new Error("You are outside Pantnagar. Choose a place on campus instead.")); return; }
           const [x, z] = geo.toXZ(la, lo);
           S.me = { x, z, acc };
           paint(); res(S.me);
-        }, (e) => rej(new Error(GEO_MSG[e.code] || GEO_MSG[2])), { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
+        };
+        const t1 = setTimeout(() => { if (best && best.coords.accuracy <= 150) settle(); }, 4000), t2 = setTimeout(() => settle(new Error(GEO_MSG[3])), 12000), from = Date.now();
+        const got = (p) => { if (over) return; if (!best || p.coords.accuracy <= best.coords.accuracy) best = p; const a = best.coords.accuracy; if (a <= 50 || (a <= 150 && Date.now() - from > 4000)) settle(); };
+        const fail = (e) => { if (e.code === 1) { best = null; settle(new Error(GEO_MSG[1])); } };
+        watch = navigator.geolocation.watchPosition(got, fail, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
+        if (over) navigator.geolocation.clearWatch(watch);
+        else navigator.geolocation.getCurrentPosition(got, fail, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
       });
     }
 
@@ -352,7 +363,11 @@
         S.duty = true; S.fix = null; S.gpsMsg = ""; trail = lastSent = null;
         channels();
         if (S.demo) simDrive = sim.driver();
-        else watchId = navigator.geolocation.watchPosition((p) => onFix(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.heading, p.coords.accuracy), (e) => { S.gpsMsg = e.code === 1 ? "लोकेशन बंद है, चालू करें / Location is blocked: allow it in the browser" : "GPS खोज रहे हैं… / Looking for GPS…"; paint(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+        else {
+          // A rough first position, so the driver shows up before GPS has found the sky.
+          navigator.geolocation.getCurrentPosition((p) => { if (S.duty && !S.demo && !S.fix && p.coords.accuracy <= 150) onFix(p.coords.latitude, p.coords.longitude, null, null, p.coords.accuracy); }, () => {}, { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 });
+          watchId = navigator.geolocation.watchPosition((p) => onFix(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.heading, p.coords.accuracy), (e) => { S.gpsMsg = e.code === 1 ? "लोकेशन बंद है, चालू करें / Location is blocked: allow it in the browser" : "GPS खोज रहे हैं… / Looking for GPS…"; paint(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+        }
         keepAwake(true);
       } else {
         if (watchId != null) navigator.geolocation.clearWatch(watchId);

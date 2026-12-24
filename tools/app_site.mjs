@@ -1,5 +1,5 @@
 // Builds site/app/: the Pantnagar Campus app (scripts inlined, installable, opens offline). Used by make_site.mjs.
-// Its map data is site/tuktuk/campus-lite.js, so buildTukTuk must run too.
+// Its map data is site/tuktuk/campus-core.js, so buildTukTuk must run too.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";

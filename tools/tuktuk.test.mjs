@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-import { isSecretKey, liteCampus, readCampus } from "./tuktuk_site.mjs";
+import { isSecretKey, liteCampus, packCampus, readCampus, unpackCampus } from "./tuktuk_site.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const D = readCampus(root);
@@ -27,6 +27,15 @@ test("all eight one-tap destinations exist in the campus data, in the light copy
   const lite = TT.createGeo(liteCampus(D));
   assert.deepEqual([...lite.popular.map((p) => p.label)], want);
   assert.equal(lite.places.length, geo.places.length);
+});
+test("the two small map files hold exactly the light copy", () => {
+  const wire = (v) => JSON.parse(JSON.stringify(v)), L = wire(liteCampus(D)), { core, blocks } = wire(packCampus(D)), C = unpackCampus(core);
+  for (const f of blocks) for (let i = 2; i < f.length; i++) f[i] += f[i - 2];
+  const plain = (b) => !b.n && b.t === "b";
+  assert.deepEqual(C.graph, L.graph);
+  assert.deepEqual([C.roads, C.areas, C.water, C.pois, C.meta], [L.roads, L.areas, L.water, L.pois, L.meta]);
+  assert.deepEqual(C.buildings, L.buildings.filter((b) => !plain(b)));
+  assert.deepEqual(blocks, L.buildings.filter(plain).map((b) => b.r[0]));
 });
 test("road distance is at least the straight line, symmetric, and finite in the core", () => {
   const P = geo.popular;
