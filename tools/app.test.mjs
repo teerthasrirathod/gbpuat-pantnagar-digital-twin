@@ -308,7 +308,9 @@ test("talk: only Pantnagar with a place and a year, only known links, and no pla
   assert.equal(A.ago(1000, 1000 + 3 * 36e5), "3 h"); assert.ok(A.WHATSNEW.items.length < 6);
 });
 
-test("videos and clubs: every address is well formed and listed once", () => {
-  assert.equal(new Set(A.WATCH.map((v) => v[0])).size, A.WATCH.length); for (const [id, t, by] of A.WATCH) { assert.match(id, /^[\w-]{11}$/); assert.ok(t && by); }
+test("videos, reels and clubs: every address is well formed and listed once", () => {
+  const ids = [...A.WATCH, ...A.SHORTS].map((v) => v[0]); assert.equal(new Set(ids).size, ids.length); for (const id of ids) assert.match(id, /^[\w-]{11}$/);
+  for (const v of A.WATCH) { assert.equal(v.length, 6); assert.match(v[3], /^20\d\d(-\d\d)?$/); assert.match(v[4], /^\d+(:\d\d| min)$/); }
   for (const [u, n, s] of A.CLUBS) { assert.match(u, /^[a-z0-9_.]{3,30}$/); assert.ok(n && s); }
+  const now = new Date(2026, 11, 24); assert.equal(A.since("2026-05", now), "7 months ago"); assert.equal(A.since("2022", now), "4 years ago"); assert.equal(A.since("2026-12", now), "This month"); assert.equal(A.since("2025-11", now), "1 year ago");
 });
