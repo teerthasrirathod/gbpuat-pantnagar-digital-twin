@@ -236,3 +236,8 @@ h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 26px; } .head { min-he
 .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); } .faces button { min-width: 0; padding: 8px; } .person a { text-decoration: none; }
 /* The themes: a small heading and two lines, in the size of the date */
 .sky { height: 306px; } .sky .teaser { bottom: 34px; display: grid; justify-items: start; gap: 0; } .teaser span, .teaser a { font-size: 16px; line-height: 1.25; text-shadow: 0 1px 8px #1a0b0a; } .teaser span { color: #ffd9a0; font-weight: 700; } .teaser a { padding: 3px 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-weight: 600; }
+
+/* Shooting stars, at night: one long, one short, then the sky is still again */
+.shoot { position: absolute; z-index: 0; top: 14px; left: 34%; width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #cfe0ff80 60%, #fff); opacity: 0; pointer-events: none; animation: shoot 9s linear 1.2s infinite; } .shoot::after { content: ""; position: absolute; right: -2px; top: -1.5px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 9px 3px #bcd2ff; } .shoot.b { top: 58px; left: 6%; width: 84px; animation-duration: 14s; animation-delay: 6s; }
+@keyframes shoot { 0% { transform: rotate(21deg) translateX(-150px) scaleX(.3); opacity: 0; } 2% { opacity: 1; } 9% { opacity: 1; } 12% { transform: rotate(21deg) translateX(320px) scaleX(1); opacity: 0; } 100% { transform: rotate(21deg) translateX(320px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shoot { display: none; } }

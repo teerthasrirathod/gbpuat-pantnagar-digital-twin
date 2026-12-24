@@ -21,7 +21,7 @@
   A.view = (mood, still, branch) => {
     let stars = ""; if (mood === "night") for (let i = 0; i < 46; i++) stars += `<circle cx="${(i * 173) % 400}" cy="${(i * 59) % 128}" r="${i % 7 === 0 ? 1.3 : 0.7}" opacity="${0.35 + ((i * 37) % 60) / 100}"${i % 5 === 0 ? ' class="tw"' : ""}/>`;
     const petals = still ? "" : [[30, 0, 0], [110, -14, 2.2], [190, -6, 4.1], [250, -20, 1.1], [320, 0, 3.2], [380, -16, 5.3]].map(([x, y, d]) => `<g transform="translate(${x} ${y})"><path class="petal" style="animation-delay:${-d}s" d="M0 0q5-6 9 0-3 7-9 0z" fill="#ff4d62"/></g>`).join("");
-    return { back: `<div class="ph ${mood}"><img src="${mood === "day" ? "day" : "dawn"}.webp" alt="" fetchpriority="high"></div>${stars ? `<svg class="stars" viewBox="0 0 400 128" preserveAspectRatio="none" fill="#fff" aria-hidden="true">${stars}</svg>` : ""}${still ? "" : A.geese()}`,
+    return { back: `<div class="ph ${mood}"><img src="${mood === "day" ? "day" : "dawn"}.webp" alt="" fetchpriority="high"></div>${stars ? `<svg class="stars" viewBox="0 0 400 128" preserveAspectRatio="none" fill="#fff" aria-hidden="true">${stars}</svg>` : ""}${mood === "night" ? '<i class="shoot a"></i><i class="shoot b"></i>' : ""}${still ? "" : A.geese()}`,
       front: `${mood === "day" ? "" : `<div class="ph cut ${mood}"><img src="dawn-cut.webp" alt=""></div>`}<div class="fog">${A.mist()}</div><i class="fade"></i>${branch ? A.branch() : ""}<svg class="fall" viewBox="0 0 400 380" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${petals}</svg>` };
   };
 })();
