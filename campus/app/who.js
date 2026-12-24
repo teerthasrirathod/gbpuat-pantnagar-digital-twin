@@ -6,14 +6,40 @@
   A.UNI = ["Agriculture", "Technology", "Basic Sciences and Humanities", "Veterinary and Animal Sciences", "Fisheries", "Community Science", "Agribusiness Management", "Post Graduate Studies", "Horticulture", "Other"];
   A.DEGREES = ["B.Sc. Agriculture", "B.Tech", "B.V.Sc. & A.H.", "B.F.Sc.", "B.Sc. Community Science", "B.Sc. Horticulture", "M.Sc.", "M.Tech", "M.V.Sc.", "M.F.Sc.", "MBA", "MCA", "Ph.D.", "Diploma", "Other"];
   A.STUDY_YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Later"];
-  // Suggestions only: anybody can write another one.
-  A.DEPTS = ["Agronomy", "Animal Nutrition", "Agricultural Communication", "Agricultural Economics", "Biochemistry", "Biological Sciences", "Biotechnology", "Chemistry", "Civil Engineering", "Computer Engineering", "Electrical Engineering", "Electronics and Communication Engineering", "Entomology", "Environmental Science", "Farm Machinery and Power Engineering", "Food Science and Technology", "Genetics and Plant Breeding", "Horticulture", "Industrial and Production Engineering", "Information Technology", "Mathematics, Statistics and Computer Science", "Mechanical Engineering", "Microbiology", "Molecular Biology and Genetic Engineering", "Physics", "Plant Pathology", "Plant Physiology", "Soil Science", "Soil and Water Conservation Engineering", "Vegetable Science"];
-  // The questions for each kind of person: [field, label, how it is answered, may stay empty]
+  // Colleges and departments as the university's own pages list them, read on 24 December 2026.
+  const at = (c, l) => l.map((x) => (Array.isArray(x) ? [x[0], `https://www.gbpuat.ac.in/colleges/${c}/${x[1]}/index.html`] : [x, ""]));
+  const col = (id, name, title, c, dean, depts) => ({ id, name, title, url: `https://www.gbpuat.ac.in/colleges/${c}/index.html`, dean, depts: at(c, depts) });
+  A.SCHOOLS = [
+    col("agriculture", "Agriculture", "College of Agriculture", "COA", "Dean, College of Agriculture", [["Agricultural Communication", "D1"], ["Agricultural Economics", "D2"], ["Agrometeorology", "D3"], ["Agronomy", "D4"], ["Entomology", "D5"], ["Food Science and Technology", "D6"], ["Genetics and Plant Breeding", "D7"], ["Horticulture", "D8"], ["Plant Pathology", "D9"], ["Soil Science", "D10"], ["Vegetable Science", "D11"]]),
+    col("technology", "Technology", "College of Technology", "COT", "Dean, College of Technology", [["Civil Engineering", "D1"], ["Computer Engineering", "D2"], ["Electrical Engineering", "D3"], ["Electronics and Communication Engineering", "D4"], ["Farm Machinery and Power Engineering", "D12"], ["Industrial and Production Engineering", "D6"], ["Information Technology", "D7"], ["Irrigation and Drainage Engineering", "D12"], ["Mechanical Engineering", "D9"], ["Post Harvest Process and Food Engineering", "D12"], ["Soil and Water Conservation Engineering", "D12"]]),
+    col("basic-sciences", "Basic Sciences and Humanities", "College of Basic Sciences and Humanities", "CBSH", "Dean, College of Basic Sciences and Humanities", ["Biochemistry", "Biological Sciences", "Chemistry", "Environmental Science", "Humanities and Social Sciences", "Mathematics, Statistics and Computer Science", "Microbiology", "Molecular Biology and Genetic Engineering", "Physics", "Plant Physiology"]),
+    col("veterinary", "Veterinary and Animal Sciences", "College of Veterinary and Animal Sciences", "COV", "Dean, College of Veterinary and Animal Sciences", [["Animal Genetics and Breeding", "D2"], ["Animal Nutrition", "D1"], ["Livestock Production Management", "D3"], ["Livestock Products Technology", "D15"], ["Veterinary Anatomy", "D4"], ["Veterinary and Animal Husbandry Extension Education", "D14"], ["Veterinary Clinical Complex", "D16"], ["Veterinary Gynaecology and Obstetrics", "D12"], ["Veterinary Medicine", "D13"], ["Veterinary Microbiology", "D5"], ["Veterinary Parasitology", "D6"], ["Veterinary Pathology", "D7"], ["Veterinary Pharmacology and Toxicology", "D8"], ["Veterinary Physiology and Biochemistry", "D9"], ["Veterinary Public Health and Epidemiology", "D10"], ["Veterinary Surgery and Radiology", "D11"]]),
+    col("fisheries", "Fisheries", "College of Fisheries", "COF", "Dean, College of Fisheries", [["Aquaculture", "D1"], ["Aquatic Environment Management", "D3"], ["Fish Harvest and Processing Technology", "D4"], ["Fisheries Extension Education", "D5"], ["Fisheries Resource Management", "D2"]]),
+    col("community-science", "Community Science", "College of Community Science", "COH", "Dean, College of Community Science", [["Apparel and Textile Science", "D1"], ["Extension Education and Communication Management", "D5"], ["Food and Nutrition", "D4"], ["Human Development and Family Studies", "D3"], ["Resource Management and Consumer Science", "D2"]]),
+    col("agribusiness", "Agribusiness Management", "College of Agribusiness Management", "CABM", "Dean, College of Agribusiness Management", ["Agribusiness and Rural Development", "Business Administration", "Operations and Information Systems"]),
+    col("post-graduate", "Post Graduate Studies", "College of Post Graduate Studies", "COPS", "Dean, Post Graduate Studies", []),
+  ];
+  A.school = (id) => A.SCHOOLS.find((c) => c.id === id) || null;
+  A.nameSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  A.collegeIndex = () => A.SCHOOLS.flatMap((c) => [{ t: c.title, s: c.depts.length ? c.depts.length + " departments" : "Post graduate studies", h: "#colleges/" + c.id, k: "colleges", w: "college dean faculty " + c.name }, ...c.depts.map(([d]) => ({ t: d, s: c.title, h: `#colleges/${c.id}?d=${A.nameSlug(d)}`, k: "colleges", w: "department branch research" }))]);
+  // B.Tech branches, with the college each belongs to.
+  const BTECH = { "Agricultural Engineering": "Technology", "Biotechnology": "Basic Sciences and Humanities", "Civil Engineering": "Technology", "Computer Engineering": "Technology", "Electrical Engineering": "Technology", "Electronics and Communication Engineering": "Technology", "Information Technology": "Technology", "Mechanical Engineering": "Technology", "Production Engineering": "Technology" };
+  const ONE = { "B.Sc. Agriculture": "Agriculture", "B.V.Sc. & A.H.": "Veterinary and Animal Sciences", "B.F.Sc.": "Fisheries", "B.Sc. Community Science": "Community Science", "MBA": "Agribusiness Management", "MCA": "Technology" };
+  const only = { "M.Tech": "Technology", "M.V.Sc.": "Veterinary and Animal Sciences", "M.F.Sc.": "Fisheries" };
+  // What to pick a branch or department from, in groups. Empty: this degree has none, or it is not known here.
+  A.deptGroups = (degree) => {
+    if (degree === "B.Tech") return [["B.Tech branches", Object.keys(BTECH)]];
+    if (ONE[degree] || ["B.Sc. Horticulture", "Diploma"].includes(degree)) return [];
+    return A.SCHOOLS.filter((c) => c.depts.length && (!only[degree] || c.name === only[degree])).map((c) => [c.name, c.depts.map((d) => d[0])]);
+  };
+  A.collegeFor = (degree, dept) => ONE[degree] || (degree === "B.Tech" && BTECH[dept]) || only[degree] || (A.SCHOOLS.find((c) => c.depts.some((d) => d[0] === dept)) || { name: "" }).name;
+  A.OTHER = "__other";
+  // The questions for each kind of person: [field, label, how it is answered, may stay empty]. "dept" also brings the college with it.
   const Q = {
-    student: [["degree", "Which degree?", A.DEGREES], ["college", "College", A.UNI], ["year", "Year", A.STUDY_YEARS], ["department", "Branch or department", "dept", true]],
-    alumni: [["degree", "Which degree did you do?", A.DEGREES], ["college", "College", A.UNI], ["to_year", "Which year did you finish?", "year"], ["department", "Branch or department", "dept", true], ["lab", "Your lab or professor", "text", true], ["work", "What do you do now?", "text", true]],
-    teacher: [["college", "College", A.UNI], ["department", "Department", "dept"], ["work", "Your post", "text", true], ["lab", "Your lab", "text", true]],
-    retired: [["college", "College", A.UNI], ["department", "Department", "dept"], ["from_year", "Taught from (year)", "year", true], ["to_year", "Until (year)", "year", true], ["lab", "Your lab", "text", true]],
+    student: [["degree", "Which degree?", "degree"], ["department", "Branch or department", "dept"], ["year", "Year", A.STUDY_YEARS]],
+    alumni: [["degree", "Which degree did you do?", "degree"], ["department", "Branch or department", "dept", true], ["to_year", "Which year did you finish?", "year"], ["lab", "Your lab or professor", "text", true], ["work", "What do you do now?", "text", true]],
+    teacher: [["department", "Department", "dept"], ["work", "Your post", "text", true], ["lab", "Your lab", "text", true]],
+    retired: [["department", "Department", "dept"], ["from_year", "Taught from (year)", "year", true], ["to_year", "Until (year)", "year", true], ["lab", "Your lab", "text", true]],
     staff: [["department", "Which office or section?", "text"], ["work", "Your work", "text", true]],
   };
   A.questions = (role) => Q[role] || [];
@@ -21,16 +47,24 @@
   // Typed answers -> what is saved, or the first thing missing in words.
   A.readWho = (role, v, now = new Date().getFullYear()) => {
     if (!Q[role]) return { error: "Choose who you are." };
-    const p = { role, degree: "", department: "", lab: "", work: "", from_year: null, to_year: null, college: "", year: "", listed: true };
+    const p = { role, degree: "", department: "", lab: "", work: "", from_year: null, to_year: null, college: "", year: "", listed: true }, miss = (label) => ({ error: "Answer: " + label.replace(/\?$/, "") + "." });
     for (const [f, label, how, free] of Q[role]) {
+      if (how === "dept") {
+        const need = !free && (!p.degree || A.deptGroups(p.degree).length > 0), d = T(v.department === A.OTHER ? v.department_other : v.department, 80);
+        if (!d && need) return { error: p.degree === "B.Tech" ? "Choose your B.Tech branch." : "Choose your department." };
+        p.department = d; p.college = A.collegeFor(p.degree, d) || (A.UNI.includes(v.college) ? v.college : "");
+        if (!p.college) return { error: "Choose your college." };
+        continue;
+      }
       const t = T(v[f], f === "degree" ? 40 : 80);
-      if (!t) { if (free && !(f === "department" && role === "student" && v.degree === "B.Tech")) continue; return { error: f === "department" && role === "student" ? "Write your B.Tech branch." : "Answer: " + label.replace(/\?$/, "") + "." }; }
+      if (!t) { if (free) continue; return miss(label); }
       if (how === "year") { const n = Number(t); if (!Number.isInteger(n) || n < 1960 || n > now + 1) return { error: `Write a year between 1960 and ${now + 1}.` }; p[f] = n; }
-      else if (Array.isArray(how)) { if (!how.includes(t)) return { error: "Choose: " + label.replace(/\?$/, "") + "." }; p[f] = t; } else p[f] = t;
+      else if (how === "degree" ? !A.DEGREES.includes(t) : Array.isArray(how) && !how.includes(t)) return miss(label); else p[f] = t;
     }
     if (p.from_year && p.to_year && p.from_year > p.to_year) return { error: "The first year comes after the last one." };
     if (role === "alumni") p.year = "Class of " + p.to_year; else if (role !== "student") p.year = A.ROLES[role][0];
     if (role === "staff") p.college = "University office";
+    if (["public", "private"].includes(v.seen_as)) p.seen_as = v.seen_as;
     return { profile: p };
   };
   // Older accounts said only a year; it tells who most of them are.

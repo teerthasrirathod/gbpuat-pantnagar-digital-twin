@@ -129,6 +129,13 @@
   C.dropPost = (id) => call("/rest/v1/posts?id=eq." + id, { method: "DELETE" });
   C.reportPost = async (id) => { try { await call("/rest/v1/post_reports", { method: "POST", body: { post: id } }); } catch (e) { if (e.code !== "23505") throw e; } };
   C.people = (id) => call("/rest/v1/rpc/space_people", { method: "POST", body: { s: id } });
+  C.person = (id) => call("/rest/v1/rpc/person", { method: "POST", body: { who: id } }).then((r) => (r && r[0]) || null);
+  C.deptPeople = (dept) => call("/rest/v1/rpc/department_people", { method: "POST", body: { dept } });
+  C.offersBy = async (id) => (await call(`/rest/v1/offers?select=*&owner=eq.${id}&open=is.true&order=created_at.desc&limit=20`)).map(offer);
+  C.count = () => call("/rest/v1/rpc/people_count", { method: "POST", body: {} });
+  C.feedback = (mood, body) => call("/rest/v1/feedback", { method: "POST", body: { mood, body: A.text(body, 600) } });
+  C.dashboard = () => call("/rest/v1/rpc/dashboard", { method: "POST", body: {} });
+  C.savePage = async (v) => { const r = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: v }); C.profile = r[0]; write(WHO, C.profile); };
   C.waiting = () => call("/rest/v1/rpc/people_waiting", { method: "POST", body: {} });
   C.confirm = (id) => call("/rest/v1/rpc/confirm_person", { method: "POST", body: { who: id } });
 

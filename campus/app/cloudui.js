@@ -27,10 +27,28 @@
     const tel = (hi) => `<label>${hi ? "मोबाइल नंबर / Mobile number" : "Mobile number"}<input name="email" type="tel" inputmode="tel" maxlength="16" autocomplete="tel-national" placeholder="98765 43210" required value="${esc(A.phone(ways.v.email) ? ways.v.email : "")}"></label>`;
     const ident = () => `<div class="tabs by" role="tablist">${[["phone", "Phone"], ["email", "Email"]].map(([k, t]) => `<button type="button" role="tab" data-by="${k}" aria-selected="${ways.v.by === k}">${t}</button>`).join("")}</div>${ways.v.by === "phone" ? tel() : `<label>Email<input name="email" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" required value="${esc(A.phone(ways.v.email) ? "" : ways.v.email)}"></label>`}${secret(true, ways.v.by === "phone")}`;
     // The questions for one kind of person. `v` holds the answers so far.
-    const ask = (role, v) => A.questions(role).map(([f, label, how, free]) => { const opt = free ? " <small>(can stay empty)</small>" : ""; return Array.isArray(how) ? pick(f, label, how, v[f]) : `<label>${label}${opt}<input name="${f}" maxlength="${how === "year" ? 4 : 80}" autocomplete="off" value="${esc(v[f] == null ? "" : v[f])}"${how === "year" ? ' inputmode="numeric" placeholder="1998"' : how === "dept" ? ' list="depts"' : ""}></label>`; }).join("") + `<datalist id="depts">${A.DEPTS.map((d) => `<option value="${esc(d)}">`).join("")}</datalist>`;
+    const OPT = " <small>(can stay empty)</small>", option = (x, on) => `<option value="${esc(x)}"${x === on ? " selected" : ""}>${esc(x)}</option>`;
+    const colleges = (on) => `<label>College<select name="college"><option value="">Choose</option>${A.UNI.map((x) => option(x, on)).join("")}</select></label>`;
+    // The branch or department is picked, never typed, and brings the college with it. "Not in this list" opens two fields.
+    const dept = (role, degree, v) => {
+      const [, label, , free] = A.questions(role).find((q) => q[2] === "dept"), byDegree = role === "student" || role === "alumni";
+      if (byDegree && !degree) return "";
+      const groups = A.deptGroups(byDegree ? degree : "");
+      if (!groups.length) return A.collegeFor(degree, "") ? "" : colleges(v.college);
+      const has = groups.some((g) => g[1].includes(v.department)), other = v.department === A.OTHER || (!!v.department && !has);
+      return `<label>${degree === "B.Tech" ? "Branch" : label}${free ? OPT : ""}<select name="department" data-dep><option value="">Choose</option>${groups.map(([g, l]) => (groups.length > 1 ? `<optgroup label="${esc(g)}">${l.map((x) => option(x, v.department)).join("")}</optgroup>` : l.map((x) => option(x, v.department)).join(""))).join("")}<option value="${A.OTHER}"${other ? " selected" : ""}>Not in this list</option></select></label><div data-other${other ? "" : " hidden"}><label>What is it called?<input name="department_other" maxlength="80" autocomplete="off" value="${esc(v.department_other || (other && v.department !== A.OTHER ? v.department : ""))}"></label>${colleges(v.college)}</div>`;
+    };
+    const ask = (role, v) => A.questions(role).map(([f, label, how, free]) => { const opt = free ? OPT : ""; return Array.isArray(how) ? pick(f, label, how, v[f]) : how === "degree" ? `<label>${label}<select name="degree" data-deg><option value="">Choose</option>${A.DEGREES.map((x) => option(x, v[f])).join("")}</select></label>` : how === "dept" ? `<div data-dept>${dept(role, v.degree || "", v)}</div>` : `<label>${label}${opt}<input name="${f}" maxlength="${how === "year" ? 4 : 80}" autocomplete="off" value="${esc(v[f] == null ? "" : v[f])}"${how === "year" ? ' inputmode="numeric" placeholder="1998"' : ""}></label>`; }).join("") + A.seenField(v.seen_as);
+    const bindAsk = (role) => {
+      const d = $("[data-deg]"), box = $("[data-dept]"); if (!box) return;
+      const inner = () => { const s = $("[data-dep]", box); if (s) s.onchange = () => { $("[data-other]", box).hidden = s.value !== A.OTHER; }; };
+      if (d) d.onchange = () => { box.innerHTML = dept(role, d.value, {}); inner(); };
+      inner();
+    };
+    const badWho = (role, x) => A.readWho(role, x).error || (x.seen_as ? "" : "Choose public or private.");
     const FACE = { student: "study", alumni: "cap", teacher: "board", retired: "leaf", staff: "key" };
     const roles = (on) => `<div class="who">${Object.entries(A.ROLES).map(([k, [t, s]]) => `<button type="button" data-role="${k}" class="r-${k}" aria-pressed="${on === k}">${icon(FACE[k])}<span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>`;
-    const SEEN = "People in your groups see your name and this. Your number and email stay private.";
+    const SEEN = "This puts you in your groups. Your number and email always stay private.";
     S.login = () => {
       const link = /^#join\/(\w+)$/.exec(location.hash); if (link && A.ROLES[link[1]] && !ways.v.role) ways.v.role = link[1];
       if (location.hash === "#driver" && ways.at === "hello") ways.at = "d1";
@@ -50,13 +68,14 @@
       for (const b of app.querySelectorAll("[data-role]")) b.onclick = () => { v.role = b.dataset.role; to(2); };
       const g = $("[data-in]"); if (g) g.onclick = async () => { g.disabled = true; try { await C.signIn(); } catch { g.disabled = false; $(".err").textContent = "No internet. Try again."; } };
       const f = $("form"); if (!f) return;
+      if (at === 3) bindAsk(v.role);
       const hold = () => { const x = Object.fromEntries(new FormData(f)); delete x.password; Object.assign(v, x); };
       $("[data-back]").onclick = () => { hold(); if (at === "d1" && location.hash === "#driver") location.hash = "#home"; to(at === "d2" ? "d1" : typeof at === "number" && at > 1 ? at - 1 : "hello"); };
       for (const b of app.querySelectorAll("[data-by]")) b.onclick = () => { hold(); v.by = b.dataset.by; S.login(); };
       const eye = $("[data-eye]"); if (eye) eye.onclick = () => { const i = $("[name=password]"), on = i.type === "password"; i.type = on ? "text" : "password"; eye.textContent = on ? "Hide" : "Show"; eye.setAttribute("aria-pressed", on); };
       onForm((x) => {
         // Each step is checked with the rules of the whole registration, the later answers filled in for it.
-        const last = at === 4 || at === "d2", bad = !join ? (!x.email.trim() || !x.password ? "Write your number or email, and your PIN." : "") : at === 3 ? A.readWho(v.role, x).error : C.badJoin({ name: v.name, email: "a@b.co", password: "fill-in-12", ...x });
+        const last = at === 4 || at === "d2", bad = !join ? (!x.email.trim() || !x.password ? "Write your number or email, and your PIN." : "") : at === 3 ? badWho(v.role, x) : C.badJoin({ name: v.name, email: "a@b.co", password: "fill-in-12", ...x });
         if (bad) return bad;
         if (at === "d1" && !/\d/.test(x.tag)) return "ऑटो नंबर लिखें। Write the auto number.";
         if (at === "d2" && !A.phone(x.email)) return "10 अंक का मोबाइल नंबर लिखें। Write a 10-digit mobile number.";
@@ -73,16 +92,17 @@
       if (!C.session) { S.login(); return; }
       const p = C.profile || {}, first = !p.ready;
       const driver = p.year === DRIVER, role = driver ? "" : draft.role || A.guessRole(p) || ways.v.role || "";
-      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(A.showId(C.session.email))}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p>${driver ? "" : role ? `<div class="acts"><span class="btn">${A.ROLES[role][0]}</span><button class="plain" data-swap>Not me, change</button></div>` : roles("")}${driver || role ? `<form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(draft.name || p.name)}"></label>${driver ? "" : ask(role, p) + `<p class="dim">${SEEN}${A.needsConfirm(role) && !p.confirmed ? ` The ${role === "staff" ? "staff" : role === "retired" ? "retired teachers'" : "teachers'"} group opens after somebody confirms you.` : ""}</p>`}<p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>` : ""}${first ? "" : `<h2>Notifications</h2><div data-switch></div>${p.admin ? '<a class="btn" href="#news">Notices to everybody</a> ' : ""}${p.admin || (p.role === "teacher" && p.confirmed) ? '<a class="btn" href="#waiting">Confirm people</a>' : ""}<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>${more()}`}`, first ? "" : "#home"); A.install.bind();
+      page(first ? "Who are you?" : "My account", `<p class="dim">${esc(A.showId(C.session.email))}${p.university_email ? ' · <span class="tag g">University email</span>' : ""}</p>${driver ? "" : role ? `<div class="acts"><span class="btn">${A.ROLES[role][0]}</span><button class="plain" data-swap>Not me, change</button></div>` : roles("")}${driver || role ? `<form><label>Your name<input name="name" maxlength="60" required autocomplete="name" value="${esc(draft.name || p.name)}"></label>${driver ? "" : ask(role, p) + `<p class="dim">${SEEN}${A.needsConfirm(role) && !p.confirmed ? ` The ${role === "staff" ? "staff" : role === "retired" ? "retired teachers'" : "teachers'"} group opens after somebody confirms you.` : ""}</p>`}<p class="err" role="alert"></p><button class="btn main">${first ? "Start" : "Save"}</button></form>` : ""}${first ? "" : `${driver ? "" : `<h2>My page</h2><div class="acts"><a class="btn" href="#person/${C.uid()}">See it</a><a class="btn" href="#me/profile">Change it</a></div>`}${p.admin ? '<h2>Running the app</h2><a class="btn main" href="#dashboard">Dashboard</a>' : ""}<h2>Notifications</h2><div data-switch></div>${p.admin ? '<a class="btn" href="#news">Notices to everybody</a> ' : ""}${p.admin || (p.role === "teacher" && p.confirmed) ? '<a class="btn" href="#waiting">Confirm people</a>' : ""}<h2>Leave</h2><div class="acts"><button class="btn" data-out>Sign out</button><button class="btn stop" data-del>Delete</button></div><p class="dim">Delete removes your account, offers and messages for good. Exams and outlines on this phone stay.</p>${more()}`}`, first ? "" : "#home"); A.install.bind();
       const keepName = () => { const n = $("[name=name]"); if (n) draft.name = n.value; }, swap = $("[data-swap]");
       if (swap) swap.onclick = () => { keepName(); swap.parentElement.outerHTML = roles(role); $("form").hidden = true; bindRoles(); };
       const bindRoles = () => { for (const b of app.querySelectorAll("[data-role]")) b.onclick = () => { draft.role = b.dataset.role; S.me(); }; };
-      bindRoles();
+      bindRoles(); if (role) bindAsk(role);
       if ($("form")) onForm((v) => {
         if ((v.name.match(/\p{L}/gu) || []).length < 3) return "Write your full name.";
-        const w = driver ? { profile: { college: p.college, year: p.year } } : A.readWho(role, v); if (w.error) return w.error;
+        const w = driver ? { profile: { college: p.college, year: p.year } } : A.readWho(role, v), bad = w.error || (driver ? "" : badWho(role, v)); if (bad) return bad;
+        const asked = !first && !p.seen_as;
         const b = $("form .main"); b.disabled = true;
-        C.saveProfile({ name: A.text(v.name, 60), ...w.profile }).then(() => { draft.role = draft.name = ""; toast(first ? "Welcome, " + C.profile.name.split(" ")[0] : "Saved"); if (first) go(); else location.hash = C.rooms() ? "#groups" : "#home"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); });
+        C.saveProfile({ name: A.text(v.name, 60), ...w.profile }).then(() => { draft.role = draft.name = ""; toast(first ? "Welcome, " + C.profile.name.split(" ")[0] : "Saved"); if (first) go(); else location.hash = asked && !driver ? "#feedback?saved" : C.rooms() ? "#groups" : "#home"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); });
         return "";
       });
       sw($("[data-switch]"));
@@ -123,7 +143,7 @@
     S.market = () => {
       if (!live()) { old.market(); return; }
       const st = S.market.st2 || (S.market.st2 = { kind: "", q: "" }), mine = local().filter((o) => o.open);
-      page("Campus market", `<div class="two"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#chats" style="min-height:58px">Messages<span class="count" data-n hidden></span></a></div>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list aria-live="polite"><p class="dim">Loading…</p></div>${mine.length ? `<h2>Only on this phone</h2><p class="dim">From before sign-in. Nobody else sees these yet.</p>${ul(mine.map((o) => `<li><a href="#market/new?l=${o.id}"><span><b>${esc(o.title)}</b><small>${A.priceText(o)}</small></span><span class="tag g">Post it</span></a></li>`).join(""))}` : ""}`);
+      page("Campus market", `<div class="two"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#chats" style="min-height:58px">Messages<span class="count" data-n hidden></span></a></div>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list aria-live="polite"><p class="dim">Loading…</p></div>${mine.length ? `<h2>Only on this phone</h2><p class="dim">From before sign-in. Nobody else sees these yet.</p>${ul(mine.map((o) => `<li><a href="#market/new?l=${o.id}"><span><b>${esc(o.title)}</b><small>${A.priceText(o)}</small></span><span class="tag g">Post it</span></a></li>`).join(""))}` : ""}${A.demoOffers()}`);
       let run = 0, all = [];
       const draw = async (more) => {
         const n = ++run, box = $("[data-list]");
@@ -168,6 +188,7 @@
     };
 
     S["market/id"] = async (id) => {
+      if (/^demo-/.test(id)) { A.demoService(id); return; }
       if (!live() || !C.isId(id)) { old.id(id); return; }
       const at = here(); page("Offer", '<div data-box><p class="dim">Loading…</p></div>', "#market");
       let o; try { o = await C.offer(id); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["market/id"](id)); return; }
@@ -175,7 +196,7 @@
       if (!o) { page("Offer", '<p>This offer is no longer there.</p><a class="btn main" href="#market">See the market</a>', "#market"); return; }
       page(A.OFFER[o.kind][0], `${card(o, true)}${o.note ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(o.note)}</p>` : ""}${o.place ? `<p><b>Meet at:</b> ${esc(o.place)}</p>` : ""}
         ${o.mine ? `${o.hidden ? '<div class="note"><b>Hidden.</b> Several people reported this offer. Only you see it now.</div>' : ""}<a class="btn main" href="#chats">Messages</a><div class="acts"><button class="btn" data-open>${o.open ? A.OFFER[o.kind][2] : "Offer it again"}</button><a class="btn" href="#market/new?e=${o.id}">Change</a><button class="btn stop" data-del>Delete</button></div>` : `<a class="btn main" href="#chats/${o.id}.${C.uid()}">${o.kind === "product" ? "Buy this" : "I want this"}</a><p class="dim">Opens a private message to ${esc(o.by.split(" ")[0])}.</p>`}
-        <div class="acts"><button class="btn" data-send>Send to a friend</button>${o.mine ? "" : '<button class="btn" data-bad>Report</button>'}</div><div data-why hidden><form><label>What is wrong?<input name="why" maxlength="200" autocomplete="off" required></label><p class="err" role="alert"></p><button class="btn">Send report</button></form></div>
+        <div class="acts"><button class="btn" data-send>Send to a friend</button>${o.mine ? "" : `<a class="btn" href="#person/${esc(o.owner)}">Who is this?</a>` + '<button class="btn" data-bad>Report</button>'}</div><div data-why hidden><form><label>What is wrong?<input name="why" maxlength="200" autocomplete="off" required></label><p class="err" role="alert"></p><button class="btn">Send report</button></form></div>
         <p class="dim">Meet in a public place, see it first, and pay each other directly. This app takes no money and has not checked the offer.</p>`, "#market");
       $("[data-send]").onclick = () => share(o.title, `${o.title}, ${A.priceText(o)}. On the Pantnagar Campus market:\n${C.here()}#market/${o.id}`);
       if (o.mine) {
@@ -205,8 +226,10 @@
     // On the home screen: the groups with something new, or the one question older accounts were never asked.
     A.homeGroups = async (el) => {
       if (!el || !live() || !C.rooms() || C.profile.year === DRIVER) return;
-      if (!known()) { el.innerHTML = '<a class="next join" href="#me"><span class="num">?</span><span><b>Which degree are you doing?</b><small>One minute, and you are in your class and department groups.</small></span></a>'; return; }
-      try { const l = order(await C.spaces()).slice(0, 3); if (el.isConnected && l.length) el.innerHTML = `<div class="h-row"><h2>Your people</h2><a href="#groups">All groups</a></div>${ul(l.map(groupRow).join(""))}`; } catch { /* shown next time */ }
+      const card = (t, s) => `<a class="next join" href="#me"><span class="num">?</span><span><b>${t}</b><small>${s}</small></span></a>`;
+      if (!known()) { el.innerHTML = card("Which degree are you doing?", "Four quick picks, and you are in your class and department groups."); return; }
+      const open = C.profile.seen_as === "" ? card("Can others find you?", "Choose public or private.") : ""; el.innerHTML = open;
+      try { const l = order(await C.spaces()).slice(0, 3); if (el.isConnected && l.length) el.innerHTML = `${open}<div class="h-row"><h2>Your people</h2><a href="#groups">All groups</a></div>${ul(l.map(groupRow).join(""))}`; } catch { /* shown next time */ }
     };
     S["groups/old"] = () => oldGroups();
     S.groups = async () => {
@@ -236,7 +259,7 @@
       const at = here(); page("People", '<input type="search" data-q aria-label="Search people" placeholder="Name, department or lab" autocomplete="off"><div data-box><p class="dim">Loading…</p></div>', "#groups/" + id);
       let l; try { l = await C.people(id); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["people/id"](id)); return; }
       if (here() !== at) return;
-      const draw = () => { const q = $("[data-q]").value.trim().toLowerCase(), r = l.filter((p) => !q || [p.name, p.line, p.lab].join(" ").toLowerCase().includes(q)); $("[data-box]").innerHTML = r.length ? ul(r.map((p) => `<li><div class="row"><span><b>${esc(p.name)}${p.ok ? ' <span class="tag g">✓ Confirmed</span>' : ""}</b><small>${esc(p.line)}${p.lab ? "<br>Lab: " + esc(p.lab) : ""}</small></span></div></li>`).join("")) : "<p>Nobody by that name here.</p>"; };
+      const draw = () => { const q = $("[data-q]").value.trim().toLowerCase(), r = l.filter((p) => !q || [p.name, p.line, p.lab].join(" ").toLowerCase().includes(q)); $("[data-box]").innerHTML = r.length ? ul(r.map((p) => { const in1 = `<span><b>${esc(p.name)}${p.ok ? ' <span class="tag g">✓ Confirmed</span>' : ""}</b><small>${esc(p.line)}${p.lab ? "<br>Lab: " + esc(p.lab) : ""}</small></span>`; return `<li>${C.isId(p.id) ? `<a href="#person/${p.id}">${in1}<span class="go" aria-hidden="true">›</span></a>` : `<div class="row">${in1}</div>`}</li>`; }).join("")) + (q ? "" : '<p class="dim">People who chose private are not listed.</p>') : "<p>Nobody by that name here.</p>"; };
       $("[data-q]").oninput = draw; draw();
     };
     S.waiting = async () => {

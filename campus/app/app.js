@@ -20,7 +20,7 @@
   const toast = (s) => { const t = document.getElementById("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500); };
   const save = (list, r) => { const ok = db.put(list, r); toast(ok ? "Saved on this phone" : "Could not save. This browser is blocking storage or it is full."); return ok; };
   // The colour and icon of each section. `page` opens every screen with them.
-  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], hostels: ["o", "house"], old: ["r", "cube"], people: ["t", "group"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
+  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], hostels: ["o", "house"], old: ["r", "cube"], colleges: ["g", "board"], person: ["k", "user"], feedback: ["p", "ask"], dashboard: ["k", "exam"], people: ["t", "group"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
   const sec = (k) => SEC[k] || ["k", "more"];
   let where = ["home", ""];
   const page = (title, html, back = "#home") => { const [c, ic] = sec(where[0]), main = !where[1] && back === "#home"; app.innerHTML = `<header class="head t-${c}${main ? "" : " slim"}">${back ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1>${icon(ic)}<i class="band b-${A.bandOf(where[0])}"></i></header>${html}`; };
@@ -114,19 +114,20 @@
       <a class="ask-any" href="#find">${glyph("seek")}<span>What do you need?</span></a>
       ${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
       ${me && me.year === "Driver" ? '<a class="btn main" href="#driver">ड्यूटी चालू करें / Go on duty</a>' : ""}<div data-people></div><div data-push></div>
-      <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${appIcon("learn", "Study")}${web ? appIcon("tuk", "Tuk-tuk", TUK) : ""}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("hostels", "Hostels")}${appIcon("help", "Help")}</nav>
+      <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${web ? appIcon("tuk", "Tuk-tuk", TUK) : appIcon("learn", "Study")}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("hostels", "Hostels")}${appIcon("colleges", "Colleges")}${appIcon("help", "Help")}</nav>
       <div class="two" style="margin-top:18px"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#market" style="min-height:58px">Buy something</a></div>
       <div data-put></div><div data-fresh></div>
       ${oldCard()}
       <a class="film" href="#campus"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
-      <div class="acts" style="margin-top:28px"><a class="btn" href="#more">Everything else</a><button class="btn" data-invite>Invite friends</button></div>
+      <div data-count></div>
+      <div class="acts"><button class="btn" data-invite>Invite friends</button>${A.cloud.session ? '<a class="btn" href="#feedback">Feedback</a>' : ""}<a class="btn" href="#more">Everything else</a></div>
       <p class="foot">Made by students. Not an official university service. The photo is <a href="${A.PHOTO[mood === "day" ? "day" : "dawn"]}" target="_blank" rel="noopener">${mood === "day" ? "the trail to Panchachuli" : "sunrise on Panchachuli"}, Darma valley</a>, by ${A.PHOTO.by} (${A.PHOTO.lic}, cropped and recoloured). <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`;
     A.shutters();
-    A.homeGroups($("[data-people]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
+    A.homeGroups($("[data-people]")); A.countLine($("[data-count]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
   };
   // One box that looks through screens, official links, phone numbers, courses and the market.
   S.find = (_, query) => {
-    const V = window.CAMPUS_SERVICES, all = [...A.SCREENS, ...A.hostelIndex(), ...A.serviceIndex(V)], out = (h) => /^https?:/.test(h);
+    const V = window.CAMPUS_SERVICES, all = [...A.SCREENS, ...A.hostelIndex(), ...A.collegeIndex(),...A.serviceIndex(V)], out = (h) => /^https?:/.test(h);
     const row = (x) => { const [c, i] = sec(x.k); return `<li><a class="hit" href="${esc(x.h)}"${out(x.h) ? ' target="_blank" rel="noopener"' : ""}><span class="found t-${c}">${icon(i)}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${out(x.h) ? '<span class="go" aria-hidden="true">↗</span>' : ""}</a></li>`; };
     app.innerHTML = `<h1 class="finder" tabindex="-1"><input type="search" data-q aria-label="Search the whole app" placeholder="What do you need?" autocomplete="off" enterkeyhint="search" value="${esc(query && query.get("q") || "")}"></h1><div data-found aria-live="polite"></div><div data-fits></div>`;
     const q = $("[data-q]"), box = $("[data-found]");
@@ -171,7 +172,7 @@
   S["hostels/id"] = (id) => {
     const h = A.hostel(id); if (!h) { S.hostels(); return; }
     const c = A.OFFICERS[h.chief] || ["", ""], person = (job, name, sub, phone, mail) => `<section class="officer"><small>${job}</small><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}<div>${phone ? `<a class="btn main" href="tel:${phone}">Call</a>` : ""}${mail ? `<a class="btn" href="mailto:${esc(mail)}">Email</a>` : ""}</div></section>`;
-    page(h.name, `<p class="dim">${h.who ? h.who + "' hostel, " : ""}${h.beds} places</p>${person("Warden", h.warden, showTel(h.phone), h.phone, h.mail)}${person("Chief warden", c[0] || h.chief, h.chief + (c[1] ? ", " + showTel(c[1]) : ""), c[1])}${h.differs ? '<div class="note">The university\'s own two lists give different wardens or numbers here. This is the one from the Dean Student Welfare. If nobody answers, call the chief warden.</div>' : ""}<p class="dim">From <a href="${A.HOSTEL_SOURCE}" target="_blank" rel="noopener">the university's page</a>, read on 24 December 2026.</p>`, "#hostels");
+    page(h.name, `<p class="dim">${h.who ? h.who + "' hostel, " : ""}${h.beds} places</p>${person("Warden", h.warden, showTel(h.phone), h.phone, h.mail)}${person("Chief warden", c[0] || h.chief, h.chief + (c[1] ? ", " + showTel(c[1]) : ""), c[1])}${h.differs ? '<div class="note">The university\'s own two lists give different wardens or numbers here. This is the one from the Dean Student Welfare. If nobody answers, call the chief warden.</div>' : ""}<p class="dim">From <a href="${A.HOSTEL_SOURCE}" target="_blank" rel="noopener">the university's page</a>, read on 24 December 2026.</p>${A.demoHostel()}`, "#hostels");
   };
   S.help = () => page("Phone numbers and help", `<h2 style="margin-top:8px">Urgent</h2>${ul(SV.urgent.map(tel).join(""))}<h2>University offices</h2>${ul(SV.phones.map(tel).join(""))}<h2>More</h2>${ul(SV.help.map(site).join(""))}${checked}`);
 
@@ -771,6 +772,7 @@
   const inChrome = () => { const here = location.href.split(/[?#]/)[0]; return `intent://${here.replace(/^https?:\/\//, "")}?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(here + "?install=1")};end`; };
   // Sign-in, account and the shared market (cloudui.js). Off until registering is enabled in Supabase.
   A.dropLocal = (id) => db.remove("offers", id);
+  A.peopleScreens({ S, app, $, page, esc, ul, icon, toast, onForm });
   A.cloudScreens({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local: () => db.all("offers"), inapp: INAPP && !installed(), chrome: inChrome, go: () => go(), more: () => `<h2>More</h2>${ul([["#news", "Notices", "News for everybody"], ["#more", "Everything else", "Certificates, library, tools to try"], ["#about", "What is real", "What works, and who makes this"], ["#backup", "Backup", "Save or move your lists"]].map(([h, t, x]) => link(h, t, x)).join(""))}<button class="btn" data-install hidden>Install the app</button>` });
   // Apple gives web pages no install button, so this shows the exact taps for the browser in use. From version 26,
   // Safari keeps Share behind the three dots.

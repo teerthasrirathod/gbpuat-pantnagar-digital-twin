@@ -219,6 +219,12 @@ test("who you are: each kind of person is asked the right things", () => {
   assert.equal(w("alumni", { degree: "B.Tech", college: "Technology", to_year: "1998" }).profile.year, "Class of 1998");
   assert.match(w("alumni", { degree: "B.Tech", college: "Technology", to_year: "98" }).error, /between/);
   assert.match(w("retired", { college: "Technology", department: "Physics", from_year: "2001", to_year: "1980" }).error, /first year/);
+  assert.equal(w("student", { degree: "B.Tech", department: "Biotechnology", year: "4th year" }).profile.college, "Basic Sciences and Humanities");
+  assert.equal(w("student", { degree: "B.V.Sc. & A.H.", year: "1st year" }).profile.college, "Veterinary and Animal Sciences");
+  assert.match(w("student", { degree: "Ph.D.", department: A.OTHER, department_other: "Seed Science", year: "1st year" }).error, /college/);
+  assert.equal(w("student", { degree: "Ph.D.", department: A.OTHER, department_other: "Seed Science", college: "Agriculture", year: "1st year" }).profile.department, "Seed Science");
+  assert.equal(w("teacher", { department: "Physics", seen_as: "private" }).profile.seen_as, "private");
+  for (const d of A.DEGREES) for (const [, l] of A.deptGroups(d)) for (const x of l) assert.ok(A.UNI.includes(A.collegeFor(d, x)), d + x);
   assert.equal(w("staff", { department: "Library" }).profile.college, "University office");
   assert.ok(w("boss", {}).error);
   for (const r of Object.keys(A.ROLES)) assert.ok(A.ROLES[r][0].length <= 20, "fits the year column");
@@ -227,6 +233,10 @@ test("old Kumaon: every design has a border and a source", () => {
   assert.equal(A.OLD.length, 4);
   for (const o of A.OLD) { assert.ok(A.BAND[o.band]); assert.ok(o.src.length && o.src.every(([, u]) => u.startsWith("https://"))); }
   for (const k of ["groups", "market", "hostels", "exams", "anything"]) assert.ok(A.BAND[A.bandOf(k)], k);
+});
+test("colleges: every one has a dean, and every department can be found and opened", () => {
+  for (const c of A.SCHOOLS) { assert.ok(A.OFFICERS[c.dean], c.title); assert.ok(A.UNI.includes(c.name)); assert.equal(new Set(c.depts.map((d) => A.nameSlug(d[0]))).size, c.depts.length); }
+  assert.equal(A.find(A.collegeIndex(), "plant patho")[0].h, "#colleges/agriculture?d=plant-pathology");
 });
 test("hostels: every one has a warden who can be called and a chief warden", () => {
   assert.equal(new Set(A.HOSTELS.map((h) => h.id)).size, 25);
