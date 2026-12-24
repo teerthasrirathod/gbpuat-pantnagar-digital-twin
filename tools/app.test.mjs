@@ -223,3 +223,17 @@ test("search: finds by any word, in Hindi too, best match first", () => {
   assert.equal(first("exam"), "#exams"); assert.equal(first("फीस"), "#fees"); assert.equal(first("pay fee"), "#fees"); assert.equal(first("tuk"), "../tuktuk/#student"); assert.equal(first("wi-fi"), "#report"); assert.equal(first("log out"), "#me");
   assert.equal(A.find(A.SCREENS, "zebra").length, 0); assert.equal(A.find(A.SCREENS, "  ").length, 0);
 });
+
+test("phone: numbers become one form, easy PINs are refused, the number reads well again", () => {
+  for (const v of ["9876543210", "+91 98765 43210", "09876543210", "919876543210", "98765-43210"]) assert.equal(A.phone(v), "919876543210");
+  for (const v of ["12345", "5876543210", "98765432101", "a@b.co", ""]) assert.equal(A.phone(v), "");
+  assert.equal(A.loginId("98765 43210"), "919876543210@phone.pantnagar.invalid"); assert.equal(A.loginId(" Asha@X.in "), "asha@x.in"); assert.equal(A.showId("919876543210@phone.pantnagar.invalid"), "+91 98765 43210"); assert.equal(A.showId("a@b.co"), "a@b.co");
+  for (const bad of ["12345", "123456", "654321", "111111", "121212", "543210", "987654"]) assert.ok(A.weak(bad, "9876543210"), bad);
+  assert.equal(A.weak("482913", "9876543210"), ""); assert.ok(A.weak("482913", "a@b.co")); assert.ok(A.weak("password1", "a@b.co")); assert.equal(A.weak("mango-tree-7", "a@b.co"), "");
+});
+
+test("exam calendar: right hours in India and an alarm the evening before", () => {
+  const c = A.examCalendar([["TME322", "Machines, Kinematics", "2026-12-29", 1], ["X1", "Late", "2027-01-02", 2]], Date.UTC(2026, 11, 23));
+  assert.ok(c.includes("DTSTART:20261229T033000Z") && c.includes("DTEND:20261229T063000Z") && c.includes("DTSTART:20270102T083000Z"));
+  assert.ok(c.includes("TRIGGER;VALUE=DATE-TIME:20261228T140000Z") && c.includes("SUMMARY:Exam: Machines\\, Kinematics")); assert.equal(c.split("BEGIN:VEVENT").length, 3);
+});

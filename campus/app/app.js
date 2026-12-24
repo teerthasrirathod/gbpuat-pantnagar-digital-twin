@@ -114,13 +114,13 @@
     app.innerHTML = `<header class="sky" style="background:linear-gradient(${c[0]},${c[1]} 42%,${c[2]} 68%)">${A.skySvg(alt, still)}<div class="top"><span>${now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</span><a class="round" href="#news" aria-label="Notices">${icon("bell")}</a></div><h1 tabindex="-1"><span>${A.hello(now.getHours())}${name ? "," : ""}</span>${esc(name || "Pantnagar")}</h1></header>
       <a class="ask-any" href="#find">${icon("seek")}<span>What do you need?</span></a>
       ${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
-      <div data-push></div>
+      ${me && me.year === "Driver" ? '<a class="btn main" href="#driver">ड्यूटी चालू करें / Go on duty</a>' : ""}<div data-push></div>
       <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${appIcon("learn", "Study")}${web ? appIcon("tuk", "Tuk-tuk", TUK) : ""}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("dues", "No dues")}${appIcon("help", "Help")}</nav>
-      <div data-fresh></div>
+      <div data-put></div><div data-fresh></div>
       <a class="film" href="#campus"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
-      <div class="acts" style="margin-top:28px"><a class="btn" href="#more">Everything else</a><button class="btn" data-install hidden>Install the app</button></div>
+      <div class="acts" style="margin-top:28px"><a class="btn" href="#more">Everything else</a><button class="btn" data-invite>Invite friends</button></div>
       <p class="foot">Made by students. Not an official university service. The sky above follows the real sun over Pantnagar. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`;
-    A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); bindInstall();
+    A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
   };
   // One box that looks through screens, official links, phone numbers, courses and the market.
   S.find = (_, query) => {
@@ -172,13 +172,16 @@
   S.exams = () => {
     page("Exam dates", `<div class="note">Final exams, ${esc(EX.title)}. Copied from the university's PDF on ${SV.checked}. <b>Rooms are not shown here:</b> open the PDF and search for your student ID. Check notices again the day before.</div>
       <div class="acts"><a class="btn" href="${esc(EX.source)}" target="_blank" rel="noopener">Official PDF ↗</a><a class="btn" href="https://gbpuat.ac.in/student_corner/index.html" target="_blank" rel="noopener">Notices ↗</a></div>
-      <label>Course code or name<input type="search" data-q placeholder="TME322 or Machines" autocomplete="off" autocapitalize="characters"></label><div data-found></div><h2>My exams</h2><div data-mine></div><a class="btn main" href="#learn">Study for these</a>`);
+      <label>Course code or name<input type="search" data-q placeholder="TME322 or Machines" autocomplete="off" autocapitalize="characters"></label><div data-found></div><h2>My exams</h2><div data-mine></div><button class="btn" data-cal hidden>Remind me the evening before</button><a class="btn main" href="#learn">Study for these</a>`);
     const line = (r, on) => `<li><div class="row"><span><b>${esc(r[0])}</b><small>${esc(r[1])}</small><small><b>${dayName(r[2])}, ${esc(EX.times[r[3]].replace(/^0/, "").replace("12:00 NOON", "12 noon").replace(/:00/g, ""))}</b></small></span><button class="btn${on ? " stop" : ""}" data-code="${esc(r[0])}">${on ? "Remove" : "Add"}</button></div></li>`;
     const q = $("[data-q]"), draw = () => {
       const mine = myCodes(), hit = A.findExams(EX.rows, q.value), my = A.myExams(EX.rows, mine);
       $("[data-found]").innerHTML = hit.length ? ul(hit.map((r) => line(r, mine.includes(r[0]))).join("")) : q.value.trim().length > 1 ? '<p class="dim">Not found. Try only the letters and numbers of the code, or look in the PDF.</p>' : "";
       $("[data-mine]").innerHTML = my.length ? ul(my.map((r) => line(r, true)).join("")) : '<p class="dim">Search for a course above and press Add.</p>';
+      $("[data-cal]").hidden = !my.some((r) => r[2] > today());
     };
+    const cal = $("[data-cal]"), ahead = () => A.myExams(EX.rows, myCodes()).filter((r) => r[2] > today());
+    cal.onclick = () => { download("my-exams.ics", "text/calendar", A.examCalendar(ahead(), Date.now())); toast("Open the file and add it to your calendar. It rings at 7:30 the evening before."); };
     q.oninput = draw;
     app.onclick = (e) => { const b = e.target.closest("[data-code]"); if (!b) return; const c = b.dataset.code, m = myCodes(); try { storage.setItem(EXKEY, JSON.stringify(m.includes(c) ? m.filter((x) => x !== c) : [...m, c])); } catch { toast("Could not save on this phone."); } draw(); };
     draw();
@@ -740,7 +743,7 @@
     ["Food waste", "Weighing log and cooking estimate. No food is collected."],
     ["Monkeys and stray animals", "Sighting notes only. No animal-care team is connected."],
   ];
-  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. ${A.cloud.on ? "The campus market is shared: everyone who registers sees the offers. Emails are not checked yet, so a name is only what someone typed, and only the two people in a conversation see its messages. Your name, email, college and year are kept in the app's database. Ask Pantnagar and My groups are previews on your own phone." : "The campus market, Ask Pantnagar and My groups are previews on your own phone: registering is not open yet, and a market offer reaches others only through its link."} The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
+  S.about = () => page("What is real", `<p>Only the tuk-tuk map shares live positions, and only while a driver is on duty. It is a trial. ${A.cloud.on ? "The campus market is shared: everyone who registers sees the offers. Phone numbers and emails are not checked yet, so a name is only what someone typed, and only the two people in a conversation see its messages. Your name, email, college and year are kept in the app's database. Ask Pantnagar and My groups are previews on your own phone." : "The campus market, Ask Pantnagar and My groups are previews on your own phone: registering is not open yet, and a market offer reaches others only through its link."} The market takes no payments. Student services are links to the university's own sites, and exam dates are copied from its PDF. Some course outlines come from the university's 2022 mechanical curriculum, the others are written by students. No teacher has checked the ready-made questions. Everything else is a planning estimate, a demo, or a list on your own phone.</p><h2>The 12 campus themes</h2><ul class="rows">${THEMES.map(([a, b]) => `<li><div class="row"><span><b>${a}</b><small>${b}</small></span></div></li>`).join("")}</ul><h2>Who makes it? Viplav.</h2><p><b>\u0935\u093f\u092a\u094d\u0932\u0935</b> means revolution. Viplav builds technology for the way we really live and speak, with Hindi, Telugu, Lambadi and English mixed in one sentence.</p><p>Pantnagar Campus is made in the same spirit: by students, for our own campus.</p><p class="dim">Themes from the university's ADD VALUE 2026 competition notice. The university has not approved or checked this app. Map: © OpenStreetMap contributors, Overture, Google.</p>`);
   S.backup = () => {
     page("Backup", `<p>Clearing the browser deletes your lists. Save a file now and then, or use it to move lists to another phone.</p><div class="acts"><button class="btn" data-out>Save a backup file</button><button class="btn" data-in>Add from a file</button><input type="file" accept=".json,application/json" hidden></div><p class="dim">The file holds everything you entered, including names. Share it only with people who should see them.</p>`);
     $("[data-out]").onclick = () => download(`pantnagar-campus-${today()}.json`, "application/json", db.backup());
@@ -781,6 +784,15 @@
   const install = async () => {
     if (installer) { const i = installer; installer = null; await i.prompt(); return; }
     if (IOS) iosGuide(); else if (INAPP) location.href = inChrome(); else guide("Install the app", ["Tap <b>\u22ee</b> at the top right of Chrome", "Choose <b>Add to Home screen</b> or <b>Install app</b>"], '<p class="dim">Already have it? Open <b>Pantnagar</b> from your home screen.</p>');
+  };
+  const invite = () => share("Pantnagar Campus", `Exam dates, tuk-tuks, fees, a campus market and more, in one app for Pantnagar. Free, made by students.\n${location.href.split(/[?#]/)[0]}`);
+  // Why to install, shown where it helps. "Later" keeps it away for two days.
+  const LATER = "pantnagar-app:v1:install-later";
+  const putCard = (box) => {
+    let until = 0; try { until = +localStorage.getItem(LATER) || 0; } catch { /* storage is blocked */ }
+    if (!box || !canInstall() || Date.now() < until) return;
+    box.innerHTML = `<section class="put"><div class="mini" aria-hidden="true">${"<i></i>".repeat(5)}<img src="logo-poster-192.png" alt=""><i></i><i></i></div><div><h2>Keep Pantnagar one tap away</h2><p>Full screen like any app. Exam dates open without internet. Your phone tells you when someone messages.</p><button class="btn main" data-install>Install the app</button><button class="plain" data-no>Later</button></div></section>`;
+    $("[data-no]", box).onclick = () => { try { localStorage.setItem(LATER, String(Date.now() + 1728e5)); } catch { /* shown again next time */ } box.innerHTML = ""; }; bindInstall();
   };
   const bindInstall = () => { for (const b of document.querySelectorAll("[data-install]")) { b.hidden = !canInstall(); b.onclick = install; } };
   A.install = { bind: bindInstall };
@@ -825,7 +837,7 @@
     t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (fresh) fresh.style.viewTransitionName = ""; });
   };
   let installer = null;
-  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; bindInstall(); });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; bindInstall(); const b = $("[data-put]"); if (b && !b.innerHTML) putCard(b); });
   addEventListener("appinstalled", () => { installer = null; bindInstall(); toast("Installed. Open Pantnagar from your home screen."); });
   addEventListener("hashchange", move);
   const known = () => [A.cloud.on, !!A.cloud.session, !!(A.cloud.profile && A.cloud.profile.ready)].join(), before = known(), returning = /[?&](code|error)=/.test(location.search);

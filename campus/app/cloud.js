@@ -60,23 +60,22 @@
     if (me && me[0]) { C.profile = me[0]; write(WHO, C.profile); } else C.forget();
   };
   // --- Register and log in with a password. The password goes to Supabase only and is never kept here. ---
-  const COMMON = /^(.)\1+$|^(password|pantnagar|gbpuat|qwerty|iloveyou|welcome|abcdefgh|abcd1234|12345678|123456789|1234567890|87654321)\d*$/i;
+  // `email` may also be a phone number (see A.loginId). Nothing is sent to either, so neither is proven.
   // The first thing wrong with a registration, in words, or "".
   C.badJoin = ({ name, email, password, college, year }) => {
-    const n = A.text(name, 60), e = String(email || "").trim(), p = String(password || "");
+    const n = A.text(name, 60), e = String(email || "").trim();
     if ((n.match(/\p{L}/gu) || []).length < 3) return "Write your full name.";
     if (!college || !year) return "Choose your college and year.";
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e)) return "That email does not look right.";
-    if (p.length < 8) return "Use at least 8 characters for the password.";
-    if (COMMON.test(p) || p.toLowerCase() === e.split("@")[0].toLowerCase()) return "That password is too easy to guess.";
-    return "";
+    if (!A.phone(e) && !/@/.test(e)) return "Write a 10-digit mobile number.";
+    if (!A.phone(e) && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e)) return "That email does not look right.";
+    return A.weak(password, e);
   };
   C.join = async ({ name, email, password, college, year }) => {
-    const v = await plain("/auth/v1/signup", { method: "POST", body: { email: email.trim().toLowerCase(), password } });
+    const v = await plain("/auth/v1/signup", { method: "POST", body: { email: A.loginId(email), password } });
     if (!v || !v.access_token) throw new Error("no session");
     keep(v); await C.saveProfile({ name: A.text(name, 60), college, year });
   };
-  C.enter = async (email, password) => { keep(await plain("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email.trim().toLowerCase(), password } })); await load(false); };
+  C.enter = async (email, password) => { keep(await plain("/auth/v1/token?grant_type=password", { method: "POST", body: { email: A.loginId(email), password } })); await load(false); };
   C.saveProfile = async (v) => { const r = await call(`/rest/v1/profiles?id=eq.${C.uid()}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: { ...v, ready: true } }); C.profile = r[0]; write(WHO, C.profile); };
   C.signOut = async () => { await C.push.off().catch(() => {}); try { await call("/auth/v1/logout?scope=local", { method: "POST" }); } catch { /* gone anyway */ } C.forget(); };
   C.deleteMe = async () => {
@@ -141,5 +140,5 @@
   C.dropNews = (id) => call("/rest/v1/notices?id=eq." + id, { method: "DELETE" });
 
   // What went wrong, in words a person can act on.
-  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "This email is already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong email or password."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
+  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "You are already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong phone, email or PIN."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
 })();
