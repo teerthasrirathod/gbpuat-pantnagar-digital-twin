@@ -288,3 +288,11 @@ test("demo offers: every one has a photo with its licence, a team with a page, a
   }
   assert.equal(kinds.size, 3);
 });
+
+test("installing: only Google Chrome counts as Chrome, and only screens travel in the link", () => {
+  const w = (x) => `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) ${x}`;
+  assert.ok(A.isChrome(w("Chrome/140.0.0.0 Mobile Safari/537.36")));
+  for (const x of ["SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36", "Chrome/140.0.0.0 Mobile Safari/537.36 EdgA/140.0.0.0", "Chrome/140.0.0.0 Mobile Safari/537.36 OPR/90.0.0.0", "Version/4.0 Chrome/123 Mobile Safari/537.36 XiaoMi/MiuiBrowser/14.1", "Version/4.0 Chrome/112 Mobile Safari/537.36 VivoBrowser/12.1", "Version/4.0 Chrome/115 Mobile Safari/537.36 HeyTapBrowser/45.1", "Version/4.0 Chrome/100 UCBrowser/15.0 Mobile Safari/537.36", "Version/4.0 Chrome/140 Mobile Safari/537.36 Instagram 300"]) assert.ok(!A.isChrome(w(x)), x);
+  assert.ok(!A.isChrome("Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0"));
+  assert.ok(A.goodScreen("join/alumni")); for (const x of ["", "javascript:1", "a?b", "<b>", "x".repeat(91)]) assert.ok(!A.goodScreen(x), x);
+});

@@ -141,4 +141,8 @@
   A.duesSet = (d, i, state, why = "") => { const steps = d.steps.map((s, k) => (k === i ? { ...s, state, why: state === "held" ? why || "Reason not given" : "", told: false, at: Date.now() } : s)); return { ...d, steps, final: steps.every((s) => s.state === "clear") ? d.final : 0 }; };
   A.duesTold = (d, i) => ({ ...d, steps: d.steps.map((s, k) => (k === i && s.state === "held" ? { ...s, told: true, at: Date.now() } : s)) });
   A.duesState = (d) => { const n = d.steps.length, clear = d.steps.filter((s) => s.state === "clear").length, held = d.steps.filter((s) => s.state === "held").length; return { n, clear, held, all: n > 0 && clear === n }; };
+  // Google Chrome itself, from what the browser calls itself. Many others say "Chrome" too.
+  A.isChrome = (ua) => /Chrome\/\d/.test(ua) && !/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|SamsungBrowser|EdgA?\/|OPR\/|OPX\/|OPT\/|UCBrowser|UBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|OppoBrowser|RealmeBrowser|HuaweiBrowser|DuckDuckGo|YaBrowser|Vivaldi|Kiwi|PHX\/|Puffin|Brave|Whale|Silk\//i.test(ua);
+  // A screen of this app, as written after the # of its address.
+  A.goodScreen = (s) => /^[\w/.-]{1,90}$/.test(String(s || ""));
 })();
