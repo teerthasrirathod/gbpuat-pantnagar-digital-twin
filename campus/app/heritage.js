@@ -27,7 +27,7 @@
     ["Folk Culture Museum, Bhimtal", "Founded in 1983 by the archaeologist and painter Dr. Yashodhar Mathpal, who copied the rock paintings by hand.", "https://en.wikipedia.org/wiki/Yashodhar_Mathpal"],
   ];
   // Which border belongs to which screen.
-  const AT = { groups: "lakhudiyar", circles: "lakhudiyar", people: "lakhudiyar", waiting: "lakhudiyar", campus: "lakhudiyar", market: "dann", chats: "dann", me: "dann", fees: "dann", bikes: "dann", person: "dann", hostels: "likhai", colleges: "likhai", learn: "likhai", library: "likhai", trees: "likhai", tag: "likhai", report: "likhai" };
+  const AT = { groups: "lakhudiyar", talk: "lakhudiyar", photos: "likhai", circles: "lakhudiyar", people: "lakhudiyar", waiting: "lakhudiyar", campus: "lakhudiyar", market: "dann", chats: "dann", me: "dann", fees: "dann", bikes: "dann", person: "dann", hostels: "likhai", colleges: "likhai", learn: "likhai", library: "likhai", trees: "likhai", tag: "likhai", report: "likhai" };
   A.bandOf = (k) => AT[k] || "vasudhara";
 
   // Mist in the valley: two soft clouds, no edges.

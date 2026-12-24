@@ -229,6 +229,7 @@
       student: "Hey all! Our class has its own group on the Pantnagar Campus app now. Exam dates, tuk-tuks, hostel numbers and a campus market are in there too. It takes a minute to join:",
     };
     const inviteTo = (role) => { const url = "https://wa.me/?text=" + encodeURIComponent(`${INVITE[role]}\n${C.here()}#join/${role}`); window.open(url, "_blank", "noopener"); };
+    A.inviteTo = inviteTo;
     // On the home screen: the groups with something new, or the one question older accounts were never asked.
     A.homeGroups = async (el) => {
       if (!el || !live() || !C.rooms() || C.profile.year === DRIVER) return;

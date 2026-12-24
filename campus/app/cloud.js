@@ -86,6 +86,8 @@
     await C.push.off().catch(() => {});
     const list = await call("/storage/v1/object/list/offers", { method: "POST", body: { prefix: C.uid(), limit: 1000 } });
     if (list && list.length) await call("/storage/v1/object/offers", { method: "DELETE", body: { prefixes: list.map((f) => `${C.uid()}/${f.name}`) } });
+    const mine = await call("/storage/v1/object/list/talk", { method: "POST", body: { prefix: C.uid(), limit: 1000 } }).catch(() => []);
+    if (mine && mine.length) await call("/storage/v1/object/talk", { method: "DELETE", body: { prefixes: mine.map((f) => `${C.uid()}/${f.name}`) } });
     await call("/rest/v1/rpc/delete_me", { method: "POST", body: {} }); C.forget();
   };
 
@@ -146,6 +148,17 @@
   C.face = async (blob) => { const was = C.profile.icon || "", path = `${C.uid()}/face-${Date.now().toString(36)}.jpg`; await call("/storage/v1/object/offers/" + path, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg", "Cache-Control": "max-age=31536000" } }); await C.icon(path); if (was.includes("/")) await call("/storage/v1/object/offers/" + was, { method: "DELETE" }).catch(() => {}); };
   C.icon = (icon) => { const was = (C.profile && C.profile.icon) || ""; return C.savePage({ icon }).then(() => { if (was.includes("/") && !icon.includes("/")) call("/storage/v1/object/offers/" + was, { method: "DELETE" }).catch(() => {}); }); };
   C.faceUrl = (icon) => (cfg && /^[0-9a-f-]{36}\/face-[0-9a-z]+\.jpg$/.test(icon || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/offers/${icon}` : "");
+  // --- Talk: the feed. Files go up first; if the post is refused they are taken away again.
+  const TALK = /^[0-9a-f-]{36}\/[0-9a-z]+\.(jpg|mp4|webm)$/, unfile = (l) => (l && l.length ? call("/storage/v1/object/talk", { method: "DELETE", body: { prefixes: l } }).catch(() => {}) : null);
+  C.talkUrl = (f) => (cfg && TALK.test(f || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/talk/${f}` : "");
+  C.talk = (tab, before = null, post = null) => rpcs("talk_list", { tab, before, post });
+  C.talkSay = async (p, files = [], reply_to = null, tell = () => {}) => {
+    const up = [];
+    try { for (const [i, f] of files.entries()) { tell(i + 1, files.length); const path = `${C.uid()}/${Date.now().toString(36)}${b64(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^0-9a-z]/g, "")}.${f.ext}`; await call("/storage/v1/object/talk/" + path, { method: "POST", body: f.blob, headers: { "Content-Type": f.ext === "jpg" ? "image/jpeg" : "video/" + f.ext, "Cache-Control": "max-age=31536000" } }); up.push(path); }
+      return await rpcs("talk_say", { words: p.words, pics: up, url: p.url, place: p.place, year: p.year, reply_to }); } catch (e) { await unfile(up); throw e; }
+  };
+  C.talkLike = (post) => rpcs("talk_like", { post }); C.talkReport = (post) => rpcs("talk_report", { post }); C.talkOk = (post) => rpcs("talk_ok", { post });
+  C.talkDrop = async (post) => { await unfile(await rpcs("talk_drop", { post })); };
   C.mySurveys = () => rpcs("my_surveys");
   C.answer = async (survey, answers) => { try { await call("/rest/v1/survey_answers", { method: "POST", body: { survey, answers } }); } catch (e) { if (e.code !== "23505") throw e; } };
   C.surveys = () => call("/rest/v1/surveys?select=id,title,questions,audience,open,created_at&order=created_at.desc&limit=50");

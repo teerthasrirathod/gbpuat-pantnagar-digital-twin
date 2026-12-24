@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "people.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "people.js", "talk.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -295,4 +295,15 @@ test("installing: only Google Chrome counts as Chrome, and only screens travel i
   for (const x of ["SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36", "Chrome/140.0.0.0 Mobile Safari/537.36 EdgA/140.0.0.0", "Chrome/140.0.0.0 Mobile Safari/537.36 OPR/90.0.0.0", "Version/4.0 Chrome/123 Mobile Safari/537.36 XiaoMi/MiuiBrowser/14.1", "Version/4.0 Chrome/112 Mobile Safari/537.36 VivoBrowser/12.1", "Version/4.0 Chrome/115 Mobile Safari/537.36 HeyTapBrowser/45.1", "Version/4.0 Chrome/100 UCBrowser/15.0 Mobile Safari/537.36", "Version/4.0 Chrome/140 Mobile Safari/537.36 Instagram 300"]) assert.ok(!A.isChrome(w(x)), x);
   assert.ok(!A.isChrome("Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0"));
   assert.ok(A.goodScreen("join/alumni")); for (const x of ["", "javascript:1", "a?b", "<b>", "x".repeat(91)]) assert.ok(!A.goodScreen(x), x);
+});
+
+test("talk: only Pantnagar with a place and a year, only known links, and no place hidden in a video", () => {
+  const r = (v, n = 0) => plain(A.readTalk(v, n, 2026));
+  assert.deepEqual(r({ words: " Hello " }), { post: { words: "Hello", url: "", place: "", year: null } });
+  for (const [v, n, w] of [[{ words: "" }, 0, /photo/], [{ words: "call 98765 43210" }, 0, /phone/], [{ link: "https://evil.example/x" }, 0, /Instagram/], [{ words: "x" }, 1, /where/], [{ spot: "Library", taken: "1890" }, 1, /1960/], [{ spot: "Library", taken: "2027" }, 1, /2026/]]) assert.match(r(v, n).error, w);
+  assert.equal(r({ spot: "__other", other: "Nagla", taken: "1998" }, 2).post.place, "Nagla");
+  assert.equal(A.embed("https://www.instagram.com/reel/Cabc123_x/?igsh=1"), "https://www.instagram.com/reel/Cabc123_x/embed/"); assert.equal(A.embed("https://instagram.com/teertha/p/Cabc12345/"), "https://www.instagram.com/p/Cabc12345/embed/");
+  assert.equal(A.embed("https://youtu.be/dQw4w9WgXcQ?t=3"), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1"); assert.equal(A.embed("https://www.facebook.com/x/videos/1"), "");
+  const b = new TextEncoder().encode("....xyz+29.0222+079.4908/ end"), n = b.length; assert.equal(A.blankPlace(b), 1); assert.equal(new TextDecoder().decode(b), "....xyz+00.0000+000.0000/ end"); assert.equal(b.length, n);
+  assert.equal(A.ago(1000, 1000 + 3 * 36e5), "3 h"); assert.ok(A.WHATSNEW.items.length < 6);
 });
