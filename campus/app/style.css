@@ -175,3 +175,4 @@ form > [data-cam] { margin-top: 12px; } body:has(#map) #toast { display: none; }
 @media (prefers-reduced-motion: reduce) { .branch { animation: none; } }
 .head > .art { z-index: 1; } .head > .aipan { z-index: 0; } .head h1, .head .back { position: relative; z-index: 2; } .head.slim > .art { display: block; right: 14px; bottom: auto; top: calc(50% + env(safe-area-inset-top,0px) / 2); translate: 0 -50%; width: 52px; height: 52px; } .head.slim h1 { padding-right: 56px; }
 .kinds button { position: relative; min-height: 124px; } .kinds .art { position: absolute; top: 6px; right: 6px; width: 54px; height: 54px; }
+html, body { touch-action: pan-x pan-y; } main, #dock { touch-action: pan-x pan-y; }
