@@ -1,14 +1,15 @@
-/* What happens under a finger: a ring of Aipan petals opens where you tap, and the next screen opens out of that spot.
+/* What happens under a finger: one stroke of a brush closes into a ring, and the next screen comes in like mist over a valley.
+   Everything moves in held drawings, about twelve a second, the way hand-drawn animation does.
    Nothing here runs for people who asked their phone for less motion, and nothing waits for it. */
 (() => {
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {}), calm = matchMedia("(prefers-reduced-motion: reduce)"), root = document.documentElement;
-  const COLORS = ["#ffc83d", "#f03a55", "#ffffff", "#ff7d3b"];
   A.fx = { x: innerWidth / 2, y: innerHeight / 2 };
   const burst = (x, y) => {
     const el = document.createElement("div"); el.className = "burst"; el.setAttribute("aria-hidden", "true"); el.style.cssText = `left:${x}px;top:${y}px`;
-    el.innerHTML = "<u></u>" + Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--c:${COLORS[i % 4]}"></i>`).join("");
-    document.body.append(el); setTimeout(() => el.remove(), 720);
+    const turn = Math.round(Math.random() * 11) * 30;
+    el.innerHTML = `<svg viewBox="-60 -60 120 120" style="transform:rotate(${turn}deg)"><path class="wet" d="M-8-37A38 38 0 1 1-30-23"/><path class="dry" d="M-5-41A41.5 41.5 0 1 1-33-25"/><path class="dry two" d="M-9-33A34 34 0 1 1-28-19"/><g class="fleck"><path d="M46-18l7-4M50 4l8 1M38 30l6 6M-40 26l-6 5"/></g></svg>`;
+    document.body.append(el); setTimeout(() => el.remove(), 640);
   };
   addEventListener("pointerdown", (e) => { A.fx.x = e.clientX; A.fx.y = e.clientY; }, { capture: true, passive: true });
   addEventListener("click", (e) => {

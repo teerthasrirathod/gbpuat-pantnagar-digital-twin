@@ -18,13 +18,10 @@
   // that a name can stand behind them, and a painted branch hangs in front.
   A.mood = (alt) => (alt > 14 ? "day" : alt > -5 ? "dawn" : "night");
   A.PHOTO = { by: "Kuldeep Vittan", lic: "CC BY-SA 4.0", dawn: "https://commons.wikimedia.org/wiki/File:Panchachuli_from_Darma_Valley.jpg", day: "https://commons.wikimedia.org/wiki/File:Panchachuli_Trek,_in_Darma_Valley.jpg" };
-  A.view = (mood, still) => {
+  A.view = (mood, still, branch) => {
     let stars = ""; if (mood === "night") for (let i = 0; i < 46; i++) stars += `<circle cx="${(i * 173) % 400}" cy="${(i * 59) % 128}" r="${i % 7 === 0 ? 1.3 : 0.7}" opacity="${0.35 + ((i * 37) % 60) / 100}"${i % 5 === 0 ? ' class="tw"' : ""}/>`;
     const petals = still ? "" : [[30, 0, 0], [110, -14, 2.2], [190, -6, 4.1], [250, -20, 1.1], [320, 0, 3.2], [380, -16, 5.3]].map(([x, y, d]) => `<g transform="translate(${x} ${y})"><path class="petal" style="animation-delay:${-d}s" d="M0 0q5-6 9 0-3 7-9 0z" fill="#ff4d62"/></g>`).join("");
-    return { back: `<div class="ph ${mood}"><img src="${mood === "day" ? "day" : "dawn"}.webp" alt="" fetchpriority="high"></div>${stars ? `<svg class="stars" viewBox="0 0 400 128" preserveAspectRatio="none" fill="#fff" aria-hidden="true">${stars}</svg>` : ""}`,
-      front: `${mood === "day" ? "" : `<div class="ph cut ${mood}"><img src="dawn-cut.webp" alt=""></div>`}<i class="fade"></i>${A.branch()}<svg class="fall" viewBox="0 0 400 380" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${petals}</svg>` };
+    return { back: `<div class="ph ${mood}"><img src="${mood === "day" ? "day" : "dawn"}.webp" alt="" fetchpriority="high"></div>${stars ? `<svg class="stars" viewBox="0 0 400 128" preserveAspectRatio="none" fill="#fff" aria-hidden="true">${stars}</svg>` : ""}${still ? "" : A.geese()}`,
+      front: `${mood === "day" ? "" : `<div class="ph cut ${mood}"><img src="dawn-cut.webp" alt=""></div>`}<div class="fog">${A.mist()}</div><i class="fade"></i>${branch ? A.branch() : ""}<svg class="fall" viewBox="0 0 400 380" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${petals}</svg>` };
   };
-  // --- Aipan: the red-earth and rice-paste line drawing of Kumaon. Only its plain geometry is used here, no sacred signs. ---
-  const ring = (n, r, one) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${(360 / n) * i} 100 100) translate(100 ${100 - r})">${one}</g>`).join("");
-  A.aipan = () => `<svg class="aipan" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><g class="spin">${ring(16, 88, '<path d="M-12 10Q0-16 12 10"/><circle cy="1" r="1.800" fill="currentColor" stroke="none"/>')}<circle cx="100" cy="100" r="77"/><circle cx="100" cy="100" r="72" stroke-dasharray="1 7.080" stroke-width="3.600"/></g><g class="spin back">${ring(12, 66, '<path d="M0 0L-13 17M0 0L13 17M0 7v9"/>')}<circle cx="100" cy="100" r="47"/></g><g class="spin">${ring(8, 42, '<path d="M0 0C-12 12-9 26 0 32 9 26 12 12 0 0z"/>')}<circle cx="100" cy="100" r="8"/><circle cx="100" cy="100" r="2.500" fill="currentColor" stroke="none"/></g></svg>`;
 })();

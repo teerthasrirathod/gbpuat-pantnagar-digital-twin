@@ -9,6 +9,7 @@
     ["Tuk-tuk", "See who is coming", "../tuktuk/#student", "tuk", "auto rickshaw toto e-rickshaw ride टुक driver"],
     ["Drive a tuk-tuk", "ड्यूटी चालू करें, for drivers", "#driver", "tuk", "driver duty ड्राइवर auto"],
     ["Campus market", "Buy things, skills and services", "#market", "market", "buy purchase shop olx kharidna khareedna खरीदना kharid konali konu కొనాలి కొనడం bazaar बाज़ार second hand marketplace product"],
+    ["Old Kumaon", "The designs in this app and where they come from", "#old", "old", "kumaon culture museum aipan likhai dann carpet carving vasudhara lakhudiyar ऐपण कुमाऊं संस्कृति"],
     ["Sell something", "A thing, a skill or a service", "#market/new", "market", "sell selling seller post offer lend rent teach service skill product marketplace bechna becho बेचना बेचो ammali ammu అమ్మాలి అమ్మడం"],
     ["Messages", "About market offers", "#chats", "market", "chat inbox message reply"],
     ["Fees and receipts", "Pay on the university site", "#fees", "fees", "fee pay payment receipt फीस rasid hostel mess money"],

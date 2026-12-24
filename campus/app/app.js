@@ -20,10 +20,10 @@
   const toast = (s) => { const t = document.getElementById("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500); };
   const save = (list, r) => { const ok = db.put(list, r); toast(ok ? "Saved on this phone" : "Could not save. This browser is blocking storage or it is full."); return ok; };
   // The colour and icon of each section. `page` opens every screen with them.
-  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], hostels: ["o", "house"], people: ["t", "group"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
+  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], hostels: ["o", "house"], old: ["r", "cube"], people: ["t", "group"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
   const sec = (k) => SEC[k] || ["k", "more"];
   let where = ["home", ""];
-  const page = (title, html, back = "#home") => { const [c, ic] = sec(where[0]), main = !where[1] && back === "#home"; app.innerHTML = `<header class="head t-${c}${main ? "" : " slim"}">${back ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1>${icon(ic)}${A.aipan()}</header>${html}`; };
+  const page = (title, html, back = "#home") => { const [c, ic] = sec(where[0]), main = !where[1] && back === "#home"; app.innerHTML = `<header class="head t-${c}${main ? "" : " slim"}">${back ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1>${icon(ic)}<i class="band b-${A.bandOf(where[0])}"></i></header>${html}`; };
   const rows = (items, empty) => (items.length ? `<ul class="rows">${items.join("")}</ul>` : `<p class="dim">${empty}</p>`);
   const link = (href, title, sub, tag = "", cls = "") => `<li><a href="${esc(href)}"><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${tag ? `<span class="tag ${cls}">${esc(tag)}</span>` : '<span class="go" aria-hidden="true">›</span>'}</a></li>`;
   const opts = (list, on) => list.map((v) => `<option value="${esc(v[0])}"${v[0] === on ? " selected" : ""}>${esc(v[1])}</option>`).join("");
@@ -96,11 +96,16 @@
 
   // --- Screens ---------------------------------------------------------------------------------------
   const S = {};
-  document.body.insertAdjacentHTML("afterbegin", A.ART_DEFS);
+  document.body.insertAdjacentHTML("afterbegin", A.ART_DEFS + `<style>${Object.entries(A.BAND).map(([k, v]) => `.b-${k}{background-image:${v}}`).join("")}</style>`);
   // Home: big coloured tiles for what most people come for, everything else one tap away under "More".
   const icon = A.art, glyph = A.glyph;
   const TUK = "../tuktuk/#student";
   const appIcon = (k, t, href = "#" + k) => { const [c, i] = sec(k); return `<a class="app t-${c}" href="${href}" data-k="${k}"><i>${icon(i)}</i>${t}</a>`; };
+  // One old design a day on the home screen, and all of them with their sources behind it.
+  const oldCard = () => { const o = A.OLD[Math.floor(Date.now() / 864e5) % A.OLD.length]; return `<a class="old" href="#old"><i class="swatch b-${o.band}"></i><span><b>${o.name}</b><small>${o.tag}</small></span></a>`; };
+  S.old = () => page("Old Kumaon", `<p>The borders in this app are not ours. People in these hills have drawn, carved and woven them for generations, and some are being forgotten.</p>${A.OLD.map((o) => `<section class="olds" id="old-${o.id}"><i class="swatch b-${o.band}"></i><h2>${o.name}</h2><p><b>${o.tag}.</b> ${o.text}</p><p class="dim">Where to see it: ${o.see}.<br>Read more: ${o.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(", ")}</p></section>`).join("")}
+    <h2>Museums that saved what was left</h2>${ul(A.MUSEUMS.map(([t, x, u]) => site([t, x, u])).join(""))}
+    <div class="note">We drew these new, from descriptions and photos. No Kumaoni artisan has checked them yet. If something is wrong, or your family has an old piece, <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Old%20Kumaon%20in%20the%20Pantnagar%20app">please tell us</a>. Designs that belong to worship are left out on purpose.</div>`);
   S.home = () => {
     const now = new Date(), next = EX ? A.myExams(EX.rows, myCodes()).find((r) => r[2] >= today()) : null, n = next && A.daysTo(today(), next[2]);
     const alt = A.sun(+now).alt, me = A.cloud.profile || getMe(), name = me && me.name ? me.name.trim().split(/\s+/)[0].slice(0, 16) : "", still = S.home.seen; S.home.seen = true;
@@ -112,9 +117,11 @@
       <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${appIcon("learn", "Study")}${web ? appIcon("tuk", "Tuk-tuk", TUK) : ""}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("hostels", "Hostels")}${appIcon("help", "Help")}</nav>
       <div class="two" style="margin-top:18px"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#market" style="min-height:58px">Buy something</a></div>
       <div data-put></div><div data-fresh></div>
+      ${oldCard()}
       <a class="film" href="#campus"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
       <div class="acts" style="margin-top:28px"><a class="btn" href="#more">Everything else</a><button class="btn" data-invite>Invite friends</button></div>
       <p class="foot">Made by students. Not an official university service. The photo is <a href="${A.PHOTO[mood === "day" ? "day" : "dawn"]}" target="_blank" rel="noopener">${mood === "day" ? "the trail to Panchachuli" : "sunrise on Panchachuli"}, Darma valley</a>, by ${A.PHOTO.by} (${A.PHOTO.lic}, cropped and recoloured). <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`;
+    A.shutters();
     A.homeGroups($("[data-people]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
   };
   // One box that looks through screens, official links, phone numbers, courses and the market.
@@ -136,7 +143,7 @@
     const open = db.all("reports").filter((r) => !r.done).length, pill = (h, t) => `<a class="btn big" href="${h}">${t}</a>`;
     page("Everything else", `<h2>From the university</h2><div class="pills">${pill("#papers", "Certificates and forms")}${pill("#study", "Registration and notices")}${pill("#library", "Library")}${pill("#fees", "Fees")}${pill("#help", "Phone numbers")}</div>
       <h2>Tools to try</h2><p class="dim">What you enter stays on this phone.</p><div class="pills">${pill("#report", "Report a problem" + (open ? ` (${open})` : ""))}${pill("#trees", "Tree tags")}${pill("#food", "Food waste")}${pill("#water", "Water reuse")}${pill("#bikes", "Bicycles")}</div>
-      <h2>About</h2><div class="pills">${pill("#about", "What is real")}${pill("../privacy.html", "Privacy")}${pill("../terms.html", "Terms")}${pill("#backup", "Backup")}<button class="btn big" data-big></button></div>`);
+      <h2>About</h2><div class="pills">${pill("#old", "Old Kumaon")}${pill("#about", "What is real")}${pill("../privacy.html", "Privacy")}${pill("../terms.html", "Terms")}${pill("#backup", "Backup")}<button class="btn big" data-big></button></div>`);
     const big = $("[data-big]"), on = () => { try { return localStorage.getItem("pantnagar-big") === "1"; } catch { return false; } }, say = () => { big.textContent = on() ? "Normal text size" : "Bigger text"; };
     say(); big.onclick = () => { try { if (on()) localStorage.removeItem("pantnagar-big"); else localStorage.setItem("pantnagar-big", "1"); } catch { return; } window.fitPhone(); say(); };
   };

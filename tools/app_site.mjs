@@ -10,7 +10,7 @@ export function buildApp(root, out) {
   const html = fs.readFileSync(path.join(src, "index.html"), "utf8").replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g, (_, f) => "<style>\n" + fs.readFileSync(path.join(src, f), "utf8") + "</style>").replace(/<script src="([^"]+)"><\/script>/g, (_, s) =>
     "<script>\n" + fs.readFileSync(path.join(src, s), "utf8").replaceAll("</script", "<\\/script") + "\n</script>");
   fs.writeFileSync(path.join(out, "index.html"), html);
-  for (const f of ["manifest.json", "icon-192.png", "icon-512.png", "logo-poster-192.png", "logo-poster-512.png", "logo-poster-mask.png", "badge.png", "anek.woff2", "shot-home.jpg", "shot-exams.jpg", "shot-market.jpg", "scene.jpg", "dawn.webp", "dawn-cut.webp", "day.webp", "slope.webp", "og-poster.jpg", "club.jpg", "campus.jpg", "campus.mp4"]) fs.copyFileSync(path.join(src, f), path.join(out, f));
+  for (const f of ["manifest.json", "icon-192.png", "icon-512.png", "logo-poster-192.png", "logo-poster-512.png", "logo-poster-mask.png", "badge.png", "anek.woff2", "shot-home.jpg", "shot-exams.jpg", "shot-market.jpg", "scene.jpg", "dawn.webp", "dawn-cut.webp", "day.webp", "og-poster.jpg", "club.jpg", "campus.jpg", "campus.mp4"]) fs.copyFileSync(path.join(src, f), path.join(out, f));
   // Readers for photos and PDFs: fetched only when someone adds an outline from a file.
   fs.cpSync(path.join(src, "read"), path.join(out, "read"), { recursive: true });
   const version = crypto.createHash("sha256").update(html).digest("hex").slice(0, 12);

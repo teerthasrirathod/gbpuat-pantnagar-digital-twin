@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -222,6 +222,11 @@ test("who you are: each kind of person is asked the right things", () => {
   assert.equal(w("staff", { department: "Library" }).profile.college, "University office");
   assert.ok(w("boss", {}).error);
   for (const r of Object.keys(A.ROLES)) assert.ok(A.ROLES[r][0].length <= 20, "fits the year column");
+});
+test("old Kumaon: every design has a border and a source", () => {
+  assert.equal(A.OLD.length, 4);
+  for (const o of A.OLD) { assert.ok(A.BAND[o.band]); assert.ok(o.src.length && o.src.every(([, u]) => u.startsWith("https://"))); }
+  for (const k of ["groups", "market", "hostels", "exams", "anything"]) assert.ok(A.BAND[A.bandOf(k)], k);
 });
 test("hostels: every one has a warden who can be called and a chief warden", () => {
   assert.equal(new Set(A.HOSTELS.map((h) => h.id)).size, 25);
