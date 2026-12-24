@@ -15,6 +15,8 @@
   const TOP = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20.5 2.5h7v7h-7zM5 29h6v12H5zM37 29h6v12h-6z" fill="#12142e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 7h8c2 0 3 1 4 2.5l5.5 9c.4.7.5 1.3.5 2V42c0 2-1.5 3.5-3.5 3.5h-21C11.5 45.5 10 44 10 42V20.5c0-.7.1-1.3.5-2l5.5-9C17 8 18 7 20 7z" fill="#2148c7" stroke="#fff" stroke-width="2.5"/><path d="M17.5 11.5h13l4 7h-21z" fill="#cfe6ff"/><rect x="13" y="20.5" width="22" height="22" rx="2.5" fill="#ffc83d"/><path d="M13 27.8h22M13 35.2h22" stroke="#12142e" stroke-opacity=".3" stroke-width="1.6"/></svg>';
   const kmh = (v) => (v < 0.8 ? "Stopped" : v > 14 ? "Moving" : /* faster than 50 km/h is a GPS jump, not a tuk-tuk */ Math.max(3, Math.round(v * 3.6)) + " km/h");
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  // A map pin with a buransh flower in it, standing on the hills.
+  const PIN_ART = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="pR" x1=".2" x2=".7" y2="1"><stop stop-color="#ff5a68"/><stop offset=".5" stop-color="#d3142f"/><stop offset="1" stop-color="#8e0a26"/></linearGradient><linearGradient id="pY" x1=".2" x2=".7" y2="1"><stop stop-color="#ffe382"/><stop offset="1" stop-color="#f09a14"/></linearGradient></defs><path d="M2 58L16 40L22 46L33 32L44 45L50 39L62 58Z" fill="#4a5282"/><path d="M33 32L27 39.700L31 38L33 41.500L36 38.500L39.500 39.700ZM16 40L12 45.200L15.500 44L18 46.500L19.500 43.500Z" fill="#eef3ff"/><path d="M2 58q30-9 60 0Z" fill="#2e8a4e"/><path d="M32 53C21 38 15 31 15 21A17 17 0 0 1 49 21C49 31 43 38 32 53Z" fill="url(#pY)"/><circle cx="32" cy="21" r="12.500" fill="#fffaf0"/>${[0, 72, 144, 216, 288].map((r) => `<path transform="translate(32 21) rotate(${r}) scale(1.080)" d="M0 0C-3.600-1.600-5.200-5-4.300-7.700C-3.700-9.500-2.100-9.300-1.500-9.900C-.8-10.700.9-10.600 1.600-9.800C2.400-9.200 3.900-9.300 4.300-7.600C5.100-4.900 3.500-1.500 0 0Z" fill="url(#pR)" stroke="#fffaf0" stroke-width=".4"/>`).join("")}<g stroke="#ffe9c2" stroke-width=".7" stroke-linecap="round"><path d="M32 21l3-3.500M32 21l.8-5M32 21l-3.500-2.200"/></g><circle cx="32" cy="21" r="2" fill="#7a0720"/></svg>`;
   const AIM = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke-linecap="round"/></svg>';
 
   const CSS = `
@@ -76,6 +78,9 @@
   .tt-aim { position:absolute; right:12px; width:50px; height:50px; border-radius:50%; border:0; background:var(--t-bg); box-shadow:0 2px 10px rgba(0,0,0,.28); display:grid; place-items:center; color:var(--t-me) !important; } .tt-aim svg { width:26px; height:26px; }
   .tt-osm { position:absolute; left:12px; font-size:11px; color:var(--t-ink); background:var(--t-bg); opacity:.8; border-radius:6px; padding:1px 6px; pointer-events:auto; text-decoration:none; }
   .tt-pick { position:absolute; inset:0; background:var(--t-bg); padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px; display:flex; flex-direction:column; z-index:3; } .tt-pick header { display:flex; align-items:center; justify-content:space-between; } .tt-pick h2 { font-size:20px; margin:0; } .tt-pick ul { list-style:none; margin:8px 0 0; padding:0; overflow:auto; flex:1; } .tt-pick li button { width:100%; text-align:left; border:0; border-bottom:1px solid var(--t-line); background:none; min-height:50px; padding:6px 2px; }
+  .tt-loc { position:absolute; inset:0; z-index:9; display:grid; align-items:end; background:#05061f99; pointer-events:auto; } .tt-loc[hidden] { display:none; }
+  .tt-card { zoom:var(--z,1); max-width:440px; width:calc(100% - 20px); margin:0 auto calc(10px + env(safe-area-inset-bottom,0px)); padding:22px 20px 14px; background:var(--t-bg); color:var(--t-ink); border-radius:34px; text-align:center; animation:tt-up .38s cubic-bezier(.2,1.3,.4,1); } @keyframes tt-up { from { transform:translateY(60%); opacity:0; } } .tt-card > svg { width:104px; height:104px; margin:-4px auto 2px; display:block; } .tt-card h2 { font-size:25px; line-height:1.1; font-weight:760; margin:4px 0 8px; } .tt-card p { font-size:17px; line-height:1.4; margin:0 0 12px; } .tt-card ol { margin:0 0 12px; padding:0; list-style:none; counter-reset:s; text-align:left; } .tt-card li { counter-increment:s; display:flex; gap:12px; align-items:center; font-size:17px; line-height:1.3; padding:7px 0; } .tt-card li::before { content:counter(s); flex:none; width:32px; height:32px; border-radius:50%; background:#c4122f; color:#fff; display:grid; place-items:center; font-weight:700; } .tt-card button { width:100%; } .tt-card .tt-link { min-height:48px; justify-content:center; text-align:center; }
+  @media (prefers-reduced-motion:reduce) { .tt-card { animation:none; } }
   .tt-toast { position:absolute; left:50%; transform:translateX(-50%); top:calc(122px + env(safe-area-inset-top,0px)); width:max-content; max-width:min(380px,calc(100% - 24px)); background:#17201a; color:#fff; border-radius:12px; padding:10px 14px; font-weight:600; font-size:15px; z-index:4; box-shadow:0 3px 14px rgba(0,0,0,.3); } .tt-toast a { color:#a9d0ff; }
   .tt-tip { position:absolute; left:10px; right:10px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); max-width:400px; background:var(--t-bg); border-radius:16px; padding:8px 8px 8px 16px; display:flex; align-items:center; justify-content:space-between; font-weight:700; box-shadow:0 3px 14px rgba(0,0,0,.28); }
   .tt-top, .tt-sheet, .tt-pick, .tt-toast, .tt-tip { zoom:var(--z,1); } .tt-aim { width:calc(50px*var(--z,1)); height:calc(50px*var(--z,1)); } .tt-aim svg { width:calc(26px*var(--z,1)); height:calc(26px*var(--z,1)); } .tt-osm { font-size:calc(11px*var(--z,1)); } .tt-mk .ball { transform:scale(var(--z,1)); }
@@ -126,6 +131,7 @@
       <section class="tt-sheet"><button class="tt-grab" aria-label="Show more or less"><i></i></button><div class="tt-in"></div></section>
       <div class="tt-tip" hidden><span>Tap where you are standing</span><button class="tt-x" aria-label="Cancel">${X}</button></div>
       <div class="tt-pick" role="dialog" aria-label="Choose a place" hidden></div>
+      <div class="tt-loc" hidden></div>
       <div class="tt-toast" role="status" hidden></div>
     </div>`);
     document.body.append(root);
@@ -283,8 +289,47 @@
     }
 
     // --- Location ---------------------------------------------------------------------------
-    const GEO_MSG = { 1: "Location is blocked for this site. Allow it in the browser, or choose your place.", 2: "Your phone could not find its location. Choose your place instead.", 3: "Finding your location took too long. Choose your place instead." };
-    function locate() {
+    // The app asks in its own words first and only then lets the phone show its question. If the answer was once "no", the phone will
+    // not ask again and no page may open the settings, so the steps are shown here and the app carries on by itself when it is allowed.
+    const ask = $(".tt-loc"), IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const geoState = async () => { try { return (await navigator.permissions.query({ name: "geolocation" })).state; } catch { return ""; } };
+    const STEPS = IOS ? ["Open the iPhone Settings", "Privacy & Security, then Location Services", "Safari Websites: choose While Using the App"]
+      : APP ? ["Press and hold the Pantnagar icon on your home screen", "Tap App info (ⓘ), then Permissions", "Location: choose Allow only while using the app"]
+        : ["Tap the icon left of the web address", "Tap Permissions", "Switch Location on"];
+    const card = (title, text, yes, extra = "") => new Promise((res) => {
+      ask.innerHTML = `<div class="tt-card" role="dialog" aria-modal="true" aria-label="${title}">${PIN_ART}<h2>${title}</h2><p>${text}</p>${extra}<button class="tt-big" data-y>${yes}</button><button class="tt-link" data-n>${S.role === "driver" ? "अभी नहीं / Not now" : "Choose my place instead"}</button></div>`;
+      ask.hidden = false;
+      let perm = null;
+      const end = (v) => { ask.hidden = true; ask.innerHTML = ""; document.removeEventListener("visibilitychange", look2); if (perm) perm.onchange = null; res(v); };
+      const look2 = async () => { if (!document.hidden && extra && (await geoState()) === "granted") end(true); };
+      document.addEventListener("visibilitychange", look2);
+      if (extra && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then((p) => { perm = p; p.onchange = look2; }).catch(() => {});
+      ask.querySelector("[data-y]").onclick = () => end(true); ask.querySelector("[data-n]").onclick = () => end(false); ask.querySelector("[data-y]").focus();
+    });
+    const OTHER = !IOS && APP ? '<p class="tt-note">No Location in that list? Open Chrome, then Settings, Site settings, Location, and allow this app there.</p>' : "";
+    async function allowed() {
+      if (S.demo || !navigator.geolocation) return true;
+      const s = await geoState();
+      if (s === "granted" || kept.get("geo-asked", 0)) return true;
+      if (s === "denied") return true;
+      const y = await card(S.role === "driver" ? "सवारी आपको देख सके / Let students see you" : "Find the nearest tuk-tuk", S.role === "driver" ? "ड्यूटी के समय ही आपकी जगह दिखती है। Your place is shown only while you are on duty." : "The app needs to know where you stand, only while you use the map. Your phone asks next: tap Allow.", S.role === "driver" ? "ठीक है / Continue" : "Use my location");
+      if (y) kept.set("geo-asked", 1);
+      return y;
+    }
+    // Called when the phone said no. True means: try again.
+    async function blocked() {
+      const s = await geoState();
+      if (s && s !== "denied") return card("Switch on Location", "Location is off on this phone. Swipe down from the top of the screen, tap Location, then come back.", "Try again", " ");
+      return card("Location is off for this app", "You said no to it once, so the phone will not ask again. Allow it here:", "I have allowed it", `<ol>${STEPS.map((t) => `<li>${t}</li>`).join("")}</ol>${OTHER}`);
+    }
+    async function locate() {
+      if (!(await allowed())) throw new Error("");
+      for (let i = 0; ; i++) {
+        try { return await fix(); } catch (e) { if (!e.no || i > 2) throw e; if (!(await blocked())) throw new Error(""); }
+      }
+    }
+    const GEO_MSG = { 1: "Location is still off. Choose your place instead.", 2: "Your phone could not find its location. Choose your place instead.", 3: "Finding your location took too long. Choose your place instead." };
+    function fix() {
       return new Promise((res, rej) => {
         if (!navigator.geolocation) { rej(new Error("This browser cannot give a location. Choose your place instead.")); return; }
         // Ask the network (quick, rough) and GPS (slow indoors, exact) together. A good fix is used at once; after 4 s a fair one will do.
@@ -301,7 +346,7 @@
         };
         const t1 = setTimeout(() => { if (best && best.coords.accuracy <= 150) settle(); }, 4000), t2 = setTimeout(() => settle(new Error(GEO_MSG[3])), 12000), from = Date.now();
         const got = (p) => { if (over) return; if (!best || p.coords.accuracy <= best.coords.accuracy) best = p; const a = best.coords.accuracy; if (a <= 50 || (a <= 150 && Date.now() - from > 4000)) settle(); };
-        const fail = (e) => { if (e.code === 1) { best = null; settle(new Error(GEO_MSG[1])); } };
+        const fail = (e) => { if (e.code === 1) { best = null; settle(Object.assign(new Error(GEO_MSG[1]), { no: true })); } };
         watch = navigator.geolocation.watchPosition(got, fail, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
         if (over) navigator.geolocation.clearWatch(watch);
         else navigator.geolocation.getCurrentPosition(got, fail, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
@@ -416,7 +461,7 @@
         else {
           // A rough first position, so the driver shows up before GPS has found the sky.
           navigator.geolocation.getCurrentPosition((p) => { if (S.duty && !S.demo && !S.fix && p.coords.accuracy <= 150) onFix(p.coords.latitude, p.coords.longitude, null, null, p.coords.accuracy); }, () => {}, { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 });
-          watchId = navigator.geolocation.watchPosition((p) => onFix(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.heading, p.coords.accuracy), (e) => { S.gpsMsg = e.code === 1 ? "लोकेशन बंद है, चालू करें / Location is blocked: allow it in the browser" : "GPS खोज रहे हैं… / Looking for GPS…"; paint(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+          watchId = navigator.geolocation.watchPosition((p) => onFix(p.coords.latitude, p.coords.longitude, p.coords.speed, p.coords.heading, p.coords.accuracy), (e) => { if (e.code === 1 && !S.asking) { S.asking = true; blocked().then((y) => { S.asking = false; if (!S.duty) return; duty(false); if (y) duty(true); }); } S.gpsMsg = e.code === 1 ? "लोकेशन बंद है / Location is off" : "GPS खोज रहे हैं… / Looking for GPS…"; paint(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
         }
         keepAwake(true);
       } else {
@@ -481,20 +526,20 @@
       const b = e.target.closest("[data-a],[data-s]");
       if (!b) return;
       if (b.dataset.s) { S.seats = b.dataset.s; kept.set("seats", S.seats); for (const o of inner.querySelectorAll("[data-s]")) o.setAttribute("aria-pressed", o === b); ping(true); buzz(40); return; }
-      ({ wait: () => waitHere(b), move: () => pick("from"), cancel: () => endWait(), on: () => duty(true), off: () => duty(false), demo: () => demo(!S.demo), role: () => { location.hash = S.role === "student" ? "#driver" : "#student"; }, locate: () => locate().then((p) => map.focus({ ...p, dist: 1100 })).catch((x) => toast(x.message)) })[b.dataset.a]();
+      ({ wait: () => waitHere(b), move: () => pick("from"), cancel: () => endWait(), on: () => allowed().then((y) => { if (y) duty(true); }), off: () => duty(false), demo: () => demo(!S.demo), role: () => { location.hash = S.role === "student" ? "#driver" : "#student"; }, locate: () => locate().then((p) => map.focus({ ...p, dist: 1100 })).catch((x) => toast(x.message)) })[b.dataset.a]();
     });
     $(".tt-grab").onclick = () => { sheet.classList.toggle("peek"); layout(); };
     $(".tt-pills").onclick = (e) => {
       const f = e.target.dataset.f;
       if (!f) return;
       S.filter = f; paint();
-      if (f === "near" && !ref()) locate().catch((x) => { S.filter = "all"; paint(); toast(x.message); });
+      if (f === "near" && !ref()) locate().catch((x) => { S.filter = "all"; paint(); if (x.message) toast(x.message); else pick("from"); });
     };
     $(".tt-aim").onclick = () => {
       const p = S.role === "driver" ? S.fix : S.wait;
       if (p) map.focus({ x: p.x, z: p.z, dist: 900 });
       else if (S.role === "driver") toast("पहले ड्यूटी चालू करें / Go on duty first");
-      else locate().then((q) => map.focus({ ...q, dist: 1100 })).catch((x) => toast(x.message));
+      else locate().then((q) => map.focus({ ...q, dist: 1100 })).catch((x) => { if (x.message) toast(x.message); else pick("from"); });
     };
     if (onClose) root.querySelector(".tt-bar .tt-x").onclick = () => close();
 
