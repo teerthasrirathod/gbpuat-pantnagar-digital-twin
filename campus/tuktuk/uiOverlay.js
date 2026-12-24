@@ -397,8 +397,8 @@
       const f = S.fix, now = Date.now(), l = lastSent;
       if (now - f.t > 60e3) return;
       if (now - f.t > 8e3) f.speed = 0; // many phones report nothing at all while standing still
-      if (!force && l) { const age = now - l.t; if (age < 4900 || (age < 11900 && Math.hypot(f.x - l.x, f.z - l.z) < 8)) return; }
-      lastSent = { t: now, x: f.x, z: f.z };
+      if (!force && l) { const age = now - l.t; if (age < 4900 || (age < 11900 && Math.hypot(f.x - l.x, f.z - l.z) < 8 && !(l.v > 1.5 && f.speed < 0.8))) return; }
+      lastSent = { t: now, x: f.x, z: f.z, v: f.speed };
       sync.send(sync.CH_TUK, "ping", { id: carId, tag: S.tag, name: S.name, lat: +f.lat.toFixed(6), lng: +f.lng.toFixed(6), heading: f.heading == null ? null : Math.round(f.heading), speed: +f.speed.toFixed(1), seats: S.seats, to: S.to, ts: now, sim: S.demo }, S.demo);
     }
     function duty(on) {
