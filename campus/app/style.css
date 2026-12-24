@@ -234,3 +234,5 @@ h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 26px; } .head { min-he
 .phone .sky, .phone .head { margin-top: 0; } .phone .head { border-radius: 0 0 30px 30px; } .phone .head.slim { border-radius: 0 0 24px 24px; }
 @media (prefers-reduced-motion: reduce) { .cloud { animation: none; } }
 .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); } .faces button { min-width: 0; padding: 8px; } .person a { text-decoration: none; }
+/* The themes: a small heading and two lines, in the size of the date */
+.sky { height: 306px; } .sky .teaser { bottom: 34px; display: grid; justify-items: start; gap: 0; } .teaser span, .teaser a { font-size: 16px; line-height: 1.25; text-shadow: 0 1px 8px #1a0b0a; } .teaser span { color: #ffd9a0; font-weight: 700; } .teaser a { padding: 3px 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-weight: 600; }
