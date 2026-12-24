@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "people.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -276,4 +276,15 @@ test("exam calendar: right hours in India and an alarm the evening before", () =
   const c = A.examCalendar([["TME322", "Machines, Kinematics", "2026-12-29", 1], ["X1", "Late", "2027-01-02", 2]], Date.UTC(2026, 11, 23));
   assert.ok(c.includes("DTSTART:20261229T033000Z") && c.includes("DTEND:20261229T063000Z") && c.includes("DTSTART:20270102T083000Z"));
   assert.ok(c.includes("TRIGGER;VALUE=DATE-TIME:20261228T140000Z") && c.includes("SUMMARY:Exam: Machines\\, Kinematics")); assert.equal(c.split("BEGIN:VEVENT").length, 3);
+});
+
+test("demo offers: every one has a photo with its licence, a team with a page, and what they need", () => {
+  const kinds = new Set();
+  for (const [id, d] of Object.entries(A.DEMO_SERVICES)) {
+    kinds.add(d.kind); assert.ok(id.startsWith("demo-") && d.title && d.price && d.what && d.needs.length > 1, id);
+    assert.ok(fs.existsSync(new URL(`../campus/app/demo-${d.pic}.webp`, import.meta.url)), d.pic);
+    const [who, page, [, terms]] = A.DEMO_PHOTOS[d.pic]; assert.ok(who); assert.match(page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); assert.match(terms, /^https:\/\/creativecommons\.org\/licenses\/by/);
+    for (const k of d.team) { const p = A.DEMO_PEOPLE[k]; assert.ok(p && p.line && p.skills.length && p.good.length && p.did.length && A.DEMO_PHOTOS[p.pic], k); }
+  }
+  assert.equal(kinds.size, 3);
 });
