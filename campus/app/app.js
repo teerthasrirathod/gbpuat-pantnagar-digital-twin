@@ -20,7 +20,7 @@
   const toast = (s) => { const t = document.getElementById("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500); };
   const save = (list, r) => { const ok = db.put(list, r); toast(ok ? "Saved on this phone" : "Could not save. This browser is blocking storage or it is full."); return ok; };
   // The colour and icon of each section. `page` opens every screen with them.
-  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], hostels: ["o", "house"], old: ["r", "cube"], next: ["g", "tree"], colleges: ["g", "board"], person: ["k", "user"], feedback: ["p", "ask"], dashboard: ["k", "exam"], circles: ["t", "group"], survey: ["y", "exam"], surveys: ["y", "exam"],people: ["t", "group"], talk: ["b", "ask"], photos: ["r", "leaf"], videos: ["r", "leaf"], club: ["r", "leaf"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
+  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], wanted: ["m", "ask"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], campus: ["k", "cube"], hostels: ["o", "house"], old: ["r", "cube"], next: ["g", "tree"], colleges: ["g", "board"], person: ["k", "user"], feedback: ["p", "ask"], dashboard: ["k", "exam"], circles: ["t", "group"], survey: ["y", "exam"], surveys: ["y", "exam"],people: ["t", "group"], talk: ["b", "ask"], photos: ["r", "leaf"], videos: ["r", "leaf"], club: ["r", "leaf"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
   const sec = (k) => SEC[k] || ["k", "more"];
   let where = ["home", ""];
   const page = (title, html, back = "#home") => { const [c, ic] = sec(where[0]), main = !where[1] && back === "#home"; app.innerHTML = `<header class="head t-${c}${main ? "" : " slim"}">${back ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1>${icon(ic)}<i class="band b-${A.bandOf(where[0])}"></i></header>${html}`; };
@@ -116,15 +116,15 @@
       ${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
       ${me && me.year === "Driver" ? '<a class="btn main" href="#driver">ड्यूटी चालू करें / Go on duty</a>' : ""}<div data-survey></div><div data-talk></div><div data-people></div><div data-push></div>
       <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${web ? appIcon("tuk", "Tuk-tuk", TUK) : appIcon("learn", "Study")}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("hostels", "Hostels")}${appIcon("colleges", "Colleges")}${appIcon("help", "Help")}</nav>
-      <div class="two" style="margin-top:18px"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#market" style="min-height:58px">Buy something</a></div>
-      <div data-put></div><div data-fresh></div>
+      <div class="two" style="margin-top:18px"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#market" style="min-height:58px">Buy something</a></div><a class="btn" href="#wanted/new" style="width:100%;margin-top:10px">Get something made</a>
+      <div data-wants></div><div data-put></div><div data-fresh></div>
       ${oldCard()}
       <a class="film" href="#campus"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
       <div data-count></div>
       <div class="acts"><button class="btn" data-invite>Invite friends</button>${A.cloud.session ? '<a class="btn" href="#feedback">Feedback</a>' : ""}<a class="btn" href="#more">Everything else</a></div>
       <p class="foot">Made by students. Not an official university service. The photo is <a href="${A.PHOTO[mood === "day" ? "day" : "dawn"]}" target="_blank" rel="noopener">${mood === "day" ? "the trail to Panchachuli" : "sunrise on Panchachuli"}, Darma valley</a>, by ${A.PHOTO.by} (${A.PHOTO.lic}, cropped and recoloured). <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`;
     A.shutters(); setTimeout(() => { if (location.hash === "#home" || !location.hash) A.whatsNew(); }, 1400);
-    A.surveyCard($("[data-survey]")); A.homeGroups($("[data-people]")); A.talkCard($("[data-talk]")); A.countLine($("[data-count]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
+    A.surveyCard($("[data-survey]")); A.homeGroups($("[data-people]")); A.talkCard($("[data-talk]")); A.countLine($("[data-count]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); A.wantRows($("[data-wants]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
   };
   // One box that looks through screens, official links, phone numbers, courses and the market.
   S.find = (_, query) => {
@@ -215,7 +215,7 @@
   const offerCard = (o, href, full) => `<${full ? "div" : `a href="${href}"`} class="offer ${o.kind}${o.open ? "" : " off"}${full ? " full" : ""}"><div class="pic2">${o.photo ? `<img src="${o.photo}" alt="">` : icon(o.kind)}</div><b>${esc(o.title)}</b><strong>${o.open ? A.priceText(o) : A.OFFER[o.kind][2]}</strong><small>${full ? A.OFFER[o.kind][0] + " · " : ""}${esc(o.by)}</small></${full ? "div" : "a"}>`;
   const kindBar = (on, any) => `<div class="kinds" role="group" aria-label="Kind of offer">${Object.entries(A.OFFER).map(([k, v]) => `<button type="button" class="${k}" data-kind="${k}"${any && !on ? "" : ` aria-pressed="${on === k}"`}>${icon(k)}<b>${v[0]}</b><small>${v[1]}</small></button>`).join("")}</div>`;
   // A search that finds nothing is often a seller. Lead to selling, with the words already filled in. (Ask is kept on this phone only.)
-  A.sellInstead = (q, title = "Nobody is selling this yet") => { const t = A.sellTitle(q); return `<div class="card"><b>${title}</b><p>Do you have it, or can you do it? Everyone on campus will see it.</p><a class="btn main" href="#market/new?t=${encodeURIComponent(t)}">Sell “${esc(A.text(t, 40))}”</a></div>`; };
+  A.sellInstead = (q, title = "Nobody is selling this yet") => { const t = A.sellTitle(q); return `<div class="card"><b>${title}</b><p>Do you have it, or can you do it? Everyone on campus will see it.</p><a class="btn main" href="#market/new?t=${encodeURIComponent(t)}">Sell “${esc(A.text(t, 40))}”</a>${A.cloud.on ? `<p>Or do you need it?</p><a class="btn" href="#wanted/new?t=${encodeURIComponent(A.wantTitle(q))}">Ask for it</a>` : ""}</div>`; };
   const showFits = async (ask) => {
     const box = $("[data-fits]"); if (!box) return;
     const run = (box.run = (box.run || 0) + 1); let l = [];
@@ -783,6 +783,7 @@
   A.peopleScreens({ S, app, $, page, esc, ul, icon, toast, onForm });
   A.surveyScreens({ S, app, $, page, esc, ul, icon, toast, onForm });
   A.watchScreens({ S, app, page, esc, icon });
+  A.wantedScreens({ S, app, $, page, esc, ul, icon, shrink, share, toast, onForm, removeBtn });
   A.talkScreens({ S, app, $, page, esc, icon, share, toast, onForm });
   A.cloudScreens({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local: () => db.all("offers"), inapp: INAPP && !installed(), chrome: () => inChrome(), go: () => go(), more: () => `<h2>More</h2>${ul([["#news", "Notices", "News for everybody"], ["#more", "Everything else", "Certificates, library, tools to try"], ["#about", "What is real", "What works, and who makes this"], ["#backup", "Backup", "Save or move your lists"]].map(([h, t, x]) => link(h, t, x)).join(""))}<button class="btn" data-install hidden>Install the app</button>` });
   // Apple gives web pages no install button, so this shows the exact taps for the browser in use. From version 26,
@@ -840,7 +841,7 @@
   // --- The bar at the bottom ------------------------------------------------------------------------------------
   const dock = document.getElementById("dock"), DOCK = [["home", "home", "Home"], ["learn", "study", "Study"], ["videos", "compass", "Explore"], ["market", "market", "Market"], ["me", "user", "You"]];
   dock.innerHTML = DOCK.map(([k, i, t]) => `<a href="#${k}" data-d="${k}"${k === "videos" ? ' class="mid"' : ""}>${glyph(i)}${t}${k === "market" ? '<span class="count" data-unread hidden></span>' : ""}</a>`).join("");
-  const TAB = { home: "home", learn: "learn", exams: "learn", market: "market", chats: "market", me: "me", more: "me", about: "me", backup: "me", find: "home", videos: "videos", reels: "videos", photos: "videos", talk: "videos", club: "videos" };
+  const TAB = { home: "home", learn: "learn", exams: "learn", market: "market", wanted: "market", chats: "market", me: "me", more: "me", about: "me", backup: "me", find: "home", videos: "videos", reels: "videos", photos: "videos", talk: "videos", club: "videos" };
   const showDock = (on) => {
     dock.hidden = !on; document.body.classList.toggle("docked", on);
     for (const a of dock.children) if (a.dataset.d === TAB[where[0]]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

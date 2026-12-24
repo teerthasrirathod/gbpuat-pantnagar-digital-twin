@@ -12,6 +12,8 @@
     ["Old Kumaon", "The designs in this app and where they come from", "#old", "old", "kumaon culture museum aipan likhai dann carpet carving vasudhara lakhudiyar ऐपण कुमाऊं संस्कृति"],
     ["Coming next: Pantnagar", "The next look of this app", "#next", "old", "next theme coming pantnagar look design"],
     ["Sell something", "A thing, a skill or a service", "#market/new", "market", "sell selling seller post offer lend rent teach service skill product marketplace bechna becho बेचना बेचो ammali ammu అమ్మాలి అమ్మడం"],
+    ["Get something made", "Say what you want, people send offers", "#wanted/new", "market", "want wanted need make made build prototype prototyping custom order design print hire freelancer request banwana बनवाना చేయించు"],
+    ["What people need", "Send an offer and earn", "#wanted", "market", "wanted bid bids bidding offer work job gig earn money freelance requests kaam काम పని"],
     ["Messages", "About market offers", "#chats", "market", "chat inbox message reply"],
     ["Fees and receipts", "Pay on the university site", "#fees", "fees", "fee pay payment receipt फीस rasid hostel mess money"],
     ["No dues", "Demo of applying once", "#dues", "dues", "clearance no dues नो ड्यूज़ pgs-13 leaving"],

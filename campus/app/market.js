@@ -4,6 +4,8 @@
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {});
   A.OFFER = { skill: ["Skill", "I teach you or join you", "Not free now"], product: ["Product", "You buy or borrow it", "Sold"], service: ["Service", "I do the job for you", "Not taking work"] };
+  A.WANT = ["Wanted", "Somebody needs this", "Closed"];   // the fourth kind, `want`, has its own screens (wanted.js)
+  A.kindOf = (k) => (k === "want" ? A.WANT : A.OFFER[k]);
   // The same three kinds, said to the person who is selling.
   A.SELL = { product: ["A thing", "Sell or lend it"], service: ["A service", "I do the job"], skill: ["A skill", "I teach it"] };
   // "i want to sell my old cycle" -> "old cycle"
@@ -11,7 +13,7 @@
   A.UNITS = { all: "", hour: "an hour", each: "each", gram: "a gram", day: "a day" };
   A.cleanOffer = (r, base) => (A.text(r.title, 80) && A.text(r.by, 60) ? { ...base, kind: A.OFFER[r.kind] ? r.kind : "skill", title: A.text(r.title, 80), by: A.text(r.by, 60), place: A.text(r.place, 60), price: r.price == null || r.price === "" ? null : A.num(r.price, 0, 1e6), unit: r.unit in A.UNITS ? r.unit : "all", open: r.open !== false,
     photo: typeof r.photo === "string" && r.photo.length < 250000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.photo) ? r.photo : "" } : null);
-  A.priceText = (o) => (o.price == null ? "Price in chat" : o.price === 0 ? "Free" : `₹${o.price.toLocaleString("en-IN")}${A.UNITS[o.unit] ? " " + A.UNITS[o.unit] : ""}`);
+  A.priceText = (o) => (o.kind === "want" ? (o.price ? `Up to ₹${o.price.toLocaleString("en-IN")}` : "Name your price") : o.price == null ? "Price in chat" : o.price === 0 ? "Free" : `₹${o.price.toLocaleString("en-IN")}${A.UNITS[o.unit] ? " " + A.UNITS[o.unit] : ""}`);
   A.hasPhone = (s) => /(?:\+?91[\s-]?)?(?<!\d)[6-9](?:[\s-]?\d){9}(?!\d)/.test(s);
   A.findOffers = (list, kind, q) => { const w = String(q).toLowerCase().split(/\s+/).filter(Boolean); return list.filter((o) => (!kind || o.kind === kind) && w.every((x) => `${o.title} ${o.note} ${o.place} ${o.by}`.toLowerCase().includes(x))).sort((a, b) => b.open - a.open || b.at - a.at); };
   // Open offers that could answer an ask: they share a meaningful word with it. A word in the title counts double.

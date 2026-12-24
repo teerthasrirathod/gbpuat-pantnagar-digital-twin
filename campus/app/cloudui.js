@@ -149,8 +149,8 @@
     S.market = () => {
       if (!live()) { old.market(); return; }
       const st = S.market.st2 || (S.market.st2 = { kind: "", q: "" }), mine = local().filter((o) => o.open);
-      page("Campus market", `<div class="two"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#chats" style="min-height:58px">Messages<span class="count" data-n hidden></span></a></div>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list aria-live="polite"><p class="dim">Loading…</p></div>${mine.length ? `<h2>Only on this phone</h2><p class="dim">From before sign-in. Nobody else sees these yet.</p>${ul(mine.map((o) => `<li><a href="#market/new?l=${o.id}"><span><b>${esc(o.title)}</b><small>${A.priceText(o)}</small></span><span class="tag g">Post it</span></a></li>`).join(""))}` : ""}${A.demoOffers(st.kind)}`);
-      let run = 0, all = [];
+      page("Campus market", `${A.marketTabs("market")}<div class="two"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#chats" style="min-height:58px">Messages<span class="count" data-n hidden></span></a></div>${kindBar(st.kind, true)}<input type="search" data-q placeholder="Search" aria-label="Search offers" value="${esc(st.q)}" autocomplete="off"><div data-list aria-live="polite"><p class="dim">Loading…</p></div>${mine.length ? `<h2>Only on this phone</h2><p class="dim">From before sign-in. Nobody else sees these yet.</p>${ul(mine.map((o) => `<li><a href="#market/new?l=${o.id}"><span><b>${esc(o.title)}</b><small>${A.priceText(o)}</small></span><span class="tag g">Post it</span></a></li>`).join(""))}` : ""}${A.demoOffers(st.kind)}`);
+      A.bindMarketTabs(); let run = 0, all = [];
       const draw = async (more) => {
         const n = ++run, box = $("[data-list]");
         try {
@@ -199,6 +199,7 @@
       const at = here(); page("Offer", '<div data-box><p class="dim">Loading…</p></div>', "#market");
       let o; try { o = await C.offer(id); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["market/id"](id)); return; }
       if (here() !== at) return;
+      if (o && o.kind === "want") { location.replace("#wanted/" + o.id); return; }
       if (!o) { page("Offer", '<p>This offer is no longer there.</p><a class="btn main" href="#market">See the market</a>', "#market"); return; }
       page(A.OFFER[o.kind][0], `${card(o, true)}${o.note ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(o.note)}</p>` : ""}${o.place ? `<p><b>Meet at:</b> ${esc(o.place)}</p>` : ""}
         ${o.mine ? `${o.hidden ? '<div class="note"><b>Hidden.</b> ' + (o.held ? "We look at some offers before others see them. This one is waiting." : "Several people reported this offer. Only you see it now.") + "</div>" : ""}<a class="btn main" href="#chats">Messages</a><div class="acts"><button class="btn" data-open>${o.open ? A.OFFER[o.kind][2] : "Offer it again"}</button><a class="btn" href="#market/new?e=${o.id}">Change</a><button class="btn stop" data-del>Delete</button></div>` : `<a class="btn main" href="#chats/${o.id}.${C.uid()}">${o.kind === "product" ? "Buy this" : "I want this"}</a><p class="dim">Opens a private message to ${esc(o.by.split(" ")[0])}.</p>`}
@@ -284,26 +285,26 @@
     S.chats = async () => {
       if (!live()) { location.hash = "#market"; return; }
       const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#market");
-      const draw = async (first) => { try { const t = await C.talks(); if (here() !== at) return; $("[data-box]").innerHTML = t.length ? ul(t.map((x) => `<li><a href="#chats/${x.key}"><span class="mid"><b>${esc(x.who || "Someone")}</b><small>${esc(x.title)}</small><small class="one">${x.mineLast ? "You: " : ""}${esc(x.last)}</small></span>${x.unread ? `<span class="count">${x.unread}</span>` : `<span class="tag">${when(x.at)}</span>`}</a></li>`).join("")) : "<p>No messages yet. When someone asks about your offer, it comes here.</p>"; } catch (e) { if (first && here() === at) failed($("[data-box]"), e, () => draw(true)); } };
+      const draw = async (first) => { try { const t = await C.talks(); if (here() !== at) return; $("[data-box]").innerHTML = t.length ? ul(t.map((x) => `<li><a href="#chats/${x.key}"><span class="mid"><b>${esc(x.who || "Someone")}</b><small>${esc(x.title)}</small><small class="one">${x.mineLast ? "You: " : ""}${esc(x.last)}</small></span>${x.unread ? `<span class="count">${x.unread}</span>` : `<span class="tag">${when(x.at)}</span>`}</a></li>`).join("")) : "<p>No messages yet. When someone writes to you about the market, it comes here.</p>"; } catch (e) { if (first && here() === at) failed($("[data-box]"), e, () => draw(true)); } };
       await draw(true); if (here() === at && !timer) timer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 15000);
     };
     S["chats/id"] = async (key) => {
       const [oid, buyer] = String(key).split(".");
       if (!live() || !C.isId(oid) || !C.isId(buyer)) { location.hash = "#market"; return; }
       const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#chats");
-      let o, list; try { [o, list] = await Promise.all([C.offer(oid), C.talk(oid, buyer)]); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["chats/id"](key)); return; }
+      let o, list; try { [o, list] = await Promise.all([C.offer(oid), C.chat(oid, buyer)]); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["chats/id"](key)); return; }
       if (here() !== at) return;
       if (!o && !list.length) { page("Messages", "<p>This offer is no longer there.</p>", "#chats"); return; }
       const me = C.uid(), who = buyer === me ? (o ? o.by : "Seller") : (list[0] || {}).buyer_name || "Buyer";
-      page(who, `${o ? `<a class="about" href="#market/${o.id}"><b>${esc(o.title)}</b><span>${o.open ? A.priceText(o) : A.OFFER[o.kind][2]}</span></a>` : ""}<div class="talk" data-talk aria-live="polite"></div>${o ? `<form class="say"><textarea name="text" rows="1" maxlength="500" required aria-label="Message" placeholder="Message"></textarea><button class="btn main" aria-label="Send">Send</button></form><p class="err" role="alert"></p>` : ""}<p class="dim">Only the two of you see this. Do not send money, passwords or OTPs in advance.</p>`, "#chats");
+      page(who, `${o ? `<a class="about" href="#${o.kind === "want" ? "wanted" : "market"}/${o.id}"><b>${esc(o.title)}</b><span>${o.open ? A.priceText(o) : A.kindOf(o.kind)[2]}</span></a>` : ""}<div class="talk" data-talk aria-live="polite"></div>${o ? `<form class="say"><textarea name="text" rows="1" maxlength="500" required aria-label="Message" placeholder="Message"></textarea><button class="btn main" aria-label="Send">Send</button></form><p class="err" role="alert"></p>` : ""}<p class="dim">Only the two of you see this. Do not send money, passwords or OTPs in advance.</p>`, "#chats");
       let last = -1;
-      const show = (l) => { const id = l.length ? l[l.length - 1].id : 0; if (id === last) return; last = id; $("[data-talk]").innerHTML = l.map((m) => `<div class="b${m.sender === me ? " me" : ""}">${esc(m.body)}<small>${when(m.created_at)}</small></div>`).join("") || '<p class="dim">Say what you want, and when you can meet.</p>'; scrollTo(0, document.body.scrollHeight); if (l.some((m) => !m.read && m.sender !== me)) C.seen(oid, buyer).catch(() => {}); };
+      const show = (l) => { const id = l.length ? l[l.length - 1].id : 0; if (id === last) return; last = id; $("[data-talk]").innerHTML = l.map((m) => `<div class="b${m.sender === me ? " me" : ""}">${esc(m.body)}<small>${when(m.created_at)}</small></div>`).join("") || '<p class="dim">Write the first message.</p>'; scrollTo(0, document.body.scrollHeight); if (l.some((m) => !m.read && m.sender !== me)) C.seen(oid, buyer).catch(() => {}); };
       show(list);
-      const pull = async () => { try { const l = await C.talk(oid, buyer); if (here() === at) show(l); } catch { /* next time */ } };
+      const pull = async () => { try { const l = await C.chat(oid, buyer); if (here() === at) show(l); } catch { /* next time */ } };
       if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") pull(); }, 5000);
       const f = $("form"); if (!f) return;
       // The first message is ready to send; the buyer can change it.
-      if (!list.length && buyer === me) f.elements.text.value = `Hi ${who.split(" ")[0]}, I want this. ${o.kind === "product" ? "Is it still available?" : "When are you free?"}`;
+      if (!list.length && buyer === me) f.elements.text.value = o.kind === "want" ? `Hi ${who.split(" ")[0]}, I may be able to do this. ` : `Hi ${who.split(" ")[0]}, I want this. ${o.kind === "product" ? "Is it still available?" : "When are you free?"}`;
       onForm((v) => { const text = A.text(v.text, 500); if (!text) return ""; const b = $("form .main"); b.disabled = true; C.send(oid, buyer, text).then(() => { f.reset(); $(".err").textContent = ""; return pull(); }).catch((e) => { $(".err").textContent = C.say(e); }).finally(() => { b.disabled = false; }); return ""; });
     };
   };

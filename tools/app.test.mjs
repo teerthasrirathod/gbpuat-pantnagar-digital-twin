@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -313,4 +313,18 @@ test("videos, reels and clubs: every address is well formed and listed once", ()
   for (const v of A.WATCH) { assert.equal(v.length, 6); assert.match(v[3], /^20\d\d(-\d\d)?$/); assert.match(v[4], /^\d+(:\d\d| min)$/); }
   for (const [u, n, s] of A.CLUBS) { assert.match(u, /^[a-z0-9_.]{3,30}$/); assert.ok(n && s); }
   const now = new Date(2026, 11, 24); assert.equal(A.since("2026-05", now), "7 months ago"); assert.equal(A.since("2022", now), "4 years ago"); assert.equal(A.since("2026-12", now), "This month"); assert.equal(A.since("2025-11", now), "1 year ago");
+});
+
+test("wanted: what is typed becomes an offer, and prices read well", () => {
+  assert.equal(A.wantTitle("i want a shoe prototype"), "shoe prototype"); assert.equal(A.wantTitle("need"), "need");
+  assert.ok(A.readBid({ price: "", days: "3" }).error); assert.ok(A.readBid({ price: "-1", days: "3" }).error); assert.ok(A.readBid({ price: "10", days: "0" }).error); assert.ok(A.readBid({ price: "10", days: "2.5" }).error);
+  const { bid } = A.readBid({ price: "800.5", days: "5", note: " In TPU " }); assert.equal(bid.price, 800.5); assert.equal(bid.days, 5); assert.equal(bid.note, "In TPU");
+  assert.equal(A.bidText({ price: "1200", days: 1 }), "₹1,200, in 1 day"); assert.equal(A.bidText({ price: 0, days: 3 }), "Free, in 3 days");
+  assert.equal(A.priceText({ kind: "want", price: 1500 }), "Up to ₹1,500"); assert.equal(A.priceText({ kind: "want", price: null }), "Name your price"); assert.equal(A.priceText({ kind: "product", price: null }), "Price in chat");
+  assert.equal(A.find(A.SCREENS, "prototype")[0].h, "#wanted/new"); assert.equal(A.find(A.SCREENS, "bid")[0].h, "#wanted"); assert.equal(A.offersN(1), "1 offer");
+});
+
+test("no function of the shared data is defined twice", () => {
+  const names = [...fs.readFileSync(path.join(root, "campus/app/cloud.js"), "utf8").matchAll(/\bC\.(\w+) = (?:async )?\(/g)].map((m) => m[1]);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });

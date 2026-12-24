@@ -93,16 +93,16 @@
 
   // --- Market ---
   const PAGE = 60;
-  const offer = (r) => ({ id: r.id, at: Date.parse(r.created_at), kind: A.OFFER[r.kind] ? r.kind : "skill", title: String(r.title), by: String(r.by_name || "Someone"), place: r.place || "", note: r.note || "", price: r.price == null ? null : +r.price, unit: r.unit in A.UNITS ? r.unit : "all", open: r.open, hidden: r.hidden, held: !!r.held, mine: r.owner === C.uid(), owner: r.owner, path: r.photo || "", photo: /^[0-9a-f-]{36}\/[0-9a-z-]+\.jpg$/.test(r.photo || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/offers/${r.photo}` : "" });
-  C.offers = async ({ kind = "", q = "", from = 0 } = {}) => {
+  const offer = (r) => ({ id: r.id, at: Date.parse(r.created_at), kind: A.kindOf(r.kind) ? r.kind : "skill", need_by: r.need_by ? String(r.need_by).slice(0, 10) : "", bids: r.bids || 0, title: String(r.title), by: String(r.by_name || "Someone"), place: r.place || "", note: r.note || "", price: r.price == null ? null : +r.price, unit: r.unit in A.UNITS ? r.unit : "all", open: r.open, hidden: r.hidden, held: !!r.held, mine: r.owner === C.uid(), owner: r.owner, path: r.photo || "", photo: /^[0-9a-f-]{36}\/[0-9a-z-]+\.jpg$/.test(r.photo || "") ? `${cfg.supabaseUrl}/storage/v1/object/public/offers/${r.photo}` : "" });
+  C.offers = async ({ kind = "", q = "", from = 0, mine = false } = {}) => {
     const p = new URLSearchParams({ select: "*", order: "open.desc,created_at.desc", limit: PAGE, offset: from }), w = q.replace(/[^\p{L}\p{N} -]/gu, " ").trim().split(/\s+/).filter(Boolean).slice(0, 5);
-    if (kind) p.set("kind", "eq." + kind);
+    p.set("kind", kind ? "eq." + kind : "neq.want"); if (mine) p.set("owner", "eq." + C.uid());
     if (w.length) p.set("and", "(" + w.map((x) => `or(title.ilike.*${x}*,note.ilike.*${x}*,by_name.ilike.*${x}*)`).join(",") + ")");
     const r = await call("/rest/v1/offers?" + p); return { list: r.map(offer), more: r.length === PAGE };
   };
   C.offer = async (id) => { const r = await call(`/rest/v1/offers?select=*&id=eq.${id}`); return r[0] ? offer(r[0]) : null; };
   C.putOffer = async (v, old, blob) => {
-    const body = { kind: v.kind, title: A.text(v.title, 80), note: A.text(v.note, 400), place: A.text(v.place, 60), price: v.price === "" || v.price == null ? null : A.num(v.price, 0, 1e6), unit: v.unit in A.UNITS ? v.unit : "all", photo: old ? old.path : "" };
+    const body = { kind: v.kind, title: A.text(v.title, 80), note: A.text(v.note, 400), place: A.text(v.place, 60), price: v.price === "" || v.price == null ? null : A.num(v.price, 0, 1e6), unit: v.unit in A.UNITS ? v.unit : "all", photo: old ? old.path : "", ...(v.kind === "want" ? { need_by: v.need_by || null } : {}) };
     if (blob) { body.photo = `${C.uid()}/${Date.now().toString(36)}-${b64(crypto.getRandomValues(new Uint8Array(6))).toLowerCase().replace(/[^0-9a-z]/g, "0")}.jpg`; await call("/storage/v1/object/offers/" + body.photo, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg", "Cache-Control": "max-age=31536000" } }); }
     const r = await call("/rest/v1/offers" + (old ? "?id=eq." + old.id : ""), { method: old ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body });
     if (blob && old && old.path) await call("/storage/v1/object/offers/" + old.path, { method: "DELETE" }).catch(() => {});
@@ -112,6 +112,13 @@
   C.dropOffer = async (o) => { await call("/rest/v1/offers?id=eq." + o.id, { method: "DELETE" }); if (o.path) await call("/storage/v1/object/offers/" + o.path, { method: "DELETE" }).catch(() => {}); };
   C.report = async (o, reason) => { try { await call("/rest/v1/reports", { method: "POST", body: { offer: o.id, reason: A.text(reason, 200) } }); } catch (e) { if (e.code !== "23505") throw e; } };
 
+  // --- Wanted: offers that people send to somebody who asked for something ---
+  C.bids = (want) => call(`/rest/v1/bids?select=*&want=eq.${want}&limit=200`);
+  C.myBids = () => call(`/rest/v1/bids?select=want&bidder=eq.${C.uid()}&limit=200`);
+  C.putBid = (want, b) => call("/rest/v1/rpc/make_bid", { method: "POST", body: { w: want, amount: b.price, in_days: b.days, words: b.note } });
+  C.pickBid = (want, who) => call("/rest/v1/rpc/pick_bid", { method: "POST", body: { w: want, who } });
+  C.dropBid = (want) => call(`/rest/v1/bids?want=eq.${want}&bidder=eq.${C.uid()}`, { method: "DELETE" });
+
   // --- Messages about an offer ---
   C.talks = async () => {
     const r = await call("/rest/v1/messages?" + new URLSearchParams({ select: "id,offer,buyer,seller,sender,buyer_name,body,read,created_at,offers(title,by_name,kind)", order: "id.desc", limit: 400 })), by = new Map(), me = C.uid();
@@ -119,7 +126,7 @@
     return [...by.values()];
   };
   C.unread = async () => (await call(`/rest/v1/messages?select=id&read=is.false&sender=neq.${C.uid()}&limit=100`)).length;
-  C.talk = (o, buyer) => call(`/rest/v1/messages?select=id,sender,body,created_at,read,buyer_name&offer=eq.${o}&buyer=eq.${buyer}&order=id.asc&limit=500`);
+  C.chat = (o, buyer) => call(`/rest/v1/messages?select=id,sender,body,created_at,read,buyer_name&offer=eq.${o}&buyer=eq.${buyer}&order=id.asc&limit=500`);
   C.send = (o, buyer, body) => call("/rest/v1/messages", { method: "POST", body: { offer: o, buyer, body: A.text(body, 500) } });
   C.seen = (o, buyer) => call(`/rest/v1/messages?offer=eq.${o}&buyer=eq.${buyer}&read=is.false&sender=neq.${C.uid()}`, { method: "PATCH", body: { read: true } });
 
@@ -133,7 +140,7 @@
   C.people = (id) => call("/rest/v1/rpc/space_people", { method: "POST", body: { s: id } });
   C.person = (id) => call("/rest/v1/rpc/person", { method: "POST", body: { who: id } }).then((r) => (r && r[0]) || null);
   C.deptPeople = (dept) => call("/rest/v1/rpc/department_people", { method: "POST", body: { dept } });
-  C.offersBy = async (id) => (await call(`/rest/v1/offers?select=*&owner=eq.${id}&open=is.true&order=created_at.desc&limit=20`)).map(offer);
+  C.offersBy = async (id) => (await call(`/rest/v1/offers?select=*&owner=eq.${id}&kind=neq.want&open=is.true&order=created_at.desc&limit=20`)).map(offer);
   C.count = () => call("/rest/v1/rpc/people_count", { method: "POST", body: {} });
   C.feedback = (mood, body) => call("/rest/v1/feedback", { method: "POST", body: { mood, body: A.text(body, 600) } });
   C.dashboard = () => call("/rest/v1/rpc/dashboard", { method: "POST", body: {} });
@@ -197,5 +204,5 @@
   C.dropNews = (id) => call("/rest/v1/notices?id=eq." + id, { method: "DELETE" });
 
   // What went wrong, in words a person can act on.
-  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "You are already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong phone, email or PIN."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /unfit words/.test(m) ? "Some of these words are not allowed here. Please change them." : /too many groups/.test(m) ? "You have started 5 groups today. Try again tomorrow." : /too many surveys/.test(m) ? "Only 5 surveys a day." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
+  C.say = (e) => { const m = String(e && e.message), k = e && e.code; if (k === "user_already_exists" || k === "email_exists" || /already registered/.test(m)) return "You are already registered. Log in instead."; if (k === "invalid_credentials" || /invalid login/i.test(m)) return "Wrong phone, email or PIN."; if (k === "weak_password") return "Choose a longer password."; if (k === "email_address_invalid") return "That email does not look right."; if (e && e.status === 429) return "Too many tries. Wait a few minutes."; return e && e.offline ? "No internet. Try again when you are connected." : /phone number/.test(m) ? "Take the phone number out. People can message you here." : /too many notices/.test(m) ? "Only 3 notices a day, so people do not switch them off." : /unfit words/.test(m) ? "Some of these words are not allowed here. Please change them." : /too many groups/.test(m) ? "You have started 5 groups today. Try again tomorrow." : /too many surveys/.test(m) ? "Only 5 surveys a day." : /too many offers/.test(m) ? "You have posted 15 offers today. Try again tomorrow." : /too many bids/.test(m) ? "You have sent 30 offers today. Try again tomorrow." : /want is closed/.test(m) ? "This is closed now." : /bid is gone/.test(m) ? "This offer was taken back." : /too many messages/.test(m) ? "Too many messages in one hour. Wait a little." : /offer is gone/.test(m) ? "This offer is no longer there." : /row-level security/.test(m) ? "You cannot post right now. Check your account." : m === "signed out" ? "Sign in again." : "That did not work. Try again."; };
 })();
