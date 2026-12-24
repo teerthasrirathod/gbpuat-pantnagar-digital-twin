@@ -243,3 +243,5 @@ h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 26px; } .head { min-he
 @media (prefers-reduced-motion: reduce) { .shoot { display: none; } }
 /* Demo offers: real photographs, with the word on them */
 .rows li > a > span.demo-tag, .rows li > .row > span.demo-tag { flex: none; } .offer .pic2 { position: relative; } .offer .pic2 .demo-tag { position: absolute; left: 9px; top: 9px; } .shot { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 26px; margin: 14px 0; } .credit { margin: 22px 0 0; font-size: 14px; color: var(--dim); } .credit a { color: inherit; }
+/* Nothing on the welcome screen may push the page sideways (its hills are wider than the phone). */
+html, body { overflow-x: clip; }
