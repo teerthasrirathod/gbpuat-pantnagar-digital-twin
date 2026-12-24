@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "people.js", "talk.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -306,4 +306,9 @@ test("talk: only Pantnagar with a place and a year, only known links, and no pla
   assert.equal(A.embed("https://youtu.be/dQw4w9WgXcQ?t=3"), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1"); assert.equal(A.embed("https://www.facebook.com/x/videos/1"), "");
   const b = new TextEncoder().encode("....xyz+29.0222+079.4908/ end"), n = b.length; assert.equal(A.blankPlace(b), 1); assert.equal(new TextDecoder().decode(b), "....xyz+00.0000+000.0000/ end"); assert.equal(b.length, n);
   assert.equal(A.ago(1000, 1000 + 3 * 36e5), "3 h"); assert.ok(A.WHATSNEW.items.length < 6);
+});
+
+test("videos and clubs: every address is well formed and listed once", () => {
+  assert.equal(new Set(A.WATCH.map((v) => v[0])).size, A.WATCH.length); for (const [id, t, by] of A.WATCH) { assert.match(id, /^[\w-]{11}$/); assert.ok(t && by); }
+  for (const [u, n, s] of A.CLUBS) { assert.match(u, /^[a-z0-9_.]{3,30}$/); assert.ok(n && s); }
 });
