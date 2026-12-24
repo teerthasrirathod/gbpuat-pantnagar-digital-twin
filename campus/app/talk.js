@@ -9,7 +9,7 @@
   // The same post inside our own page. Nothing is loaded from Instagram or YouTube until somebody taps it. Facebook opens outside.
   A.embed = (u) => { const i = /instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]{5,40})/i.exec(u), y = /(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{11})(?![\w-])/.exec(u); return i ? `https://www.instagram.com/${i[1].toLowerCase() === "p" ? "p" : "reel"}/${i[2]}/embed/` : y && /youtu/.test(u) ? `https://www.youtube-nocookie.com/embed/${y[1]}?playsinline=1` : ""; };
   // What was added, shown once in a window when the app is opened. A new `id` shows it again to everybody.
-  A.WHATSNEW = { id: "2026-12-talk", items: [["ask", "b", "Pantnagar talk", "Write, reply and like. Students, alumni and teachers in one place.", "#talk"], ["leaf", "r", "Photos and reels", "Only from Pantnagar. Old ones from your Instagram are welcome.", "#photos"], ["board", "g", "Colleges and departments", "Find your department and the people in it.", "#colleges"], ["user", "o", "Your own page", "Show what you are good at, or stay private.", "#me/profile"]] };
+  A.WHATSNEW = { id: "2026-12-talk", items: [["leaf", "r", "Explore", "Photos and reels, only from Pantnagar. Old ones from your Instagram are welcome.", "#photos"], ["ask", "b", "Discussions", "Write, reply and like. Students, alumni and teachers in one place.", "#talk"], ["board", "g", "Colleges and departments", "Find your department and the people in it.", "#colleges"], ["user", "o", "Your own page", "Show what you are good at, or stay private.", "#me/profile"]] };
   A.ago = (t, now = Date.now()) => { const s = (now - new Date(t)) / 1000; return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + " min" : s < 86400 ? Math.floor(s / 3600) + " h" : s < 6048e2 ? Math.floor(s / 86400) + " d" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(new Date(t).getFullYear() === new Date(now).getFullYear() ? {} : { year: "numeric" }) }); };
   // What a person typed -> what is sent, or the first thing wrong in words. `n`: how many files are chosen.
   A.readTalk = (v, n, year = new Date().getFullYear()) => {
@@ -100,12 +100,12 @@
     };
     const TABS = [["all", "Everyone"], ["alumni", "Alumni"], ["mine", "Mine"]];
     const EMPTY = { all: "Nobody has written yet. Say the first thing.", alumni: "No alumni have written yet. Do you know a senior? Invite them.", mine: "You have not posted yet." };
-    const two = (on) => `<nav class="tw-two" aria-label="Pantnagar talk"><a href="#talk"${on === "talk" ? ' aria-current="page"' : ""}>Discussions</a><a href="#photos"${on === "photos" ? ' aria-current="page"' : ""}>Photos and reels</a></nav>`;
+    const two = (on) => `<nav class="tw-two" aria-label="Explore"><a href="#photos"${on === "photos" ? ' aria-current="page"' : ""}>Photos and reels</a><a href="#talk"${on === "talk" ? ' aria-current="page"' : ""}>Discussions</a></nav>`;
     const ask = () => (C.profile.role === "alumni" ? "What do you remember about Pantnagar?" : "What is happening in Pantnagar?");
     S.talk = () => {
       if (!live()) { location.replace("#home"); return; }
       const at = here(), st = S.talk.st || (S.talk.st = { tab: "all" }); let list = [], run = 0;
-      page("Pantnagar talk", `${two("talk")}<a class="tw-new" href="#talk/new">${A.face(C.profile.name, "t", C.profile.icon)}<span>${ask()}</span></a><div data-look></div><div class="tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${st.tab === k}">${t}</button>`).join("")}</div><div data-box aria-live="polite"><p class="dim">Loading…</p></div>`);
+      page("Explore", `${two("talk")}<a class="tw-new" href="#talk/new">${A.face(C.profile.name, "t", C.profile.icon)}<span>${ask()}</span></a><div data-look></div><div class="tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${st.tab === k}">${t}</button>`).join("")}</div><div data-box aria-live="polite"><p class="dim">Loading…</p></div>`);
       const draw = async (fresh) => {
         const n = ++run, box = $("[data-box]"); if (fresh) list = [];
         try { const l = await C.talk(st.tab, list.length ? list[list.length - 1].created_at : null); if (n !== run || here() !== at) return; list = [...list, ...l.filter((x) => !list.some((y) => y.id === x.id))];
@@ -123,7 +123,7 @@
     const pull = async (fresh) => { if (fresh) { wall.list = []; wall.more = true; } if (!wall.more) return; const l = await C.talk("media", wall.list.length ? wall.list[wall.list.length - 1].created_at : null); wall.list = [...wall.list, ...l.filter((x) => !wall.list.some((y) => y.id === x.id))]; wall.more = l.length === 20; };
     S.photos = () => {
       if (!live()) { location.replace("#home"); return; }
-      const at = here(); page("Photos and reels", `${two("photos")}<a class="btn main" href="#talk/new?photo">Add a photo or reel</a><div data-look></div><div data-box><p class="dim">Loading…</p></div>`);
+      const at = here(); page("Explore", `${two("photos")}<a class="btn main" href="#talk/new?photo">Add a photo or reel</a><div data-look></div><div data-box><p class="dim">Loading…</p></div><h2>More of Pantnagar</h2><div class="acts"><a class="btn" href="#campus">Campus in 3D</a><a class="btn" href="#colleges">Colleges</a><a class="btn" href="#people">Find people</a></div>`);
       const draw = async (fresh) => { try { await pull(fresh); if (here() !== at) return; const box = $("[data-box]"); box.innerHTML = wall.list.length ? `<div class="tw-wall">${wall.list.map(tile).join("")}</div>${wall.more ? '<button class="btn" data-older style="width:100%">Older</button>' : ""}` : "<p>No photos or reels yet. Put up the first one: your hostel, your batch, a road you miss.</p>"; const o = box.querySelector("[data-older]"); if (o) o.onclick = () => { o.disabled = true; draw(false); }; } catch (e) { if (here() === at) failed($("[data-box]"), e, () => draw(true)); } };
       draw(true); look($("[data-look]"));
     };
@@ -153,7 +153,7 @@
     const look = async (el) => { if (!el || !boss()) return; try { const [a, b] = await Promise.all([C.talk("waiting"), C.held()]), n = a.length + b.length; if (el.isConnected && n) el.innerHTML = `<a class="next" href="#talk/waiting"><span class="num">${n > 19 ? "20+" : n}</span><span><b>waiting for you</b><small>Look at them before others do</small></span></a>`; } catch { /* shown next time */ } };
     A.talkCard = async (el) => {
       if (!el || !live()) return;
-      el.innerHTML = '<div data-look></div><div data-top></div>'; look($("[data-look]", el));
+      el.innerHTML = '<div data-look></div><div data-top></div>'; look($("[data-look]", el)); if (C.profile.role !== "alumni") return;  // alumni find the discussions on their home screen, everyone else under Explore
       try { const l = (await C.talk("home")).slice(0, 3), top = el.querySelector("[data-top]"); if (!top || !top.isConnected) return; top.innerHTML = `<div class="h-row"><h2>Pantnagar talk</h2><a href="#talk">See all</a></div><a class="tw-new" href="#talk/new">${A.face(C.profile.name, "t", C.profile.icon)}<span>${ask()}</span></a>${l.map((t) => post(t)).join("")}<div class="acts"><a class="btn" href="#photos">Photos and reels</a></div>`; bind(top, l, () => A.talkCard(el)); } catch { el.innerHTML = ""; /* shown next time */ }
     };
     const heldCard = (h) => `<article class="tw" data-held="${h.kind}:${esc(h.id)}"><span class="tw-face">${A.face(h.who, "o", "")}</span><div><p class="tw-who"><b>${esc(h.who)}</b> <span class="tag">${h.kind === "offer" ? "Market" : "Group"}</span> <time>${A.ago(h.created_at)}</time></p><p class="tw-line">${esc(h.line)}</p><p class="tw-text">${esc(h.body)}</p><p class="tw-wait">${h.why === "words" ? "Held because of a word on your list" : "Hidden after three reports"}</p><div class="acts"><button class="btn main" data-do="keep">Let it through</button><button class="btn stop" data-do="remove">Remove</button><button class="btn stop" data-do="block">Remove and block</button></div></div></article>`;

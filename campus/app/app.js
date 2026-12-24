@@ -114,10 +114,10 @@
     app.innerHTML = `<header class="sky ${mood}">${view.back}<div class="top"><span>${now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</span><a class="round" href="#news" aria-label="Notices">${glyph("bell")}</a></div><h1 tabindex="-1" style="--n:${Math.max(7, who.length)}"><span>${A.hello(now.getHours())}${name ? "," : ""}</span><b>${esc(who)}</b></h1>${view.front}<div class="teaser"><span>Themes</span><a href="#old">Now: Old Kumaon</a><a href="#next">Coming up next: Pantnagar</a></div></header>
       <a class="ask-any" href="#find">${glyph("seek")}<span>What do you need?</span></a>
       ${next ? `<a class="next" href="#learn/${encodeURIComponent(next[0])}"><span class="num">${n || "!"}</span><span><b>${n ? (n === 1 ? "day to your exam" : "days to your exam") : "Exam today"}</b><small>${esc(next[1])}</small></span></a>` : ""}
-      ${me && me.year === "Driver" ? '<a class="btn main" href="#driver">ड्यूटी चालू करें / Go on duty</a>' : ""}<div data-survey></div>${me && me.role === "alumni" ? "<div data-talk></div>" : ""}<div data-people></div><div data-push></div>
+      ${me && me.year === "Driver" ? '<a class="btn main" href="#driver">ड्यूटी चालू करें / Go on duty</a>' : ""}<div data-survey></div><div data-talk></div><div data-people></div><div data-push></div>
       <nav class="apps" aria-label="Sections">${EX ? appIcon("exams", "Exams") : ""}${web ? appIcon("tuk", "Tuk-tuk", TUK) : appIcon("learn", "Study")}${appIcon("fees", "Fees")}${appIcon("asks", "Ask")}${appIcon("groups", "Groups")}${appIcon("hostels", "Hostels")}${appIcon("colleges", "Colleges")}${appIcon("help", "Help")}</nav>
       <div class="two" style="margin-top:18px"><a class="btn main" href="#market/new" style="margin:0">Sell something</a><a class="btn" href="#market" style="min-height:58px">Buy something</a></div>
-      <div data-talk></div><div data-put></div><div data-fresh></div>
+      <div data-put></div><div data-fresh></div>
       ${oldCard()}
       <a class="film" href="#campus"><b>Campus in 3D</b><small>Fly over Pantnagar</small></a>
       <div data-count></div>
@@ -837,9 +837,9 @@
   A.install = { bind: bindInstall };
 
   // --- The bar at the bottom ------------------------------------------------------------------------------------
-  const dock = document.getElementById("dock"), DOCK = [["home", "home", "Home"], ["learn", "study", "Study"], ["find", "seek", "Search"], ["market", "market", "Market"], ["me", "user", "You"]];
-  dock.innerHTML = DOCK.map(([k, i, t]) => `<a href="#${k}" data-d="${k}"${k === "find" ? ' class="seek" aria-label="Search"' : ""}>${glyph(i)}${k === "find" ? "" : t}${k === "market" ? '<span class="count" data-unread hidden></span>' : ""}</a>`).join("");
-  const TAB = { home: "home", learn: "learn", exams: "learn", market: "market", chats: "market", me: "me", more: "me", about: "me", backup: "me", find: "find" };
+  const dock = document.getElementById("dock"), DOCK = [["home", "home", "Home"], ["learn", "study", "Study"], ["photos", "compass", "Explore"], ["market", "market", "Market"], ["me", "user", "You"]];
+  dock.innerHTML = DOCK.map(([k, i, t]) => `<a href="#${k}" data-d="${k}"${k === "photos" ? ' class="mid"' : ""}>${glyph(i)}${t}${k === "market" ? '<span class="count" data-unread hidden></span>' : ""}</a>`).join("");
+  const TAB = { home: "home", learn: "learn", exams: "learn", market: "market", chats: "market", me: "me", more: "me", about: "me", backup: "me", find: "home", photos: "photos", talk: "photos" };
   const showDock = (on) => {
     dock.hidden = !on; document.body.classList.toggle("docked", on);
     for (const a of dock.children) if (a.dataset.d === TAB[where[0]]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

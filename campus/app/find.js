@@ -23,7 +23,7 @@
     ["My picture", "Photo or icon", "#me/icon", "me", "picture photo icon avatar dp profile"],
     ["Feedback", "Tell us what to fix or add", "#feedback", "feedback", "feedback suggestion idea bug complaint about app rating"],
     ["My page", "Skills, links, public or private", "#me/profile", "me", "profile public private skills github portfolio"],
-    ["Pantnagar talk", "Posts, photos and reels", "#talk", "talk", "talk post tweet twitter feed photo reel video instagram alumni memories old discussion yaadein यादें"], ["Photos and reels", "Only from Pantnagar", "#photos", "photos", "photo reel video instagram gallery picture memories campus फोटो రీల్స్"], ["New post", "Words, photos or a reel", "#talk/new", "talk", "post photo reel upload share memory"],
+    ["Discussions", "Write, reply, like", "#talk", "talk", "explore talk post tweet twitter feed photo reel video instagram alumni memories old discussion yaadein यादें"], ["Photos and reels", "Only from Pantnagar", "#photos", "photos", "explore photo reel video instagram gallery picture memories campus फोटो రీల్స్"], ["New post", "Words, photos or a reel", "#talk/new", "talk", "post photo reel upload share memory"],
     ["My groups", "Class, department, batch, alumni", "#groups", "groups", "class batch alumni teachers department society club batch complaint task attendance"],
     ["Phone numbers", "Emergency, hospital, wardens", "#help", "help", "emergency hospital ambulance police warden ragging security doctor मदद number call sos"],
     ["Certificates and forms", "Transcript, bonafide, leave", "#papers", "papers", "certificate bonafide character migration transcript leave degree form प्रमाण पत्र"],
