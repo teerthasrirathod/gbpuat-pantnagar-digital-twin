@@ -29,7 +29,7 @@
     ["Feedback", "Tell us what to fix or add", "#feedback", "feedback", "feedback suggestion idea bug complaint about app rating"],
     ["My page", "Skills, links, public or private", "#me/profile", "me", "profile public private skills github portfolio"],
     ["Gym and fitness", "Train at home or in a gym, muscle by muscle", "#gym", "gym", "gym fitness workout exercise muscle kasrat कसरत jim जिम vyayam వ్యాయామం biceps triceps chest abs legs flexor extensor body bodybuilding weight lifting home workout"],
-    ["Gyms near campus", "Open now, timings and phone numbers", "#gym/places", "gym", "gym near timing open close number fees stadium nagla rudrapur"],
+    ["Gyms near campus", "Open now, timings and phone numbers", "#gym/places", "gym", "gym near timing open close number fees campus gym proforma form warden sign join girls boys women men ladkiyon ladke stadium nagla rudrapur"],
     ["My progress", "Weight, meals and body fat, kept on your phone", "#gym/track", "gym", "weight tracker body fat percentage meal planner diet food plate protein track progress vajan वजन"],
     ["Gym videos", "The best ones, in Hindi and English", "#gym/videos", "gym", "youtube video technique squat bench deadlift push up yoga hindi"],
     ["What is new", "Everything added lately", "#new", "leaf", "new update whats new features added notice"],
