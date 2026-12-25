@@ -397,7 +397,7 @@ Mathur and Ezekiel said that when price rises, marketed surplus | falls | rises 
 Paasche's index uses quantities of | the current year | the base year | an average year | any year | Laspeyres uses the base year.
 SEBI took over regulation of commodity futures in | 2015 | 1992 | 2003 | 2020 | By merger of the Forward Markets Commission.
 %% LINKS
-Read the full course | ICAR e-books for undergraduates | https://ebook.icar.org.in/index.php/bookprocess/ugbscagri_list | Free books for B.Sc. Agriculture from ICAR
+Read the full course | ICAR e-books for undergraduates | https://ebook.icar.org.in/index.php/bookprocess/ugbscagri_list | Textbooks for B.Sc. Agriculture, listed by subject
 Read the full course | TNAU notes: Agricultural Marketing, Trade and Prices | https://davuniversity.org/images/files/study-material/Agricultural%20Marketing%20Trade%20and%20Prices%20AGS%20227.pdf | Lecture notes, longer than this guide
 Practicals | Practical manual, Banda University | https://buat.edu.in/wp-content/uploads/2024/06/AEC-221-Agricultural-Marketing-Trade-Price.pdf | Worked exercises
 Live data | e-NAM figures, PIB March 2026 | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2241414&reg=3&lang=2 | Source of the numbers here

@@ -1,0 +1,417 @@
+# AFTN315 | Processing of Spices and Plantation Crops
+@ From the printed theory outline. The practical list was not on the page we received.
+## Spices: production and quality
+### Production, processing and scope
+India is the largest producer, consumer and exporter of spices. Main areas: pepper and cardamom in Kerala and Karnataka, chilli in Andhra Pradesh and Telangana, turmeric in Telangana, Maharashtra and Tamil Nadu, seed spices in Gujarat and Rajasthan, ginger in the north-east and Kerala.
+Plantation crops: tea, coffee, coconut, cashew, arecanut, cocoa, oil palm, rubber.
+Scope: a spice sold as oil, oleoresin or sterile powder earns much more than the raw spice, is lighter to move and has fewer microbes. Limits: small lots, sun drying on the ground, residues, adulteration.
+! Raw spice is a crop. Oleoresin is an industry.
+### Uses and medicinal importance
+Spices give flavour, colour, pungency and preservation.
+| Spice | Active compound | Known for |
+| Turmeric | Curcumin | Against inflammation, antioxidant |
+| Black pepper | Piperine | Helps absorb other compounds |
+| Ginger | Gingerol, shogaol | Against nausea |
+| Clove | Eugenol | Kills microbes, numbs toothache |
+| Garlic | Allicin | Kills microbes |
+| Chilli | Capsaicin | Pain-relief creams |
+Many of these effects are shown in the laboratory and less strongly in people, so write "traditionally used" unless there is proof.
+> Piperine raises the absorption of curcumin, one reason why haldi and kali mirch work well together.
+! Pungency: piperine in pepper, capsaicin in chilli, gingerol in ginger.
+### Quality standards and what they mean
+Quality is judged by cleanliness (extraneous and insect matter), moisture, ash, volatile oil, active compound, microbes and residues.
+| FSSAI limit | Moisture, max | Total ash, max | Other |
+| Black pepper, whole | 13% | 7% | Piperine at least 2% |
+| Small cardamom | 13% | 9.5% | Volatile oil at least 3.5% |
+| Chilli, whole or powder | 11% | 8% | Powder: fibre at most 30% |
+| Turmeric, whole | 12% | | No lead chromate |
+| Turmeric powder | 10% | 9% | Curcuminoids at least 2% |
+| Dry ginger, unbleached | 12% | 8% | Volatile oil at least 1.5% |
+- Moisture: too high means mould and aflatoxin.
+- Total ash: high means soil. Acid-insoluble ash: sand.
+- Volatile oil: low means old stock or oil already taken out.
+! Acid-insoluble ash finds sand. Volatile oil finds spent spice.
+Q: A turmeric sample is very bright yellow and heavy. What do you test?
+A: Lead chromate, a poisonous yellow colour added to hide poor turmeric.
+### Classification of spices
+| Basis | Groups |
+| Part used | Seed: cumin, coriander. Bark: cinnamon. Bud: clove. Fruit: pepper, chilli, cardamom. Rhizome: ginger, turmeric. Stigma: saffron. Aril: mace. Leaf: bay |
+| Flavour | Pungent, aromatic, colouring |
+| Importance | Major: pepper, cardamom, ginger, turmeric, chilli. Minor: the rest |
+Conventional groups: hot spices (chilli, ginger), mild (paprika), aromatic (cardamom, cinnamon), herbs (basil, mint), aromatic vegetables (onion, garlic).
+! Nutmeg is the seed kernel and mace is its red aril: one fruit, two spices.
+### Major spices and their composition
+| Spice | Volatile oil | Main compounds |
+| Black pepper | 2 to 4% | Piperine; oil with pinene, sabinene, caryophyllene |
+| Small cardamom | 6 to 10% | 1,8-cineole, α-terpinyl acetate |
+| Ginger | 1 to 3% | Zingiberene in oil; gingerols |
+| Turmeric | 3 to 6% | Turmerone in oil; curcumin 2 to 7% |
+| Chilli | Very little | Capsaicin; capsanthin gives red |
+| Clove | 15 to 20% | Eugenol, 70 to 85% of the oil |
+! Aroma is in the volatile oil. Bite is in the non-volatile part, so steam distilled oil of pepper is not hot.
+Q: Why does pepper oil smell of pepper but not burn the tongue?
+A: Piperine does not evaporate with steam. It stays behind and comes out only with a solvent, in oleoresin.
+## Pepper and chilli
+### Black pepper from the spike
+Spikes are picked when one or two berries turn yellow or red.
+1. Thresh: separate berries from spikes.
+2. Blanch: dip in boiling water for about 1 minute.
+3. Dry in the sun for 7 to 10 days, to 10 to 12% moisture.
+4. Winnow, grade by size, pack.
+Yield is about one third of the green weight.
+Blackening: polyphenol oxidase acts on phenols in the skin when cells break. Blanching breaks cells and starts it evenly, removes dust and shortens drying.
+! In pepper short blanching helps blackening. Long boiling would kill the enzyme and stop it.
+### White pepper
+White pepper is the seed without the outer skin.
+- Water steeping (retting): ripe berries in water 7 to 8 days, changed daily, skin rubbed off, washed, dried. Yield about 25%.
+- Boiling or steaming (CFTRI): about 15 minutes, then a pulper removes the skin, wash, dry. Fast and with no bad smell.
+- Decortication: the skin of dry black pepper is ground off by machine.
+It has the bite but less aroma, because much of the oil is in the skin. Used in white sauces and soups.
+! Black pepper: unripe, with skin. White pepper: ripe, without skin.
+### Green pepper products
+These are made from immature berries, so they stay green and tender.
+| Product | How |
+| Bottled in brine | Berries in salt water with a little citric or acetic acid |
+| Canned green pepper | In hot 2% brine, sealed, heat processed |
+| Dehydrated green pepper | Boiled to stop the enzyme, treated with SO₂, dried below 50°C |
+| Freeze-dried | Best colour and shape, most costly |
+! All of them need the enzyme stopped. That is the opposite of what black pepper needs.
+Q: Why add acid to the brine?
+A: Low pH stops spoilage microbes and allows milder heat, so colour and firmness last.
+### Drying chilli: old and improved ways
+Fresh ripe chilli has 65 to 80% water and must come to about 10%.
+- Conventional: heaped 2 to 3 days to ripen evenly, spread on bare ground 15 to 20 days. Losses of 30 to 40% are possible, with dust, birds, fading and aflatoxin.
+- Improved: on clean mats, concrete or raised wire trays, turned often.
+- DIPSOL dip (CFTRI), then drying on perforated trays: about a week.
+- Mechanical: tray, tunnel or solar dryer at 50 to 60°C. Hotter air darkens colour.
+! Time on the ground is the enemy: colour fades and mould grows.
+### DIPSOL pre-treatment
+DIPSOL is a water emulsion made of potassium carbonate, refined groundnut oil, gum acacia and butylated hydroxyanisole (BHA). The recipe usually quoted is 2.5%, 1.0%, 0.1% and 0.001%.
+| Part | Job |
+| Potassium carbonate | Opens the waxy skin so that water leaves faster |
+| Oil | Carries it into the wax, gives gloss |
+| Gum acacia | Keeps the emulsion stable |
+| BHA | Antioxidant, protects the red colour |
+! DIPSOL does not dry the chilli. It lets water out.
+Q: Which other fruit is treated in a similar way?
+A: Grapes for raisins, dipped in potassium carbonate and oil.
+### Punching, seed extraction and CFTRI fractionation
+- Punching machine: makes small holes in the pod, so water leaves faster without spoiling its shape.
+- Seed extractor: pods are cut or beaten, then sieves and air separate light skin from seed. Used for powder of better colour.
+- CFTRI fractionation: chilli is separated into skin (pericarp), seed and stalk, each used for what it is good for. Skin gives colour and pungent oleoresin, seed gives oil and meal, stalk is waste.
+! Colour is in the skin. Pungency is highest in the placenta, the white tissue that holds the seeds, not in the seeds.
+## Cardamom, ginger and turmeric
+### Small cardamom: curing and bleaching
+Capsules are picked just before they are fully ripe, washed, and dried from about 80% to 10 to 12% moisture. The aim is a green colour.
+- Sun drying: 3 to 5 days, colour bleaches, capsules split.
+- Flue pipe curing: a closed room with pipes that carry hot flue gas. 50 to 60°C overnight, smoke never touches the capsules. Best green colour.
+- Electric drier: 45 to 50°C for about 18 hours.
+Before drying, a 10 minute soak in 2% washing soda fixes the green. After drying rub to remove stalks, grade and pack in black polythene.
+Bleached cardamom: creamy white, made with sulphur dioxide, hydrogen peroxide or steam and sun. It is used where white colour is wanted.
+! Alkali keeps chlorophyll green. Light and heat destroy it, so cure fast and store dark.
+Q: Why must smoke stay inside the pipe?
+A: Smoke gives a tarry smell and carries harmful compounds. Large cardamom dried in the old bhatti shows this.
+### Large cardamom: species and drying
+Large cardamom is Amomum subulatum, grown in Sikkim, Darjeeling and Nepal. Capsules are bigger, dark red-brown, with a camphor smell from cineole. Related species are A. aromaticum (Bengal cardamom) and A. dealbatum.
+- Bhatti system: capsules on a mat over an open wood fire. Smoky smell, dark colour, uneven.
+- Improved bhatti or flue pipe: indirect heat, 45 to 55°C, natural maroon colour and more oil.
+Final moisture 10 to 12%.
+! Small cardamom: Elettaria, green, sweet. Large: Amomum, brown, camphor.
+### Ginger: harvest by use, and varieties
+| Use | Harvest after planting |
+| Fresh vegetable, candy, preserve | 5 to 6 months, before fibre forms |
+| Dry ginger, powder | 8 to 9 months |
+| Oil, oleoresin | 8 to 9 months, high oil |
+Varieties: Rio-de-Janeiro (high yield, juicy, for fresh use and candy), Maran and Nadia (good dry recovery), Himachal, China, Suprabha, Suruchi, Surabhi. IISR Varada is low in fibre.
+! Young ginger for sweet things, mature ginger for dry things.
+### Ginger products
+- Unbleached dry ginger: wash, peel thinly with a bamboo splinter, wash, sun-dry 7 to 10 days to about 10%, polish. Yield 16 to 25%.
+- Bleached: the peeled ginger is dipped in 2% lime water for 6 hours, dried, sometimes fumed with sulphur. White and less attacked by insects.
+- Oil: steam distillation, 1 to 3%. It has aroma, no pungency.
+- Candy: slices boiled soft, soaked in syrup raised slowly to 70 to 75° Brix, drained and dried.
+- Powder: dry ginger ground to 50 to 60 mesh. Salted ginger: tender slices in brine with acid. Chutney: with sugar, acid and spice.
+! Peel thinly: the oil cells lie just under the skin.
+Q: Why use bamboo and not a knife of iron?
+A: Iron reacts with phenols and stains, and a knife cuts too deep.
+### Turmeric species, cultivars and curing
+Species: Curcuma longa (common), C. aromatica (Kasturi, for skin care), C. amada (mango ginger). High curcumin types: Alleppey finger (about 5 to 6%), IISR Prathibha, Suvarna, Roma. Oleoresin types: Alleppey and Suguna.
+Curing starts within 2 to 3 days of harvest:
+1. Separate mother and finger rhizomes, wash.
+2. Boil in water, or in 0.1% sodium carbonate, 45 to 60 minutes, until soft with froth and the typical smell. Steam is better.
+3. Dry in the sun 10 to 15 days, 5 to 7 cm thick, to about 10%.
+Boiling gelatinises starch, spreads the colour evenly, kills the rhizome, and shortens drying.
+! Under-cooked is brittle and dull. Over-cooked spoils the colour.
+### Turmeric: polishing and colouring
+Polishing rubs the rough skin off in a rotating drum with a mesh. Loss is 5 to 8%.
+Colouring is done in the last turns of the drum: a paste of turmeric powder with a little alum, castor oil, sodium bisulphite and acid coats the fingers.
+Powder is ground to about 60 to 80 mesh, kept cool and dark, as curcumin fades in light and turns red-brown in alkali.
+! Only turmeric itself is an honest colour. Lead chromate or metanil yellow is a crime.
+> Kitchen test: turmeric turns red with soda. Metanil yellow turns pink with hydrochloric acid, and stays pink on dilution.
+## Extracts and minor spices
+### Spice oils: how they are taken out
+Essential oil is the part that evaporates and gives the smell.
+- Water distillation: the spice sits in boiling water. Simple, some burning.
+- Water and steam: the spice sits on a grid.
+- Steam distillation: steam from a boiler passes through. The common method.
+Oil and water are condensed and separate by density in a Florentine flask. Most oils float, clove and cinnamon oils sink.
+Merits: clean, uniform, sterile, saves space. Limits: no pungency, oxidises, too strong to measure easily.
+! The oil boils below 100°C with steam, because the two vapour pressures add up.
+### Oleoresin
+Oleoresin is the full extract: volatile oil + resin, pungent and colouring parts.
+1. Grind to 30 to 40 mesh.
+2. Extract with a solvent (hexane, acetone, ethyl acetate) in a percolator or Soxhlet.
+3. Filter to get miscella.
+4. Evaporate the solvent under vacuum, down to a few ppm.
+5. Standardise. Spread on salt or starch, or encapsulate for easy use.
+| Oil | Oleoresin |
+| Aroma only | Aroma and bite |
+| Steam | Solvent |
+| Thin liquid | Thick |
+One part of oleoresin equals about 20 to 40 parts of spice.
+! Oil for smell, oleoresin for the whole spice.
+### Supercritical fluid extraction
+Above its critical point (31.1°C, 73.8 bar) CO₂ is neither gas nor liquid. It flows like a gas and dissolves like a liquid.
+CO₂ is compressed (about 100 to 400 bar, 35 to 60°C), passes through the ground spice, then the pressure is lowered and the extract falls out. The CO₂ is used again.
+Merits: no solvent left, low heat, no fire risk, strength tuned by pressure. Demerits: costly machine, high pressure, batch work, polar compounds need a little ethanol.
+! Raise the pressure to dissolve, drop it to collect.
+Q: Why CO₂ and not another gas?
+A: Its critical temperature is close to room temperature, and it is safe, cheap and does not burn.
+### Minor spices after harvest
+| Spice | Key steps |
+| Clove | Pick buds when pink, before opening; dry 4 to 5 days |
+| Nutmeg and mace | Pick when the fruit splits; dry the aril and the seed apart |
+| Cinnamon | Peel the inner bark, roll into quills, dry in shade |
+| Coriander, cumin, fennel | Cut when seeds turn, dry in shade, thresh, clean |
+| Fenugreek | Dry, thresh |
+| Saffron | Pick stigmas at dawn, dry at 35 to 45°C |
+| Tejpat | Dry leaves in shade |
+! Seed and leaf spices: shade keeps green colour and oil.
+## Cleaning, packing and grinding
+### Cleaning, grading and sorting
+Objectives: remove stones, dust, metal, insects; give even lots; meet the grade; protect the grinder.
+| Machine | Separates by |
+| Sieves | Size |
+| Winnower, aspirator | Weight in air |
+| Destoner | Density |
+| Magnet | Iron |
+| Spiral, disc | Shape |
+| Colour sorter | Colour |
+! Order: large pieces, dust, stones, metal, then colour.
+### Packaging of spices
+Enemies: moisture, oxygen, light, loss of aroma, insects.
+| Material | Good for |
+| Jute with polythene liner | Bulk whole spice |
+| HDPE, PP woven | Bulk, strong |
+| PET/Al foil/PE laminate | Powder, best barrier |
+| Metallised PET/PE | Retail powder, cheaper |
+| Glass, dark | Small packs, saffron |
+| Epoxy-lined or HDPE drums | Oils, oleoresins |
+Choose by moisture barrier, aroma barrier, light, strength, price, and whether the spice attacks the plastic. Clove oil softens polythene.
+! Powder needs a better pack than whole spice: its surface is far larger.
+### Cryogenic grinding
+In normal mills 95 to 99% of the energy becomes heat. The spice may reach 40 to 95°C: aroma is lost, colour fades, fat melts and blocks the sieve.
+In cryogenic grinding liquid nitrogen (−196°C) cools the spice in a screw precooler until it is brittle, and keeps the mill cold.
+Parts: hopper, precooler with liquid nitrogen spray, pin or hammer mill, sieve, cyclone, bag filter, controls.
+Merits: more volatile oil kept, finer and even powder, more output, no oxidation, no choking. Demerit: cost of nitrogen.
+! Cold makes it brittle: less energy goes into bending and more into breaking.
+Q: Which spices gain most?
+A: Those with much oil or fat, such as clove, nutmeg, pepper and cardamom.
+## Tea, coffee and cocoa
+### Black tea and the CTC method
+Two leaves and a bud, 75 to 80% water.
+1. Withering: 12 to 18 hours of air, down to about 55% (orthodox) or 65 to 70% (CTC). Leaf becomes soft.
+2. Rolling: breaks cells and mixes enzyme with polyphenols. Orthodox: rolling table. CTC: crush, tear, curl between toothed rollers turning at different speeds.
+3. Fermentation: 1 to 3 hours at 24 to 27°C, high humidity. Really oxidation by polyphenol oxidase: catechins become theaflavins (bright, brisk) and thearubigins (colour, body).
+4. Drying: hot air about 90 to 100°C, to 2 to 3%. Stops the enzyme.
+5. Sorting, grading, packing.
+| Orthodox | CTC |
+| Leafy, fine aroma | Granules, strong liquor |
+| Fewer cups a kg | More cups, best with milk |
+! "Fermentation" of tea needs an enzyme and air, not microbes.
+Q: Over-fermented tea: how does it taste?
+A: Dull and flat. Theaflavins turn into thearubigins and briskness is lost.
+### Green tea and oolong (red) tea
+| | Green | Oolong | Black |
+| Oxidation | None | Part, 10 to 70% | Full |
+| Key step | Steam or pan heat first | Short wither, light bruising, then pan firing | Rolling and fermentation |
+| Colour of cup | Pale green | Amber | Red-brown |
+Green tea: heat (steam 95 to 100°C, 30 to 60 seconds, Japan; pan, China) kills the enzyme, then rolling and drying. Catechins such as EGCG stay.
+! Difference between the teas: when the enzyme is stopped.
+### Instant tea
+1. Extract tea or fresh fermented leaf with hot water.
+2. Strip and save the aroma.
+3. Cool. Tea cream (caffeine joined with polyphenols) settles. Remove it, or make it soluble with the enzyme tannase.
+4. Concentrate under vacuum to 25 to 40% solids.
+5. Add the aroma back.
+6. Spray dry or freeze dry, agglomerate, pack against moisture.
+! Tea cream is why strong tea turns cloudy when it cools.
+### Coffee: dry, wet and curing
+Cherry layers: skin, pulp, mucilage, parchment, silver skin, bean.
+| Dry (natural) | Wet (washed) |
+| Dry whole cherry 12 to 15 days to about 11%, then hull | Pulp, remove mucilage, wash, dry, hull |
+| "Cherry" coffee | "Parchment" or plantation coffee |
+| Mostly Robusta | Mostly Arabica |
+| Heavy body | Clean, mild, costlier |
+Mucilage is removed by fermentation (about 24 to 36 hours for Arabica, up to 72 for Robusta), by alkali, or by machine.
+Curing works: hulling, polishing, grading by size (peaberry, AB, C), sorting out defects, garbling and bagging.
+> Monsooned Malabar: beans exposed to moist monsoon air. They swell, turn golden and lose acidity.
+! Arabica: about 1.2 to 1.5% caffeine, mild. Robusta: about 2.2%, bitter.
+### Ground and instant coffee
+Roasting at 180 to 240°C for 8 to 20 minutes makes the aroma: Maillard reactions, caramel, CO₂. Weight falls by 14 to 20%. Then cool at once, grind and pack with a one-way valve, since fresh coffee gives off gas.
+Instant coffee:
+1. Percolate ground coffee with hot water under pressure to 20 to 30% solids.
+2. Recover the aroma, clarify, concentrate.
+3. Spray dry (powder) or freeze dry (granules, better aroma).
+4. Agglomerate, add aroma, pack dry.
+In India coffee is often blended with chicory, which adds colour and body and has no caffeine.
+! Green beans have hardly any coffee smell. Roasting creates it.
+### Cocoa: fermentation and processing
+Pods are opened and beans in sweet pulp are fermented, for 5 to 7 days.
+| Method | How |
+| Heap | Beans under banana leaves, turned |
+| Basket | Lined baskets, about 6 days, mixed on days 3 and 5 |
+| Box | Three wooden boxes with holes, moved every 2 days, 6 days |
+| Tray | Shallow stacked trays, 4 to 5 days, even |
+Yeast makes alcohol, bacteria turn it to lactic and acetic acid, heat rises to 45 to 50°C. The seed dies, and flavour precursors form.
+What affects it: ripeness, pod storage, quantity, turning, time, weather.
+Then dry to 6 to 7%, clean, roast (110 to 140°C), crack and winnow to nibs, grind to cocoa liquor (about 55% fat), press into butter and cake; cake becomes powder. Alkali (Dutching) darkens it.
+! No fermentation, no chocolate flavour, however well you roast.
+Q: Under-fermented beans: how do you know them?
+A: Cut them. They are slaty or purple inside. Well fermented beans are brown.
+## Tamarind, nuts and palms
+### Tamarind
+Pod: pulp about 55%, seed 34%, shell and fibre 11%. The pulp has 8 to 18% tartaric acid and 25 to 45% sugar.
+- Pulp: dry, crack the shell, remove fibre and seed, press into blocks with a little salt.
+- Juice: soak pulp in water about 1 : 2 to 1 : 4, stir warm, sieve.
+- Concentrate: evaporate the juice under vacuum to 65 to 70° Brix. Keeps without preservative.
+- Powder: dry the juice with a carrier (maltodextrin, starch), as acid and sugar make it sticky.
+Seed kernel gives a gum (xyloglucan) for jam and textiles.
+! It is sour because of tartaric acid, not citric.
+### Coconut: copra and virgin oil
+Copra is dried kernel. Fresh kernel has 45 to 50% water and must come to 6% or less.
+- Sun: 6 to 8 days. Kiln: direct smoke, dark copra. Hot air at 60 to 70°C: white copra.
+- Milling copra: 60 to 65% oil, by expeller, often refined.
+Virgin coconut oil comes from fresh kernel without high heat or chemicals: grate, press milk, then separate the oil by fermentation, centrifuge, or cooling and thawing; or dry the gratings below 60°C and cold press.
+| Copra oil | Virgin oil |
+| Dried kernel | Fresh kernel |
+| Refined, bleached | Not refined |
+| Few phenols | More phenols, coconut smell |
+! Both are rich in lauric acid, about 48%. "Virgin" is about the method, not the fat.
+### Cashew: from raw nut to kernel
+The shell holds cashew nut shell liquid (CNSL), a caustic oil with anacardic acid that burns skin.
+1. Clean, soak or sweat (to about 9% moisture).
+2. Heat to make the shell brittle: drum roasting (strong heat, shell oil burns away); oil bath (190 to 200°C, 1 to 3 minutes, CNSL is recovered); steam boiling (common now, whiter kernels, less smoke).
+3. Shell by hand or foot-lever cutter.
+4. Dry the kernel (70 to 90°C, 6 to 8 hours) to 3%, so that the skin loosens.
+5. Peel, grade (W180 is the largest whole, W320 the most traded), humidify a little, pack in tins with CO₂ or nitrogen.
+! The number in W320 is whole kernels in a pound: a smaller number means bigger nuts.
+Q: Why recover CNSL?
+A: It is sold for brake linings, paints and resins.
+### Cashew apple: feni and wine
+The apple is juicy, rich in vitamin C, and harsh because of tannin. Juice is cleared with gelatin or rice gruel, or by steaming the fruit.
+- Feni (Goa): juice ferments naturally 2 to 3 days and is distilled in pots. First distillate urrak, further distilled to feni, about 42% alcohol. It has a GI tag.
+- Wine: cleared juice, sugar added to about 20 to 22° Brix, sulphite, yeast, 2 to 3 weeks, racking, ageing. About 10 to 12% alcohol.
+! Wine is fermented. Feni is fermented and distilled.
+### Oil palm
+The fruit gives two oils: palm oil from the flesh (mesocarp) and palm kernel oil from the seed. Bunches must reach the mill within 24 hours, because lipase makes free fatty acids as soon as fruit is bruised.
+1. Sterilise bunches with steam, about 3 bar, 130 to 140°C, 60 to 90 minutes: stops lipase, loosens fruit, softens flesh.
+2. Strip fruit in a rotating drum.
+3. Digest: stir and mash at about 90 to 95°C.
+4. Press by screw. Nuts are separated for kernel oil.
+5. Clarify: settle or centrifuge, wash off sludge.
+6. Purify and vacuum dry to about 0.1% water.
+7. Store in tanks at about 50°C, move in closed tankers.
+Waste: empty bunches for mulch, fibre and shell for boiler fuel, mill effluent (POME) with very high BOD, digested to biogas in closed ponds.
+! Palm oil: red with carotene, about half saturated. Kernel oil: like coconut, rich in lauric acid.
+Q: Two jobs of the sterilizer, if you can write only two?
+A: It stops the fat-splitting enzyme and loosens fruit from the bunch.
+### Vanilla and annatto
+Vanilla: green beans have no smell. The flavour is locked as glucovanillin, and curing frees vanillin with the enzyme β-glucosidase.
+1. Killing: dip in water at 63 to 65°C for about 3 minutes.
+2. Sweating: wrap warm in wool, about 45 to 65°C for days, until brown.
+3. Slow drying in shade, 2 to 3 weeks or more, to 25 to 30% moisture.
+4. Conditioning in closed boxes 2 to 3 months.
+Good beans: oily, dark, bendable, about 2 to 2.5% vanillin. 5 to 6 kg of green beans give 1 kg.
+Annatto: the red coat of seeds of Bixa orellana. Bixin dissolves in oil (butter, cheese). Norbixin, made with alkali, dissolves in water (drinks). Extraction by rubbing in oil, alkali or solvent.
+! Killing stops growth but must not kill the flavour enzyme.
+### Arecanut
+Harvest depends on the product.
+| Product | How |
+| Chali (kottapak) | Ripe nuts, sun-dried 35 to 45 days, husked |
+| Kalipak | Green nuts at 6 to 7 months, husked, cut, boiled with colour extract (kali), dried 7 to 8 days |
+| Scented supari | Pieces of nut with flavour and sweetener |
+Main alkaloid: arecoline. Tannins are high in green nuts. The husk gives fibre and board, leaf sheath gives plates.
+WHO's cancer agency lists chewing areca nut as a cause of cancer in people, even without tobacco.
+! Ripe nut gives chali, tender nut gives kalipak.
+## Standards and by-products
+### ESA, ASTA, FSSAI, and storage without insects
+- ASTA: American Spice Trade Association. Sets cleanliness limits (insects, mould, excreta, foreign matter) and test methods. "ASTA colour" measures chilli and paprika red.
+- ESA: European Spice Association. Minimum quality: ash, moisture, volatile oil.
+- FSSAI: the Indian law. Also Agmark, BIS and the Spices Board.
+Keeping quality:
+| Method | How | Note |
+| Fumigation | Phosphine under a sheet | Kills insects, not microbes |
+| CAS (controlled atmosphere) | Low O₂, high CO₂ or N₂ | No residue, slow |
+| ETO (ethylene oxide) | Gas kills microbes | Causes cancer; banned for food in the EU, limits in some other countries |
+| Steam | 100°C or more, seconds to minutes | Safe, some loss of aroma |
+| Irradiation | About 10 kGy gamma | Works in the pack, label needed |
+! ETO is the reason many Indian spice lots were stopped abroad. Steam is the usual answer.
+Q: Is fumigated spice sterile?
+A: No. Phosphine kills insects. Bacteria and mould spores remain.
+### By-products of plantation crops and spices
+| Crop | By-product | Use |
+| Coconut | Coir, shell, water | Rope, activated carbon, drink |
+| Coffee | Pulp, husk, spent grounds | Compost, biogas, fuel |
+| Tea | Waste, fluff | Caffeine, instant tea |
+| Cocoa | Pod husk, shell | Feed, pectin, colour |
+| Cashew | CNSL, apple, skin | Resin, wine, tannin |
+| Spent spice | After oleoresin | Fibre, feed, boiler fuel |
+| Turmeric | Leaves | Leaf oil |
+| Tamarind | Seed | Kernel powder gum |
+! Good answers name the by-product, the compound in it and the use.
+%% CARDS
+Why does pepper turn black but white pepper does not? | Its skin has phenols that polyphenol oxidase browns. White pepper has no skin. | The colour is in the skin, not in the seed. | Saying they are two different plants.
+Pepper oil has no bite. Why? | Piperine does not distil with steam. | It is not volatile. A solvent takes it out. | Thinking the oil is weak or old.
+Is DIPSOL a drier? | No, a dip that helps water leave. | Carbonate opens the wax on the skin. | Calling it a preservative only.
+Where is the most capsaicin in a chilli? | In the placenta that holds the seeds. | It is made there. Seeds only touch it. | Answering seeds.
+Green cardamom lost its colour in the sun. Why? | Light and slow drying break chlorophyll. | Curing in flue heat is fast and dark. | Blaming moisture only.
+Why boil turmeric before drying? | It spreads colour, gelatinises starch and shortens drying. | Broken cells let curcumin and water move. | Saying it is only to clean it.
+Oil or oleoresin for an instant noodle masala? | Oleoresin. | It brings aroma, bite and colour. | Using oil, which has only aroma.
+What makes CO₂ supercritical? | Above 31.1°C and 73.8 bar. | Then it dissolves like a liquid and flows like a gas. | Giving −78°C, which is dry ice.
+Tea fermentation: which microbe? | None. | Oxidation by the leaf's polyphenol oxidase. | Writing yeast.
+Green tea and black tea: what is the one difference? | When the enzyme is stopped. | At the start in green tea, at the end in black tea. | Saying they are different plants.
+Arabica is usually processed how, and why? | Wet. | It gives a clean, mild cup that earns more. | Mixing it with Robusta, mostly dry.
+Cocoa beans roasted without fermentation? | No chocolate flavour. | Flavour precursors form only in fermentation. | Expecting roasting to do it alone.
+W180 or W320: which cashew is bigger? | W180. | Fewer kernels make a pound. | Choosing the larger number.
+Why sterilise palm bunches at once? | To stop lipase. | Bruised fruit quickly makes free fatty acids. | Saying it is only to kill germs.
+Freshly picked vanilla has no smell. Where is it? | Locked as glucovanillin. | β-glucosidase frees vanillin in curing. | Thinking that sun adds the smell.
+Phosphine or steam for Salmonella in pepper? | Steam. | Phosphine kills insects only. | Trusting fumigation for microbes.
+%% QUIZ
+Pungent compound of black pepper is | piperine | capsaicin | gingerol | eugenol | Capsaicin is in chilli.
+FSSAI limit for moisture in chilli powder is | 11% | 5% | 15% | 20% | More would allow mould.
+High acid-insoluble ash means | sand | old age | added oil | too much water | Silica does not dissolve in acid.
+Mace is the | aril | seed | bark | root | The red net around the nutmeg.
+White pepper by the CFTRI method uses | boiling or steaming, then pulping | lime water | ethylene oxide | freeze drying | It replaces a week of steeping.
+Not a part of DIPSOL | sodium chloride | potassium carbonate | gum acacia | BHA | The fourth part is refined groundnut oil.
+Best green colour in small cardamom comes from | flue pipe curing | open sun drying | smoke drying | bleaching | Fast, dark, no smoke.
+Large cardamom is | Amomum subulatum | Elettaria cardamomum | Curcuma longa | Piper nigrum | Elettaria is the small one.
+Ginger for candy is harvested at | 5 to 6 months | 8 to 9 months | 12 months | 2 months | Before fibre forms.
+Bleached ginger is dipped in | lime water | vinegar | sugar syrup | brine | About 2%, for 6 hours.
+A poisonous colour added to turmeric is | lead chromate | carotene | annatto | caramel | FSSAI requires a negative test.
+Boiling point of liquid nitrogen is about | −196°C | −78°C | −40°C | −273°C | −78°C is dry ice.
+CTC means | crush, tear, curl | cut, toast, cool | crush, toast, cure | cure, tear, clean | Between toothed rollers.
+Bright, brisk colour of tea comes from | theaflavins | chlorophyll | caffeine | tannase | Thearubigins give depth.
+Mucilage is removed from coffee in | wet processing | dry processing | roasting | hulling | By fermentation, alkali or machine.
+Cocoa liquor has about how much fat? | 55% | 10% | 22% | 90% | 22% is a common level for powder.
+CNSL is recovered best by | oil bath roasting | drum roasting | sun drying | freezing | Drum roasting burns most of it.
+Sour taste of tamarind is due to | tartaric acid | citric acid | malic acid | lactic acid | 8 to 18% in the pulp.
+Main fatty acid of coconut oil is | lauric | oleic | palmitic | linoleic | About 48%.
+Colour from Bixa seeds that dissolves in water is | norbixin | bixin | curcumin | capsanthin | Made from bixin with alkali.
+Kalipak is made from | green arecanut | ripe arecanut | cashew apple | coconut | Boiled, cut and dried.
+ASTA is a body from | the United States | Europe | India | Japan | American Spice Trade Association.
+%% LINKS
+Watch the full course | Post harvest operations: fruits, vegetables, spices, plantation crops, IIT Kharagpur | https://onlinecourses.nptel.ac.in/e-learning/preview/noc24_ag11 | Free NPTEL lectures
+Read the full course | Class notes, Acharya N.G. Ranga Agricultural University | https://rajneeshrajoria.weebly.com/uploads/4/9/0/6/49069889/spices.pdf | Growing and curing of each crop
+Standards | FSSAI: salt, spices and condiments | https://www.fssai.gov.in/upload/uploadfiles/files/10_%20Chapter%202_9%20(Salt,%20Spices,%20Condiments%20and%20related%20products).pdf | Source of the limits here
+Go further | Chilli powder processing, NIFTEM | https://niftem.ac.in/newsite/pmfme/wp-content/uploads/2022/08/chillipowderprocessing.pdf | For starting a small unit
+Go further | Tea after harvest, TNAU | https://agritech.tnau.ac.in/postharvest/pht_plantationcrop_tea.html | Short notes

@@ -1,0 +1,182 @@
+# AFTN312 | Processing Technology of Cereals
+@ Incomplete: made from the last page of the printed outline only (lecture topics 14 to 16 and the practical list). Lecture topics 1 to 13 are missing and will be added when the first pages arrive.
+## Millets
+### Why millets matter, and which grow in India
+Millets are small-seeded grasses that give a crop with little water, on poor soil, in 60 to 100 days. They have no gluten, more fibre and minerals than polished rice, and digest slowly.
+| Major | Local name | Known for |
+| Sorghum | Jowar | Largest area |
+| Pearl millet | Bajra | Iron, more fat |
+| Finger millet | Ragi, mandua | Calcium, about 350 mg in 100 g |
+Small (minor) millets: foxtail (kangni), little (kutki), kodo, barnyard (jhangora, sanwa), proso (chena).
+> Mandua and jhangora are the traditional millets of the Kumaon and Garhwal hills.
+! Ragi for calcium, bajra for iron.
+Q: Why are millets called climate-smart?
+A: They are C4 plants: they use water and light well and stand heat.
+### Problems of processing millets, and how to use them
+| Problem | Reason | Remedy |
+| Short life of bajra flour | Fat and active lipase make it rancid and bitter in 10 to 15 days | Heat (blanch, dry heat), pack, mill fresh |
+| Low use of minerals | Phytate, tannin | Soak, germinate, ferment, remove bran |
+| Hard to remove husk | Tiny grain, tight husk | Special hullers, more than one pass |
+| Dark colour, rough feel | Pigment in bran | Decorticate, mild acid soak |
+| Does not form dough | No gluten | Blend with wheat, use hot water, add gum |
+| Little demand | Habit, time to cook | Ready mixes, flakes, noodles, biscuits |
+Uses: roti, porridge, malt, popped ragi, extruded snacks, biscuits, idli and dosa, beer.
+! Most trouble with millets comes from the bran and the germ: tannin, phytate, fat.
+Q: Why does bajra flour turn bitter faster than wheat flour?
+A: It has more fat, and lipase sets free fatty acids that then oxidise.
+### Processing small millets
+1. Clean: sieve and aspirate, remove stones.
+2. Grade by size: even grain hulls better.
+3. Dehusk: rubber roll, centrifugal or impact huller.
+4. Separate the husk with air.
+5. Polish lightly, or keep the bran for whole millet rice.
+6. Grade, pack; or go on to flour, flakes, puffed grain.
+Traditional: pounding or stone mill, slow and with many broken grains. Moisture near 10 to 12% gives a good yield of whole grains.
+Ragi is different: its seed coat is stuck to a soft kernel, so it is usually ground whole, malted, or decorticated after steaming.
+! Small millets are first husked like paddy. Ragi, jowar and bajra have no such husk.
+## Infant and breakfast foods
+### Infant foods from cereals and millets
+From 6 months, breast milk alone is not enough. Complementary food should be rich in energy, easy to swallow, digestible, safe and not too thick.
+The problem is bulk: starch swells, the gruel is thick, and if water is added it has too little energy. Malt solves this: amylase cuts the starch, so more solids fit in the same thickness.
+1. Malt ragi or wheat: steep, germinate 2 days, dry, rub off rootlets.
+2. Roast cereal and pulse.
+3. Grind and sieve.
+4. Blend, for example 70 cereal : 30 pulse, with milk powder, sugar, vitamins and minerals.
+5. Pack dry.
+Industrial: roller drying gives thin flakes that mix at once with milk. Extrusion cooking is the other way.
+! Malting lowers thickness. That is its main job in baby food.
+Q: Why must sprouted grain be dried and roasted before use?
+A: Warm wet grain grows microbes and mould. Heat makes it safe and adds flavour.
+### Flaked, puffed, expanded, extruded, shredded
+| Product | Principle | Example |
+| Flaked | Cook, temper, flatten between heavy rolls, toast | Cornflakes, poha |
+| Puffed | Sudden release of steam inside the grain | Murmura, popcorn, gun-puffed wheat |
+| Expanded | Pellet with 10 to 12% water swells in hot oil or air | Fryums |
+| Extruded | Screw cooks and pushes dough through a die | Kurkure type snacks, pasta (cold) |
+| Shredded | Cooked wheat squeezed into threads by grooved rolls, layered, baked | Shredded wheat |
+Puffing: by dry heat with salt or sand (250°C, a few seconds) or by gun (high pressure steam, then opened).
+! Puffing and expanding need water that turns to steam at once. Flaking needs rolls.
+Q: Why does popcorn pop but wheat hardly does?
+A: Its hard glassy endosperm and tough hull hold steam up to about 9 bar, then burst.
+### Extrusion cooking in more detail
+Zones: feed, compression (kneading), metering (cooking), then the die. Heat comes from friction, steam and jackets.
+Feed moisture 12 to 20%, barrel 120 to 180°C, seconds to 2 minutes. At the die pressure falls to normal, water flashes to steam and the product swells.
+| Single screw | Twin screw |
+| Cheap, simple | Costly, flexible |
+| Pushed by friction | Positive pumping |
+| Narrow range of feed | Sticky, fatty, wet feed too |
+It gelatinises starch, unfolds protein, kills microbes and enzymes. Lysine is partly lost.
+! Expansion rises with starch and temperature, falls with fat, fibre and moisture.
+### Breakfast cereals
+Ready to cook: oats, dalia, suji. Ready to eat: cornflakes, puffed rice, muesli.
+Cornflakes:
+1. Dry mill maize to flaking grits, without germ.
+2. Pressure cook with sugar, malt and salt.
+3. Dry to about 20% and temper so water spreads evenly.
+4. Flake between rolls.
+5. Toast at about 250 to 300°C, 1 to 2 minutes, to below 3%.
+6. Spray vitamins and syrup, pack against moisture.
+Rolled oats: clean, kiln (steam and dry, stops lipase), remove hull, steam, roll, dry.
+! The germ is removed because its fat turns rancid. Vitamins are sprayed after toasting because heat destroys them.
+## Practicals: grain quality
+### Identify grains, and find foreign matter
+Wheat: crease, brush at one end. Rice: husk with ribs. Barley: husk stuck to grain, both ends pointed. Oats: long, loose hull. Maize: large with a white germ. Jowar: round, 4 mm. Bajra: grey, drop-shaped. Ragi: tiny, brick red.
+Foreign matter % = weight of foreign matter ÷ weight of sample × 100. Divide it into organic (straw, other seeds) and inorganic or mineral (sand, stone). Take the sample by coning and quartering.
+> 500 g wheat, 6 g straw and seed, 1.5 g stones: total 1.5%, mineral 0.3%.
+! Quality of the result depends first on the sample.
+### Size and thousand kernel weight
+Measure length, breadth and thickness of 10 to 25 grains with a vernier.
+- Equivalent diameter = (L × B × T)^(1/3). Sphericity = that ÷ L.
+- Thousand kernel weight: count 1,000 whole grains, or 250 and multiply by 4.
+Heavy grain has more endosperm, so it gives more flour. Common wheat: 30 to 45 g.
+> L 6.5, B 3.0, T 2.8 mm: product 54.6, cube root 3.79, sphericity 0.58.
+! Always give the moisture with the weight.
+### Bulk density, true density and porosity
+Bulk density = weight ÷ volume with air spaces. True density = weight ÷ volume of the grain alone, found by toluene displacement.
+Porosity % = (1 − bulk ÷ true) × 100.
+> 780 and 1,300 kg/m³: porosity = 40%.
+Use: bin size, air flow in drying, cleaning by air.
+! Toluene, not water: grain soaks up water.
+### Wheat: size, vitreous kernels, appearance
+Size: shake on slotted sieves and give the % of large, medium and small grains.
+Vitreous grains look glassy and are hard and high in protein. Mealy (chalky) grains are soft and white inside. Cut 50 to 100 grains with a farinator or knife and count, or view against light.
+Appearance: bright, even colour is good. Dull grain means rain damage, black tip means fungus, shrivelled means low flour yield.
+! Vitreous for bread and semolina, mealy for biscuits.
+## Practicals: wheat, barley, oats, rice
+### Conditioning and milling of wheat
+Conditioning (tempering) adds water and rest. The bran becomes tough and comes off in large flakes, the endosperm becomes soft.
+Water to add = W × (M₂ − M₁) ÷ (100 − M₂).
+> 10 kg wheat from 11% to 15.5%: 10 × 4.5 ÷ 84.5 = 0.533 kg.
+Hard wheat: about 16 to 17%, up to 24 hours. Soft wheat: about 15%, 6 to 10 hours.
+Milling: break rolls (grooved) open the grain, plansifters and purifiers sort, reduction rolls (smooth) make flour.
+Extraction rate = flour ÷ wheat × 100. Atta 95 to 100%, maida about 70 to 72%.
+! Higher extraction: more fibre and ash, darker flour, shorter life.
+Q: Why is ash used to judge maida?
+A: Minerals are in the bran. More ash means more bran got into the flour.
+### Total minerals (ash) in flour
+Burn 3 to 5 g flour in a weighed crucible, then heat at 550 to 600°C until grey-white. Cool in a desiccator and weigh.
+Ash % = ash ÷ sample × 100, given on dry basis: × 100 ÷ (100 − moisture).
+Typical: maida about 0.5%, whole wheat flour 1.5 to 1.8%.
+> 5 g with 12% water gives 0.075 g: 1.5%, on dry basis 1.70%.
+! Always cool in a desiccator, or the ash takes up water.
+### Barley malt
+1. Steep: water changed with air rests, 2 to 3 days, to 43 to 45% moisture.
+2. Germinate: 15 to 20°C, 4 to 6 days, turned. Gibberellin from the embryo makes the aleurone release α-amylase.
+3. Kiln: warm air at first, then 80 to 85°C, to 4 to 5%. Stops growth, saves enzymes, gives colour and flavour.
+4. Remove rootlets.
+! Barley is preferred: its husk protects the shoot and later works as a filter in brewing.
+### Pearling of oats
+Pearling rubs off the hull and outer layers by stones or emery, in a pearler. Weigh before and after.
+Degree of pearling % = weight removed ÷ weight taken × 100. Too much rubbing breaks the groat and loses β-glucan and protein.
+! Oats must be steamed soon after hulling, because lipase becomes active.
+### Test milling of rice, and parboiling
+Test milling: 100 g clean paddy → rubber roll sheller → brown rice (about 78 to 80 g) → polisher → milled rice (about 68 to 70 g) → grader.
+- Total yield = milled rice ÷ paddy × 100.
+- Head rice yield = grains of at least three quarters length ÷ paddy × 100.
+Parboiling: soak (60 to 70°C, 3 to 4 hours, to about 30%), steam, dry in two stages to 14%.
+Starch gelatinises and seals cracks: fewer broken grains. B vitamins move from bran into the kernel, bran has more oil, insects attack less. But colour is darker, cooking takes longer, and drying costs more.
+! Parboiling is done before milling, in the husk.
+### Cooking tests of rice
+- L/B ratio: above 3 slender, 2.1 to 3 medium, 1.1 to 2 bold.
+- Alkali spreading value: 6 grains in 1.7% KOH, 23 hours at 30°C, score 1 to 7. High score = low gelatinisation temperature (GT): 6 to 7 low (55 to 69°C), 4 to 5 medium (70 to 74°C), 1 to 3 high (above 74°C).
+- Cooking time: press grains between glass plates each minute from the tenth, until 90% have no white core.
+- Water uptake ratio = weight cooked ÷ raw.
+- Elongation ratio = length cooked ÷ raw.
+- Gruel solid loss = dry solids in cooking water ÷ rice × 100.
+> Basmati: L/B over 3.5, elongation near 2.
+! Alkali score and GT go in opposite directions.
+### Visit to a roller flour mill and a rice mill
+Flour mill: intake and silo → cleaning (separator, destoner, magnet, scourer) → tempering → break rolls → plansifter → purifier → reduction rolls → blending, enriching → packing.
+Rice mill: pre-cleaner → parboiling unit if any → sheller → husk aspirator → paddy separator → whitener → polisher → grader → colour sorter → packing.
+In the report write capacity, flow chart, function of each machine, yield, by-products (bran, husk, germ), hygiene and your suggestions.
+! Rice bran has 15 to 20% oil and must be stabilised within hours.
+%% CARDS
+Why does bajra flour spoil in two weeks? | Lipase splits its fat, then it oxidises. | The grain is safe because fat and enzyme are kept apart until milling. | Blaming moisture only.
+What does malting do for a baby's gruel? | Makes it thinner at the same solids. | Amylase cuts the starch, so more energy fits in a spoon. | Saying it only adds taste.
+Why add water before milling wheat? | Bran gets tough, endosperm soft. | They separate cleanly. | Thinking it is to add weight.
+High alkali score: high or low gelatinisation temperature? | Low. | Starch that spreads in alkali is opened easily. | Matching high with high.
+Bulk density 750, true 1,250. Porosity? | 40%. | 1 − 0.6 = 0.4. | Answering 60%.
+Is parboiling done to milled rice? | No, to paddy in the husk. | Vitamins must move from bran into the kernel before bran is removed. | Doing it after milling.
+Why is maize degermed for cornflakes? | Germ fat turns rancid. | It also leaves large hard grits for flakes. | Saying the germ is poisonous.
+Fat in an extruder feed: more or less expansion? | Less. | It cuts friction and coats the starch. | Expecting fat to make it lighter.
+Which rice test needs 23 hours? | Alkali spreading value. | Slow action of 1.7% KOH at 30°C. | Mixing it with cooking time.
+Ash of a maida sample is 0.9%. What does it tell? | Too much bran in it. | Good maida is near 0.5%. | Calling it more nutritious maida.
+%% QUIZ
+Millet richest in calcium is | ragi | bajra | jowar | kodo | About 350 mg in 100 g.
+Barnyard millet in the hills is called | jhangora | mandua | kangni | chena | Mandua is ragi.
+Main cause of bitterness in stored bajra flour is | lipase acting on fat | mould | sugar | tannin only | Then the free fatty acids oxidise.
+Gun puffing works by | sudden release of pressure | slow drying | freezing | grinding | Steam expands the grain.
+Expansion of extruded snacks falls with | more fat | more starch | higher temperature | higher pressure at the die | Fat lubricates.
+Maida has an extraction rate of about | 70 to 72% | 95 to 100% | 40% | 85 to 90% | Atta is near 100%.
+Water needed to bring 20 kg wheat from 12% to 16% is about | 0.95 kg | 0.80 kg | 1.60 kg | 3.2 kg | 20 × 4 ÷ 84.
+True density of grain is found with | toluene | water | milk | brine | Grain soaks up water.
+α-amylase in malting is released from the | aleurone layer | husk | rootlets | endosperm starch | Signalled by gibberellin.
+Kiln temperature at the end of malting is about | 80 to 85°C | 40°C | 150°C | 200°C | Enzymes must survive.
+Rice with L/B of 3.4 is | slender | bold | medium | round | Above 3.
+Head rice means | grains at least three quarters long | broken rice | brown rice | the germ | It decides the price.
+Shredded wheat is made with | grooved rolls | a die and screw | hot sand | a gun | Cooked wheat is squeezed into threads.
+Vitreous wheat is best for | bread and semolina | cakes | starch | feed | It is hard and has more protein.
+%% LINKS
+Read more | Millets: processing, nutrition and shelf life, open review | https://pmc.ncbi.nlm.nih.gov/articles/PMC11411683/ | Research paper, free to read
+Go further | Food process engineering, IIT Kharagpur | https://www.classcentral.com/course/swayam-fundamentals-of-food-process-engineering-14075 | Free course, listed on Class Central
+Go further | ICAR e-books | https://ebook.icar.org.in/index.php/bookprocess/ugbscagri_list | Undergraduate textbooks, listed by subject
