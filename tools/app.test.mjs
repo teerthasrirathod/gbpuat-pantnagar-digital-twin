@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -392,4 +392,16 @@ test("case studies say they are demos, seniors have no names, and each ends in s
 
 test("the twinkle of the stars never reaches the posts, which share its short name", () => {
   const css = fs.readFileSync(path.join(root, "campus/app/style.css"), "utf8"); assert.ok(!/(^|[}\s,])\.tw\s*\{[^}]*animation/m.test(css.replace(/\.stars \.tw/g, ".star-tw")));
+});
+
+test("gym: hours follow India's clock, body fat matches the published equations, and every exercise is complete", () => {
+  const g = A.GYMS.find((x) => x.id === "sanctury"), at = (s) => A.gymOpen(g, Date.parse(s + "+05:30"));
+  assert.equal(at("2026-12-25T08:00").open, true); assert.equal(at("2026-12-25T12:00").open, false); assert.match(at("2026-12-25T12:00").say, /4 pm/); assert.equal(at("2026-12-25T20:59").open, true); assert.equal(at("2026-12-27T08:00").open, false); assert.match(at("2026-12-27T08:00").say, /tomorrow at 5 am/); assert.match(at("2026-12-26T22:00").say, /Monday/);
+  assert.equal(A.gymOpen(A.GYMS[0]).known, false);
+  const want = 86.010 * Math.log10((82 - 37) / 2.54) - 70.041 * Math.log10(172 / 2.54) + 36.76; assert.ok(Math.abs(A.bodyFat({ sex: "m", height: 172, neck: 37, waist: 82 }) - want) <= 1.2);
+  const wf = 163.205 * Math.log10((72 + 96 - 32) / 2.54) - 97.684 * Math.log10(162 / 2.54) - 78.387; assert.ok(Math.abs(A.bodyFat({ sex: "w", height: 162, neck: 32, waist: 72, hip: 96 }) - wf) <= 1.2); assert.equal(A.bodyFat({ sex: "m", height: 170, neck: 80, waist: 70 }), null);
+  for (const [k, m] of Object.entries(A.MOVES)) { assert.ok(m[2].every((x) => A.MUSCLES[x]), k); assert.equal(m[4].length, 3); assert.equal(m[6].length, m[7].length, k); assert.ok(m[6].length === 7 || m[6].length === 9, k); }
+  for (const k of Object.keys(A.MUSCLES)) assert.ok(Object.values(A.MOVES).some((m) => m[2].includes(k)), k);
+  for (const p of Object.values(A.PLANS)) assert.ok(p[2].every((x) => A.MOVES[x]));
+  assert.ok(Math.abs(A.FOODS.reduce((n, f) => n + f[3], 0) - 1) < 1e-9); assert.equal(A.weekOf({ "2026-12-24": { done: ["squat"] } }, "2026-12-25").filter((x) => x[1]).length, 1);
 });

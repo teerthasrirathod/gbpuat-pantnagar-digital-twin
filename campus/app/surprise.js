@@ -6,7 +6,7 @@
   const A = (window.CampusApp = window.CampusApp || {}), KEY = "pantnagar-surprise", WAIT = 100, LAST = "2027-01-08";
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), iso = (d) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   // Screens where something is being written, watched or said stay quiet.
-  A.surpriseOk = (hash, { used, seen, today }) => used >= WAIT && today <= LAST && seen !== today && !/^#?(chats|person|learn|groups|help|talk\/|reels|photos\/|me|driver|feedback|survey|dues|report|.*\/new)/.test(hash.replace(/^#/, ""));
+  A.surpriseOk = (hash, { used, seen, today }) => used >= WAIT && today <= LAST && seen !== today && !/^#?(chats|person|learn|gym|groups|help|talk\/|reels|photos\/|me|driver|feedback|survey|dues|report|.*\/new)/.test(hash.replace(/^#/, ""));
   A.surpriseLast = () => iso(new Date()) >= LAST;
   let used = 0, on = false;
   const seen = () => { try { return localStorage.getItem(KEY); } catch { return "blocked"; } };

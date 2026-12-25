@@ -45,7 +45,7 @@
   A.basket = (weave) => (weave ? '<img class="weave" src="ringal.svg" width="640" height="440" alt="A basket of green and dark ringal strips, weaving itself">' : '<img class="basket" src="ringal.webp" width="295" height="340" alt="">');
   A.caseCard = () => `<section class="cases"><div class="cases-top">${A.basket()}<div><h2>One question can become real work</h2><p>In a ringal basket every strip goes over one and under the next, and that is what holds. Students and alumni can hold like that.</p></div></div>${A.CASES.map((c) => `<a href="#cases/${c.id}"><span><small>${c.kind} · Demo</small><b>${c.title}</b><i>${c.from} → ${c.to}</i></span><span aria-hidden="true">›</span></a>`).join("")}</section>`;
   // One tap from home, for everybody.
-  A.seniorStrip = () => `<a class="senior" href="#cases">${A.basket()}<span><b>Ask a senior</b><small>Alumni and students, one question at a time</small></span><i aria-hidden="true">›</i></a>`;
+  A.seniorStrip = () => `<a class="duo senior" href="#cases">${A.basket()}<span><b>Ask a senior</b><small>One question can become real work</small></span></a>`;
   A.caseScreens = ({ S, page, esc }) => {
     const live = () => A.cloud.on && A.cloud.session && A.cloud.profile && A.cloud.profile.ready;
     S.cases = () => {
