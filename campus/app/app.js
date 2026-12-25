@@ -876,19 +876,16 @@
     if (go.ran && !(f === S.find && document.activeElement && document.activeElement.matches("input"))) { const h = $("h1"); if (h) h.focus({ preventScroll: true }); }
     go.ran = true;
   }
-  // The tapped icon grows into the band of the screen it opens, and shrinks back on the way home.
-  let icon1 = null, swiped = false;
-  addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a"); if (!a) return; icon1 = a.matches(".app") ? a.querySelector("i") : null; go.tapped = true; }, true);
+  // The next screen is there at once, then slides the last bit into place: in from the right, back from the left, and no
+  // movement between the tabs of the dock. No pictures of the old and new screen are taken; that froze slower phones.
+  let swiped = false;
+  const calmly = matchMedia("(prefers-reduced-motion: reduce)");
+  addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a, button"); if (a) go.tapped = a.closest("#dock") ? "tab" : "in"; }, true);
   addEventListener("popstate", (e) => { swiped = !!e.hasUAVisualTransition; });
   const move = () => {
-    const from = where[0], skip = swiped || !document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches; swiped = false;
-    if (skip) { go(); return; }
-    const opening = go.tapped; go.tapped = false; A.fx.aim(); document.documentElement.classList.toggle("opening", !!opening);
-    const old = opening ? null : $(".head"); icon1 = null;
-    if (old) old.style.viewTransitionName = "band";
-    let fresh = null;
-    const t = document.startViewTransition(() => { if (old) old.style.viewTransitionName = ""; go(); fresh = opening ? null : $(".head") || (where[0] === "home" ? $(`.app[data-k="${CSS.escape(from)}"] i`) : null); if (fresh) fresh.style.viewTransitionName = "band"; });
-    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { document.documentElement.classList.remove("opening"); if (fresh) fresh.style.viewTransitionName = ""; });
+    const way = go.tapped, still = swiped || way === "tab" || calmly.matches || document.hidden || !app.animate; swiped = false;
+    go(); go.tapped = "";
+    if (!still) app.animate([{ transform: `translateX(${way ? 22 : -22}px)`, opacity: 0.5 }, { transform: "none", opacity: 1 }], { duration: 150, easing: "cubic-bezier(.2,.8,.3,1)" });
   };
   let installer = null;
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; bindInstall(); const b = $("[data-put]"); if (b && !b.innerHTML) putCard(b); });

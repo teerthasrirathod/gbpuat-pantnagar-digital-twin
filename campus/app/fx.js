@@ -1,9 +1,9 @@
-/* What happens under a finger: one stroke of a brush closes into a ring, and the next screen comes in like mist over a valley.
+/* What happens under a finger: one stroke of a brush closes into a ring.
    Everything moves in held drawings, about twelve a second, the way hand-drawn animation does.
    Nothing here runs for people who asked their phone for less motion, and nothing waits for it. */
 (() => {
   "use strict";
-  const A = (window.CampusApp = window.CampusApp || {}), calm = matchMedia("(prefers-reduced-motion: reduce)"), root = document.documentElement;
+  const A = (window.CampusApp = window.CampusApp || {}), calm = matchMedia("(prefers-reduced-motion: reduce)");
   A.fx = { x: innerWidth / 2, y: innerHeight / 2 };
   const burst = (x, y) => {
     const el = document.createElement("div"); el.className = "burst"; el.setAttribute("aria-hidden", "true"); el.style.cssText = `left:${x}px;top:${y}px`;
@@ -17,6 +17,4 @@
     let { x, y } = A.fx; if (!e.detail) { const r = t.getBoundingClientRect(); x = A.fx.x = r.left + r.width / 2; y = A.fx.y = r.top + r.height / 2; } // opened from the keyboard
     burst(x, y); if (navigator.vibrate) try { navigator.vibrate(8); } catch { /* not allowed */ }
   }, true);
-  // Before a screen changes: where the opening starts, and how far it must reach.
-  A.fx.aim = () => { const { x, y } = A.fx; root.style.setProperty("--fx", x + "px"); root.style.setProperty("--fy", y + "px"); root.style.setProperty("--fr", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px"); };
 })();
