@@ -446,3 +446,15 @@ test("team: powers are named in plain words, and none of them opens the ID card 
   const sql = fs.readFileSync(new URL("../supabase/migrations/20261226_team.sql", import.meta.url), "utf8"), keys = Object.keys(A.POWERS); assert.deepEqual(plain(keys), ["posts", "people", "news", "ids_m"]);
   assert.ok(sql.includes("powers <@ array['posts', 'people', 'news', 'ids_m']")); assert.ok(sql.includes("t.owner and p <> 'ids_f'")); assert.equal(A.powerLine(keys), "All powers"); assert.equal(A.powerLine([]), "Can look, not change"); assert.equal(A.powerLine(["news"]), "Notices and surveys");
 });
+
+test("a tapped notification opens the installed app, not a browser tab that happens to be open", async () => {
+  const code = fs.readFileSync(new URL("../campus/app/sw.js", import.meta.url), "utf8");
+  const tap = async (tabs) => {
+    const on = {}, did = [], clients = tabs.map((t, i) => ({ url: "https://x.in/app/#home", focus: async () => { did.push("focus " + i); return clients[i]; }, postMessage: (m, ports) => { if (m.ask) { if (t) ports[0].postMessage(t); } else did.push("go " + i + " " + m.go); } }));
+    const self = { addEventListener: (k, f) => { on[k] = f; }, location: new URL("https://x.in/app/sw.js"), registration: {}, clients: { matchAll: async () => clients, openWindow: async (u) => did.push("open " + u) } };
+    new Function("self", code)(self); let p; on.notificationclick({ notification: { close() {}, data: { go: "#chats/p.a" } }, waitUntil: (x) => { p = x; } }); await p; return did.join(", ");
+  };
+  assert.equal(await tap([{ app: false, have: false }, { app: true }]), "focus 1, go 1 #chats/p.a");
+  assert.equal(await tap([{ app: false, have: true }]), "open ./#chats/p.a"); assert.equal(await tap([null]), "open ./#chats/p.a"); assert.equal(await tap([]), "open ./#chats/p.a");
+  assert.equal(await tap([{ app: false, have: false }]), "focus 0, go 0 #chats/p.a");
+});

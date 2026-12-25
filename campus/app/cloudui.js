@@ -137,7 +137,7 @@
       const no = () => { try { localStorage.setItem(LATER, "1"); } catch { /* asked again next time */ } box.innerHTML = ""; };
       $("[data-later]", box).onclick = no; $("[data-yes]", box).onclick = (e) => turnOn(e.currentTarget, () => { if (C.push.state() === "off") box.innerHTML = ""; else no(); });
     };
-    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { const h = e.data && e.data.go; if (typeof h === "string" && /^#[\w/.-]+$/.test(h)) { if (location.hash === h) go(); else location.hash = h; } });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { const d = e.data || {}; if (d.ask === "app" && e.ports[0]) { e.ports[0].postMessage({ app: !!A.isApp && A.isApp(), have: !!A.haveApp }); return; } const h = d.go; if (typeof h === "string" && /^#[\w/.-]+$/.test(h)) { if (location.hash === h) go(); else location.hash = h; } });
     S.news = async () => {
       if (!live()) { location.hash = "#home"; return; }
       const at = here(), boss = C.profile.admin; page("Notices", `${boss ? '<form><label>Title<input name="title" maxlength="60" required autocomplete="off"></label><label>Message <small>(optional)</small><textarea name="body" maxlength="240"></textarea></label><p class="err" role="alert"></p><button class="btn main" data-send>Send to everybody</button></form><h2>Sent</h2>' : ""}<div data-box><p class="dim">Loading…</p></div>`);
@@ -237,7 +237,7 @@
       alumni: "Respected Sir/Ma'am,\nWe are students at Pantnagar, building one app that brings Pantnagar's students, teachers and alumni together. Choose your degree and year, and you will find your batch and your department. It is a student project, not an official university service. We would be grateful if you joined and told us what you think.",
       student: "Hey all! Our class has its own group on the Pantnagar Campus app now. Exam dates, tuk-tuks, hostel numbers and a campus market are in there too. It takes a minute to join:",
     };
-    const inviteTo = (role) => { const url = "https://wa.me/?text=" + encodeURIComponent(`${INVITE[role]}\n${C.here()}#join/${role}`); window.open(url, "_blank", "noopener"); };
+    const inviteTo = (role) => share("Pantnagar Campus", `${INVITE[role]}\n${C.here()}#join/${role}`);
     A.inviteTo = inviteTo;
     // On the home screen: the groups with something new, or the one question older accounts were never asked.
     A.homeGroups = async (el) => {
