@@ -77,10 +77,10 @@
       if (!live()) { location.replace("#home"); return; }
       const p = C.profile, again = () => { if (location.hash === "#me/icon") S["me/icon"](); };
       page("My picture", `<div class="person">${face(p.name, "t", p.icon)}<h2>${esc(p.name)}</h2></div><label class="btn main filebtn">Choose a photo<input type="file" accept="image/*" data-photo></label><p class="dim">People who can see you in the app see it. The photo has a web address, and anyone with that address can open it.</p><h2>Or pick an icon</h2><div class="faces">${A.FACES.map((k) => `<button type="button" data-ic="${k}" aria-label="${k}" aria-pressed="${p.icon === k}">${icon(k)}</button>`).join("")}</div>${p.icon ? '<button class="btn" data-none>Use my first letter</button>' : ""}<p class="err" role="alert"></p>`, "#me");
-      const set = (v) => C.icon(v).then(() => { toast("Saved"); again(); }).catch((e) => { $(".err").textContent = C.say(e); });
+      const set = (v) => C.icon(v).then(() => { A.myFace(); toast("Saved"); again(); }).catch((e) => { $(".err").textContent = C.say(e); });
       for (const b of app.querySelectorAll("[data-ic]")) b.onclick = () => set(b.dataset.ic);
       if ($("[data-none]")) $("[data-none]").onclick = () => set("");
-      $("[data-photo]").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; $(".filebtn").firstChild.textContent = "Saving…"; let b; try { b = await square(f); } catch { again(); toast("That picture could not be read."); return; } try { await C.face(b); toast("Saved"); again(); } catch (x) { again(); toast(C.say(x)); } };
+      $("[data-photo]").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; $(".filebtn").firstChild.textContent = "Saving…"; let b; try { b = await square(f); } catch { again(); toast("That picture could not be read."); return; } try { await C.face(b); A.myFace(); toast("Saved"); again(); } catch (x) { again(); toast(C.say(x)); } };
     };
     S["me/seen"] = () => {
       if (!live()) { location.replace("#home"); return; }
@@ -88,11 +88,11 @@
       onForm((v) => { if (!v.seen_as) return "Choose public or private."; const b = $("form .main"); b.disabled = true; C.savePage({ seen_as: v.seen_as }).then(() => { toast("Saved"); location.hash = first ? "#feedback?saved" : "#me"; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); }); return ""; });
     };
     // Everybody who chose to be public.
-    S.people = () => {
+    S.people = (_, qs) => {
       if (!live()) { location.replace("#home"); return; }
       const at = here(), p = C.profile; let run = 0, wait = 0;
-      page("Find people", `<input type="search" data-q aria-label="Search people" placeholder="Name, branch, skill or work" autocomplete="off">${p.seen_as === "public" ? "" : '<a class="next join" href="#me/seen"><span class="num">?</span><span><b>Others cannot find you here</b><small>Choose public if you want them to.</small></span></a>'}<div data-box><p class="dim">Loading…</p></div><p class="dim">Only people who chose public are here.</p>`, "#groups");
-      const draw = async () => { const n = ++run, q = $("[data-q]").value.trim(); try { const l = await C.findPeople(q); if (n !== run || here() !== at) return; $("[data-box]").innerHTML = l.length ? ul(l.map((x) => row("#person/" + x.id, esc(x.name) + (x.ok ? ' <span class="tag g">✓</span>' : ""), x.line + (x.skills ? ". Good at " + x.skills : ""), "", face(x.name, "t", x.icon))).join("")) : `<p>${q ? "Nobody public matches that." : "Nobody is public yet."}</p>`; } catch (e) { if (n === run && here() === at) failed($("[data-box]"), e, draw); } };
+      const to = qs && C.isId(qs.get("to")) ? qs.get("to") : ""; page(to ? "Add people" : "People", `${to ? "" : A.hub("people")}<input type="search" data-q aria-label="Search people" placeholder="Name, branch, skill or work" autocomplete="off">${p.seen_as === "public" ? "" : '<a class="next join" href="#me/seen"><span class="num">?</span><span><b>Others cannot find you here</b><small>Choose public if you want them to.</small></span></a>'}<div data-box><p class="dim">Loading…</p></div><p class="dim">Only people who chose public are here.</p>`, to ? "#groups/" + to : "#home");
+      const draw = async () => { const n = ++run, q = $("[data-q]").value.trim(); try { const l = await C.findPeople(q); if (n !== run || here() !== at) return; $("[data-box]").innerHTML = l.length ? ul(l.filter((x) => x.id !== C.uid()).map((x) => `<li><a class="hit" href="#person/${x.id}">${face(x.name, "t", x.icon)}<span class="mid"><b>${esc(x.name)}${x.ok ? ' <span class="tag g">✓</span>' : ""}</b><small class="one">${esc(x.line)}</small>${x.skills ? `<small class="one sub">${esc(x.skills)}</small>` : ""}</span></a>${to ? `<button class="btn sm" data-inv="${x.id}">Invite</button>` : `<a class="btn sm" href="#chats/p.${x.id}">Message</a>`}</li>`).join("")).replace('class="rows"', 'class="rows joins"') : `<p>${q ? "Nobody public matches that." : "Nobody is public yet."}</p>`; for (const b of app.querySelectorAll("[data-inv]")) b.onclick = async () => { b.disabled = true; try { await C.dmSend(b.dataset.inv, `Join my group on this app: ${C.here()}#groups/${to}`); b.textContent = "Invited"; } catch (e) { b.disabled = false; toast(C.say(e)); } }; } catch (e) { if (n === run && here() === at) failed($("[data-box]"), e, draw); } };
       $("[data-q]").oninput = () => { clearTimeout(wait); wait = setTimeout(draw, 300); }; draw();
     };
 
