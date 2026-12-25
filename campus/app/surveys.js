@@ -2,7 +2,6 @@
 (() => {
   "use strict";
   const A = (window.CampusApp = window.CampusApp || {}), C = A.cloud;
-  A.PURPOSE = { study: ["Study together", "study", "g"], project: ["Build a project", "service", "o"], research: ["Research question", "cube", "p"], help: ["Get or give help", "ask", "y"] };
   A.QKIND = { one: "Choose one", many: "Choose several", stars: "1 to 5", text: "Write an answer" };
   // What was typed in the survey form -> what is saved, or the first thing wrong in words.
   A.cleanSurvey = (d) => {
@@ -32,28 +31,6 @@
     const failed = (box, e, again) => { box.innerHTML = `<p class="err" role="alert">${esc(C.say(e))}</p><button class="btn" data-again>Try again</button>`; box.querySelector("[data-again]").onclick = again; };
     const sure = (b, ask, fn) => { b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = ask; return; } b.disabled = true; try { await fn(); } catch (e) { b.disabled = false; toast(C.say(e)); } }; };
 
-    // --- Groups that people start -------------------------------------------------------------------------------
-    const groupCard = (g) => { const [t, i, c] = A.PURPOSE[g.purpose] || A.PURPOSE.study; return `<li><${g.joined ? `a href="#groups/${g.id}" class="hit"` : 'div class="row"'}><span class="found t-${c}">${icon(i)}</span><span class="mid"><b>${esc(g.name)}</b><small>${t}, ${g.people} ${Number(g.people) === 1 ? "person" : "people"}${g.about ? "<br>" + esc(g.about) : ""}</small></span>${g.joined ? '<span class="go" aria-hidden="true">›</span></a>' : `<button class="btn" data-join="${g.id}">Join</button></div>`}</li>`; };
-    const bindJoin = (box) => { for (const b of box.querySelectorAll("[data-join]")) b.onclick = async () => { b.disabled = true; try { await C.joinGroup(b.dataset.join); location.hash = "#groups/" + b.dataset.join; } catch (e) { b.disabled = false; toast(C.say(e)); } }; };
-    S.circles = async () => {
-      if (!live()) { location.replace("#home"); return; }
-      const at = here(); page("Study groups", '<a class="btn main" href="#circles/new">Start a group</a><input type="search" data-q aria-label="Search groups" placeholder="Genetics, robot, GATE" autocomplete="off"><div data-box><p class="dim">Loading…</p></div><p class="dim">Students, teachers and alumni can all join. Everyone who is logged in can see these groups; only members see the messages.</p>', "#groups");
-      const load = async () => {
-        let l; try { l = await C.madeGroups(); } catch (e) { if (here() === at) failed($("[data-box]"), e, load); return; }
-        if (here() !== at) return;
-        const draw = () => { const q = $("[data-q]").value.trim().toLowerCase(), r = l.filter((g) => !q || (g.name + " " + g.about).toLowerCase().includes(q)), box = $("[data-box]"); box.innerHTML = r.length ? ul(r.map(groupCard).join("")) : `<p>${l.length ? "No group like that yet." : "No groups yet. Start the first one."}</p>`; bindJoin(box); };
-        $("[data-q]").oninput = draw; draw();
-      };
-      await load();
-    };
-    S["circles/new"] = () => {
-      if (!live()) { location.replace("#home"); return; }
-      page("Start a group", `<form><fieldset class="opts seen"><legend>What is it for?</legend>${Object.entries(A.PURPOSE).map(([k, [t]], i) => `<label><input type="radio" name="why" value="${k}"${i ? "" : " checked"}><span><b>${t}</b></span></label>`).join("")}</fieldset><label>Name<input name="title" maxlength="60" required autocomplete="off" placeholder="Molecular genetics, end-sem"></label><label>What do you want to do together? <small>(can stay empty)</small><textarea name="about" maxlength="240" placeholder="One topic a day until the exam. Beginners welcome."></textarea></label><p class="err" role="alert"></p><button class="btn main">Start it</button></form>`, "#circles");
-      onForm((v) => { if (A.text(v.title).length < 3) return "Give it a name."; if (A.hasPhone(v.title + " | " + v.about)) return "Take the phone number out. People can write inside the group."; const b = $("form .main"); b.disabled = true; C.startGroup(v.title, v.why, v.about).then((id) => { toast("Your group is open"); location.hash = "#groups/" + id; }).catch((e) => { b.disabled = false; $(".err").textContent = C.say(e); }); return ""; });
-    };
-    // Under the messages of such a group: what it is for, and how to leave it.
-    A.groupFoot = async (el, id) => { try { const g = (await C.madeGroups()).find((x) => x.id === id); if (!g || !el.isConnected) return; el.innerHTML = `${g.about ? `<p>${esc(g.about)}</p>` : ""}<p class="dim">${(A.PURPOSE[g.purpose] || [""])[0]}${g.by_name ? ", started by " + esc(g.by_name) : ""}</p><button class="btn${g.mine ? " stop" : ""}" data-end>${g.mine ? "Close this group" : "Leave this group"}</button>`; sure($("[data-end]", el), g.mine ? "Tap again: its messages go too" : "Tap again to leave", async () => { await (g.mine ? C.closeGroup(id) : C.leaveGroup(id)); toast(g.mine ? "Closed" : "You left"); location.hash = "#groups"; }); } catch { /* the messages still work */ } };
-    A.openGroups = async (el) => { try { const l = (await C.madeGroups()).filter((g) => !g.joined).slice(0, 4); if (el.isConnected && l.length) { el.innerHTML = ul(l.map(groupCard).join("")); bindJoin(el); } } catch { /* shown next time */ } };
 
     // --- Answering a survey -------------------------------------------------------------------------------------
     A.surveyCard = async (el) => { if (!el || !live()) return; try { const l = await C.mySurveys(); if (el.isConnected && l.length) el.innerHTML = `<a class="next join" href="#survey/${l[0].id}"><span class="num">${l[0].questions.length}</span><span><b>${esc(l[0].title)}</b><small>${l[0].questions.length === 1 ? "question" : "quick questions"} for you</small></span></a>`; } catch { /* shown next time */ } };

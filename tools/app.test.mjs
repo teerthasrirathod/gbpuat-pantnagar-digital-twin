@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -405,6 +405,14 @@ test("gym: hours follow India's clock, body fat matches the published equations,
   for (const k of Object.keys(A.MUSCLES)) assert.ok(Object.values(A.MOVES).some((m) => m[2].includes(k)), k);
   for (const p of Object.values(A.PLANS)) assert.ok(p[2].every((x) => A.MOVES[x]));
   assert.ok(Math.abs(A.FOODS.reduce((n, f) => n + f[3], 0) - 1) < 1e-9); assert.equal(A.weekOf({ "2026-12-24": { done: ["squat"] } }, "2026-12-25").filter((x) => x[1]).length, 1);
+});
+
+test("groups: hostels, societies and other groups are sorted apart, links open groups, and messages in a row share a name", () => {
+  const l = [{ kind: "hostel", name: "Tagore Bhawan", about: "", purpose: "" }, { kind: "hostel", name: "Gandhi Bhawan", about: "", purpose: "" }, { kind: "made", name: "The Robotics Club", about: "Robots", purpose: "society" }, { kind: "made", name: "GATE 2027", about: "", purpose: "study" }], s = A.sortGroups(l);
+  assert.deepEqual(plain(s.hostels.map((g) => g.name)), ["Gandhi Bhawan", "Tagore Bhawan"]); assert.equal(s.societies.length, 1); assert.equal(s.others.length, 1); assert.equal(A.sortGroups(l, "robot").hostels.length, 0); assert.equal(A.sortGroups(l, "hostel").hostels.length, 2);
+  const id = "0a1b2c3d-0000-4000-8000-000000000001"; assert.match(A.groupLinks(`Join https://x.in/app/#groups/${id}`), new RegExp(`href="#groups/${id}"`)); assert.equal(A.groupLinks("https://evil.example/#groups/abc"), "https://evil.example/#groups/abc");
+  const r = A.runs([{ author: "a", created_at: "2026-12-26T10:00:00Z" }, { author: "a", created_at: "2026-12-26T10:01:00Z" }, { author: "b", created_at: "2026-12-26T10:02:00Z" }]); assert.deepEqual(plain(r.map((m) => [m.first, m.last])), [[true, false], [false, true], [true, true]]);
+  const sql = fs.readFileSync(new URL("../supabase/migrations/20261226_hostels_societies_faces.sql", import.meta.url), "utf8"); for (const h of A.HOSTELS) assert.ok(sql.includes(`('${h.id}','${h.name}',${h.who === "Boys" ? "false" : "true"})`), h.id);
 });
 
 test("quiz: every question has its unit, mistakes stay until right twice, and a practice paper is complete and the same for everybody", () => {
