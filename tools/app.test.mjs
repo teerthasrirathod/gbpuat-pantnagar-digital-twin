@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "ids.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -440,4 +440,9 @@ test("student ID: batches, numbers and hostel suggestions follow what the studen
   assert.deepEqual(g("f", B, "M.Sc.", "", "1st year"), ["golden-jubilee"]); assert.deepEqual(g("f", B, "B.Tech", "Biotechnology", "1st year"), ["saraswati"]); assert.equal(g("f", T, "B.Tech", "Civil Engineering", "3rd year").length, 4); assert.deepEqual(g("f", "Agriculture", "MBA", "", "1st year"), ["ambedkar"]); assert.deepEqual(g("f", "Fisheries", "B.F.Sc.", "", "4th year"), ["kasturba"]);
   const who = Object.fromEntries(A.HOSTELS.map((h) => [h.id, h.who])); who["mandakini-3"] = "Girls";
   for (const sex of ["f", "m"]) for (const c of A.COLLEGES) for (const d of A.DEGREES) for (const dep of ["", "Biotechnology", "Food Technology"]) for (const y of A.STUDY_YEARS) for (const h of g(sex, c, d, dep, y)) assert.equal(who[h], sex === "f" ? "Girls" : "Boys", [sex, c, d, y, h].join());
+});
+
+test("team: powers are named in plain words, and none of them opens the ID card of a woman", () => {
+  const sql = fs.readFileSync(new URL("../supabase/migrations/20261226_team.sql", import.meta.url), "utf8"), keys = Object.keys(A.POWERS); assert.deepEqual(plain(keys), ["posts", "people", "news", "ids_m"]);
+  assert.ok(sql.includes("powers <@ array['posts', 'people', 'news', 'ids_m']")); assert.ok(sql.includes("t.owner and p <> 'ids_f'")); assert.equal(A.powerLine(keys), "All powers"); assert.equal(A.powerLine([]), "Can look, not change"); assert.equal(A.powerLine(["news"]), "Notices and surveys");
 });

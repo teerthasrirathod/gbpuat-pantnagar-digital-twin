@@ -202,6 +202,11 @@
   // Older cards of mine go when a new one is sent.
   const uncard = async (keep) => { try { const l = await call("/storage/v1/object/list/cards", { method: "POST", body: { prefix: C.uid(), limit: 100 } }), old = (l || []).map((f) => `${C.uid()}/${f.name}`).filter((x) => x !== keep); if (old.length) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: old } }); } catch { /* tried again with the next one */ } };
   C.idDecide = async (who, yes, reason) => { const card = await rpcs("id_decide", { who, yes, reason }); if (card) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: [card] } }); };
+  // The team and the admins of groups.
+  C.teamMe = () => rpcs("team_me"); C.teamTold = () => rpcs("team_told"); C.teamList = () => rpcs("team_list"); C.teamLog = () => rpcs("team_history"); C.teamFind = (q) => rpcs("team_find", { q }); C.teamWaiting = () => rpcs("team_waiting");
+  C.teamSet = (who, new_title, new_powers) => rpcs("team_set", { who, new_title, new_powers }); C.teamDrop = (who) => rpcs("team_drop", { who }); C.teamInvite = (mail, new_title, new_powers) => rpcs("team_invite", { mail, new_title, new_powers }); C.teamUninvite = (mail) => rpcs("team_uninvite", { mail });
+  C.keepers = () => rpcs("keepers"); C.keeperPeople = (s) => rpcs("keeper_people", { s }); C.groupAdmins = (s) => rpcs("group_admins", { s }); C.groupRemove = (s, who) => rpcs("group_remove", { s, who });
+  C.keeperSet = async (s, who, yes) => { const card = await rpcs("keeper_set", { s, who, yes }); if (card) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: [card] } }).catch(() => {}); };
   C.cardFile = (path) => C.privateFile("cards", path);
   C.studyFile = (path) => C.privateFile("study", path);
   C.privateFile = async (box, path) => { const c = await config(), t = await token(); let r; try { r = await fetch(`${c.supabaseUrl}/storage/v1/object/authenticated/${box}/${path}`, { headers: { apikey: c.supabaseAnonKey, Authorization: "Bearer " + t } }); } catch { throw Object.assign(new Error("offline"), { offline: true }); } if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); };
