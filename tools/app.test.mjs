@@ -358,3 +358,11 @@ test("the plan of several courses finishes each one before its exam, and today's
   assert.equal(new Set(two.flatMap((d) => d.topics).map((t) => t.code + t.t)).size, two.flatMap((d) => d.topics).length);
   assert.equal(tr.plan([], today).length, 0);
 });
+
+test("the surprise comes once a day, after a while, and never on a screen where something is written", () => {
+  const b = { matchMedia: () => ({ matches: false }), addEventListener() {}, setInterval() {}, localStorage: {}, document: {}, location: { hash: "" } }; b.window = b; vm.createContext(b);
+  vm.runInContext(fs.readFileSync(path.join(root, "campus/app/surprise.js"), "utf8"), b); const ok = b.CampusApp.surpriseOk, now = { used: 200, seen: null, today: "2026-12-26" };
+  for (const h of ["#home", "#market", "#exams", "#hostels/tagore", ""]) assert.equal(ok(h, now), true, h);
+  for (const h of ["#chats", "#talk/3", "#reels", "#wanted/new", "#market/new", "#me/profile", "#driver", "#help", "#learn/test", "#learn/read/x", "#person/3"]) assert.equal(ok(h, now), false, h);
+  assert.equal(ok("#home", { ...now, used: 40 }), false); assert.equal(ok("#home", { ...now, seen: "2026-12-26" }), false); assert.equal(ok("#home", { ...now, seen: "2026-12-25" }), true); assert.equal(ok("#home", { ...now, today: "2027-01-09" }), false);
+});
