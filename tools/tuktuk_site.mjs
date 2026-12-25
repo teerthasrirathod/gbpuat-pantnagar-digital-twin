@@ -46,14 +46,16 @@ export function unpackCampus(C) {
 }
 const hash = (s) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 10);
 
+let kept = null;   // the file runs only once in one build
 export function readCampus(root) {
+  if (kept) return kept;
   const require = createRequire(import.meta.url);
   const had = globalThis.window;
   globalThis.window = {};
   require(path.join(root, "campus/data/campus-data.js"));
   const D = globalThis.window.CAMPUS;
   globalThis.window = had;
-  return D;
+  return (kept = D);
 }
 
 export function isSecretKey(key) {

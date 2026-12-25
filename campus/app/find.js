@@ -10,6 +10,7 @@
     ["Tuk-tuk", "See who is coming", "../tuktuk/#student", "tuk", "auto rickshaw toto e-rickshaw ride टुक driver"],
     ["Drive a tuk-tuk", "ड्यूटी चालू करें, for drivers", "#driver", "tuk", "driver duty ड्राइवर auto"],
     ["Campus market", "Buy things, skills and services", "#market", "market", "buy purchase shop olx kharidna khareedna खरीदना kharid konali konu కొనాలి కొనడం bazaar बाज़ार second hand marketplace product"],
+    ["Weather and sky", "Pantnagar now, and any time of day", "#sky", "old", "weather mausam मौसम vatavaranam వాతావరణం rain barish बारिश fog kohra कोहरा temperature sun moon sunrise sunset wind humidity"],
     ["Old Kumaon", "The designs in this app and where they come from", "#old", "old", "kumaon culture museum aipan likhai dann carpet carving vasudhara lakhudiyar ऐपण कुमाऊं संस्कृति"],
     ["Pantnagar, the rising sun", "Why the sun on the home screen is our campus map", "#sun", "old", "theme pantnagar rising sun map plan look design"],
     ["Make your own poster", "Your idea could be the next look of this app", "#next", "old", "next theme coming suggest idea poster submit look design"],

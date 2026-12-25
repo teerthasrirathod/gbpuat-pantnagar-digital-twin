@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -365,4 +365,21 @@ test("the surprise comes once a day, after a while, and never on a screen where 
   for (const h of ["#home", "#market", "#exams", "#hostels/tagore", ""]) assert.equal(ok(h, now), true, h);
   for (const h of ["#chats", "#talk/3", "#reels", "#wanted/new", "#market/new", "#me/profile", "#driver", "#help", "#learn/test", "#learn/read/x", "#person/3"]) assert.equal(ok(h, now), false, h);
   assert.equal(ok("#home", { ...now, used: 40 }), false); assert.equal(ok("#home", { ...now, seen: "2026-12-26" }), false); assert.equal(ok("#home", { ...now, seen: "2026-12-25" }), true); assert.equal(ok("#home", { ...now, today: "2027-01-09" }), false);
+});
+test("sun and moon stand where they really are over Pantnagar", () => {
+  const A = box.CampusApp, at = (s) => Date.parse(s + "+05:30"), noon = A.sunAt(at("2026-12-25T12:12:00")), eve = A.sunAt(at("2026-06-21T18:00:00"));
+  assert.ok(Math.abs(noon.alt - 37.6) < 0.7 && Math.abs(noon.az - 180) < 1.5, JSON.stringify(noon)); assert.ok(eve.az > 270 && eve.az < 300);
+  for (const t of ["2026-12-25T09:00:00", "2026-03-20T16:40:00"]) assert.ok(Math.abs(A.sunAt(at(t)).alt - A.sun(at(t)).alt) < 0.05);
+  const st = A.sunTimes(at("2026-12-25T15:00:00")); assert.ok(Math.abs(st.rise - at("2026-12-25T07:04:00")) < 24e4 && Math.abs(st.set - at("2026-12-25T17:21:00")) < 24e4);
+  const full = A.moonAt(at("2026-12-24T07:00:00")), dark = A.moonAt(at("2026-08-12T23:00:00")); assert.ok(full.lit > 0.98, full.lit); assert.ok(dark.lit < 0.02, dark.lit);
+  const m = A.shadow(90, 10), n = A.shadow(180, 45); assert.ok(m[0] < -5 && Math.abs(m[1]) < 0.01, "morning shadows fall west"); assert.ok(Math.abs(n[1] + 1) < 0.01, "at noon they fall north");
+});
+test("weather is read hour by hour and never made up", () => {
+  const A = box.CampusApp, n = 48, time = Array.from({ length: n }, (_, i) => new Date(Date.parse("2026-12-25T00:00Z") + i * 36e5).toISOString().slice(0, 16)), fill = (f) => Array.from({ length: n }, (_, i) => f(i));
+  const hourly = { time, temperature_2m: fill((i) => i), relative_humidity_2m: fill(() => 80), precipitation: fill(() => 0), weather_code: fill((i) => (i < 10 ? 45 : 61)), cloud_cover: fill(() => 50), visibility: fill((i) => (i === 3 ? null : 200)), wind_speed_10m: fill(() => 5), wind_direction_10m: fill(() => 350) };
+  const made = "2026-12-24T20:00:00Z", w = A.readWeather({ generatedAt: made, points: [{ hourly }] }, 0), at = (s) => A.weatherAt(w, Date.parse(s + "+05:30"));
+  assert.equal(at("2026-12-25T06:30:00").temp, 6.5); assert.equal(at("2026-12-25T06:30:00").name, "Fog"); assert.equal(at("2026-12-25T09:40:00").name, "Rain", "a code is taken whole, not averaged");
+  assert.equal(at("2026-12-24T23:00:00"), null); assert.equal(at("2026-12-28T00:00:00"), null); assert.ok(Number.isNaN(at("2026-12-25T03:10:00").vis)); assert.equal(A.weatherAt(null, 0), null);
+  assert.equal(A.readWeather({ points: [{ hourly: { time } }] }, 0), null); assert.equal(A.readWeather({}, 0), null); assert.ok(A.readWeather([{ hourly }], 5).made === 5);
+  assert.equal(A.weatherAge(w, Date.parse(made) + 36e5), "60 min old"); assert.equal(A.weatherAge(w, Date.parse(made) + 5 * 36e5), "5 hours old"); assert.equal(A.compass(350), "N");
 });
