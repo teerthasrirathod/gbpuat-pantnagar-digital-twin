@@ -790,6 +790,7 @@
   A.surveyScreens({ S, app, $, page, esc, ul, icon, toast, onForm });
   A.watchScreens({ S, app, page, esc, icon });
   A.wantedScreens({ S, app, $, page, esc, ul, icon, shrink, share, toast, onForm, removeBtn });
+  A.caseScreens({ S, page, esc });
   A.talkScreens({ S, app, $, page, esc, icon, share, toast, onForm });
   A.cloudScreens({ S, app, $, page, esc, ul, opts, icon, kindBar, shrink, share, toast, onForm, removeBtn, local: () => db.all("offers"), inapp: INAPP && !installed(), chrome: () => (IOS ? inSafari() : inChrome()), go: () => go(), more: () => `<h2>More</h2>${ul([["#news", "Notices", "News for everybody"], ["#more", "Everything else", "Certificates, library, tools to try"], ["#about", "What is real", "What works, and who makes this"], ["#backup", "Backup", "Save or move your lists"]].map(([h, t, x]) => link(h, t, x)).join(""))}<button class="btn" data-install hidden>Install the app</button>` });
   // Leaves the browser inside Instagram and the like. Works from about iOS 17; older ones copy the link.

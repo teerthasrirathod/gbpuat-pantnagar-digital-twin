@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -382,4 +382,10 @@ test("weather is read hour by hour and never made up", () => {
   assert.equal(at("2026-12-24T23:00:00"), null); assert.equal(at("2026-12-28T00:00:00"), null); assert.ok(Number.isNaN(at("2026-12-25T03:10:00").vis)); assert.equal(A.weatherAt(null, 0), null);
   assert.equal(A.readWeather({ points: [{ hourly: { time } }] }, 0), null); assert.equal(A.readWeather({}, 0), null); assert.ok(A.readWeather([{ hourly }], 5).made === 5);
   assert.equal(A.weatherAge(w, Date.parse(made) + 36e5), "60 min old"); assert.equal(A.weatherAge(w, Date.parse(made) + 5 * 36e5), "5 hours old"); assert.equal(A.compass(350), "N");
+});
+
+test("case studies say they are demos, seniors have no names, and each ends in something that can be opened", () => {
+  for (const c of A.CASES) { assert.match(c.id, /^[a-z]+$/); const says = c.steps.flatMap((s) => s[1]); assert.equal(says.filter((x) => x[2] === "end").length, 1); assert.equal(says[says.length - 1][2], "end"); assert.ok(c.end.links.length && c.end.real);
+    for (const [[name, line], words] of says) { assert.ok(words.length <= 500); if (/^Alumni/.test(line)) assert.equal(name, "A senior"); assert.ok(!/GBPUAT|Pant University|\u2014/.test(words + line)); } }
+  assert.match(A.caseCard(), /Demo/); assert.ok(JSON.stringify(A.CASES).includes("10.21203/rs.3.rs-11004484/v1"));
 });
