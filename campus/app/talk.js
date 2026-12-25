@@ -153,7 +153,7 @@
         if (C.profile.created_at && Date.now() - new Date(C.profile.created_at) < 6e5) return;  // everything is new to them
       }
       const d = document.createElement("dialog"), [first, ...rest] = N.items; d.className = "fresh"; d.setAttribute("aria-labelledby", "fresh-h");
-      d.innerHTML = `<div class="fresh-in"><h2 id="fresh-h" tabindex="-1" autofocus>New in the app</h2><a class="fresh-one" href="${first[4]}">${A.pot()}<span><b>${first[2]}</b><small>${first[3]}</small></span><i>Open</i></a><ul>${rest.map(([i, c, t, s, h]) => `<li><a href="${h}"><span class="found t-${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span></a></li>`).join("")}</ul></div><div class="fresh-end"><button class="btn">Go to the app</button></div>`;
+      d.innerHTML = `<div class="fresh-in"><h2 id="fresh-h" tabindex="-1" autofocus>New in the app</h2><a class="fresh-one" href="${first[4]}">${A.basket()}<span><b>${first[2]}</b><small>${first[3]}</small></span><i>Open</i></a><ul>${rest.map(([i, c, t, s, h]) => `<li><a href="${h}"><span class="found t-${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span></a></li>`).join("")}</ul></div><div class="fresh-end"><button class="btn">Go to the app</button></div>`;
       d.onclick = (e) => { if (e.target === d || e.target.closest("a, button")) d.close(); }; d.onclose = () => d.remove(); document.body.append(d); d.showModal();
     };
     S.new = () => { if (!live()) { location.replace("#home"); return; } location.replace("#home"); setTimeout(() => A.whatsNew(true), 500); };

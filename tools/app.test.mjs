@@ -389,3 +389,7 @@ test("case studies say they are demos, seniors have no names, and each ends in s
     for (const [[name, line], words] of says) { assert.ok(words.length <= 500); if (/^Alumni/.test(line)) assert.equal(name, "A senior"); assert.ok(!/GBPUAT|Pant University|\u2014/.test(words + line)); } }
   assert.match(A.caseCard(), /Demo/); assert.ok(JSON.stringify(A.CASES).includes("10.21203/rs.3.rs-11004484/v1"));
 });
+
+test("the twinkle of the stars never reaches the posts, which share its short name", () => {
+  const css = fs.readFileSync(path.join(root, "campus/app/style.css"), "utf8"); assert.ok(!/(^|[}\s,])\.tw\s*\{[^}]*animation/m.test(css.replace(/\.stars \.tw/g, ".star-tw")));
+});

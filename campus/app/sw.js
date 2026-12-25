@@ -1,7 +1,7 @@
 /* Lets the app open without internet. Only the app's own files and the shared campus map are kept; the tuk-tuk page
    always comes from the network, because an old copy of a live map would be misleading. */
 const VERSION = "__VERSION__";
-const FILES = ["./", "manifest.json", "anek.woff2", "logo-poster-192.png", "sun.webp", "field.webp", "dawn.webp", "dawn-cut.webp", "day.webp", "club.jpg", "campus.jpg", "town.json", "../tuktuk/campus-core.js", "../tuktuk/campus-blocks.js"];
+const FILES = ["./", "manifest.json", "anek.woff2", "logo-poster-192.png", "sun.webp", "bark-semal.webp", "bark-poplar.webp", "bark-jarul.webp", "ringal.webp", "field.webp", "dawn.webp", "dawn-cut.webp", "day.webp", "club.jpg", "campus.jpg", "town.json", "../tuktuk/campus-core.js", "../tuktuk/campus-blocks.js"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open("campus-app-" + VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("campus-app-") && k !== "campus-app-" + VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
