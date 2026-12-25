@@ -146,19 +146,25 @@
     };
 
     // --- New in the app: once after an update, on the home screen -----------------------------------------------------
-    A.whatsNew = () => {
+    A.whatsNew = (asked) => {
       const K = "pantnagar-new", N = A.WHATSNEW; if (!live() || document.querySelector("dialog[open]")) return;
-      try { if (localStorage.getItem(K) === N.id) return; localStorage.setItem(K, N.id); } catch { return; }
-      if (C.profile.created_at && Date.now() - new Date(C.profile.created_at) < 6e5) return;  // everything is new to them
-      const d = document.createElement("dialog"); d.className = "fresh"; d.setAttribute("aria-labelledby", "fresh-h");
-      d.innerHTML = `<h2 id="fresh-h" tabindex="-1" autofocus>New in the app</h2><p>What we have added</p><ul>${N.items.map(([i, c, t, s, h]) => `<li><a href="${h}"><span class="found t-${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span></a></li>`).join("")}</ul><button class="btn main">Close</button>`;
+      if (!asked) {
+        try { if (localStorage.getItem(K) === N.id) return; localStorage.setItem(K, N.id); } catch { return; }
+        if (C.profile.created_at && Date.now() - new Date(C.profile.created_at) < 6e5) return;  // everything is new to them
+      }
+      const d = document.createElement("dialog"), [first, ...rest] = N.items; d.className = "fresh"; d.setAttribute("aria-labelledby", "fresh-h");
+      d.innerHTML = `<div class="fresh-in"><h2 id="fresh-h" tabindex="-1" autofocus>New in the app</h2><a class="fresh-one" href="${first[4]}">${A.pot()}<span><b>${first[2]}</b><small>${first[3]}</small></span><i>Open</i></a><ul>${rest.map(([i, c, t, s, h]) => `<li><a href="${h}"><span class="found t-${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span></a></li>`).join("")}</ul></div><div class="fresh-end"><button class="btn">Go to the app</button></div>`;
       d.onclick = (e) => { if (e.target === d || e.target.closest("a, button")) d.close(); }; d.onclose = () => d.remove(); document.body.append(d); d.showModal();
     };
+    S.new = () => { if (!live()) { location.replace("#home"); return; } location.replace("#home"); setTimeout(() => A.whatsNew(true), 500); };
     const look = async (el) => { if (!el || !boss()) return; try { const [a, b] = await Promise.all([C.talk("waiting"), C.held()]), n = a.length + b.length; if (el.isConnected && n) el.innerHTML = `<a class="next" href="#talk/waiting"><span class="num">${n > 19 ? "20+" : n}</span><span><b>waiting for you</b><small>Look at them before others do</small></span></a>`; } catch { /* shown next time */ } };
+    A.fromAlumni = async (el) => {
+      try { const l = await C.talk("alumni", null); if (!el.isConnected) return; el.innerHTML = l.length ? l.map((t) => post(t)).join("") : `<p>${EMPTY.alumni}</p><button class="btn" data-bring>Invite alumni</button>`; bind(el, l, () => A.fromAlumni(el)); const i = el.querySelector("[data-bring]"); if (i) i.onclick = () => A.inviteTo("alumni"); } catch (e) { if (el.isConnected) failed(el, e, () => A.fromAlumni(el)); }
+    };
     A.talkCard = async (el) => {
       if (!el || !live()) return;
       el.innerHTML = '<div data-look></div><div data-top></div>'; look($("[data-look]", el)); if (C.profile.role !== "alumni") return;  // alumni find the discussions on their home screen, everyone else under Explore
-      try { const l = (await C.talk("home")).slice(0, 3), top = el.querySelector("[data-top]"); if (!top || !top.isConnected) return; top.innerHTML = `<div class="h-row"><h2>Pantnagar talk</h2><a href="#talk">See all</a></div><a class="tw-new" href="#talk/new">${A.face(C.profile.name, "t", C.profile.icon)}<span>${ask()}</span></a>${l.map((t) => post(t)).join("")}${A.caseCard()}<div class="acts"><a class="btn" href="#photos">Photos and reels</a></div>`; bind(top, l, () => A.talkCard(el)); } catch { el.innerHTML = ""; /* shown next time */ }
+      try { const l = (await C.talk("home")).slice(0, 3), top = el.querySelector("[data-top]"); if (!top || !top.isConnected) return; top.innerHTML = `<div class="h-row"><h2>Pantnagar talk</h2><a href="#talk">See all</a></div><a class="tw-new" href="#talk/new">${A.face(C.profile.name, "t", C.profile.icon)}<span>${ask()}</span></a>${l.map((t) => post(t)).join("")}<div class="acts"><a class="btn" href="#photos">Photos and reels</a></div>`; bind(top, l, () => A.talkCard(el)); } catch { el.innerHTML = ""; /* shown next time */ }
     };
     const heldCard = (h) => `<article class="tw" data-held="${h.kind}:${esc(h.id)}"><span class="tw-face">${A.face(h.who, "o", "")}</span><div><p class="tw-who"><b>${esc(h.who)}</b> <span class="tag">${h.kind === "offer" ? "Market" : "Group"}</span> <time>${A.ago(h.created_at)}</time></p><p class="tw-line">${esc(h.line)}</p><p class="tw-text">${esc(h.body)}</p><p class="tw-wait">${h.why === "words" ? "Held because of a word on your list" : "Hidden after three reports"}</p><div class="acts"><button class="btn main" data-do="keep">Let it through</button><button class="btn stop" data-do="remove">Remove</button><button class="btn stop" data-do="block">Remove and block</button></div></div></article>`;
     S["talk/waiting"] = () => {

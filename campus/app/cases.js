@@ -43,9 +43,16 @@
     <g class="top"><path fill="url(#cu)" d="M12 76c0-18 14-30 30-36 2-8 0-14-8-24h52c-8 10-10 16-8 24 16 6 30 18 30 36z"/><ellipse cx="60" cy="16" rx="26" ry="5" fill="#3a110a"/><ellipse cx="60" cy="16" rx="26" ry="5" fill="none" stroke="#f0b27f" stroke-width="2"/><g fill="none" stroke="#ffd2a1" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round">${[[30, 64], [46, 66], [62, 66], [78, 66], [92, 64], [42, 54], [60, 55], [77, 54]].map(([x, y]) => `<path d="M${x - 5} ${y}q5 4 10 0"/>`).join("")}</g></g>
     <path class="seam" d="M12 78h96" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/></svg>`;
   A.caseCard = () => `<section class="cases"><div class="cases-top">${A.pot()}<div><h2>One question can become real work</h2><p>In Kumaon a copper pot is beaten in two halves, then joined. Here students are one half and alumni the other.</p></div></div>${A.CASES.map((c) => `<a href="#cases/${c.id}"><span><small>${c.kind} · Demo</small><b>${c.title}</b><i>${c.from} → ${c.to}</i></span><span aria-hidden="true">›</span></a>`).join("")}</section>`;
+  // One tap from home, for everybody.
+  A.seniorStrip = () => `<a class="senior" href="#cases">${A.pot()}<span><b>Ask a senior</b><small>Alumni and students, one question at a time</small></span><i aria-hidden="true">›</i></a>`;
   A.caseScreens = ({ S, page, esc }) => {
     const live = () => A.cloud.on && A.cloud.session && A.cloud.profile && A.cloud.profile.ready;
-    S.cases = () => { if (!live()) { location.replace("#home"); return; } S.talk.st = { tab: "alumni" }; location.replace("#talk"); };
+    S.cases = () => {
+      if (!live()) { location.replace("#home"); return; }
+      const alum = A.cloud.profile.role === "alumni";
+      page("Ask a senior", `<p>${alum ? "Give students a real problem from your lab or your work, or answer one of theirs." : "Stuck on something? Seniors who studied here and teachers can answer you."}</p><a class="btn main" href="#talk/new?ask">${alum ? "Give a problem" : "Ask your question"}</a>${A.caseCard()}<h2>From alumni</h2><div data-alumni aria-live="polite"><p class="dim">Loading…</p></div>`);
+      A.fromAlumni(document.querySelector("[data-alumni]"));
+    };
     S["cases/id"] = (id) => {
       const c = A.CASES.find((x) => x.id === id); if (!live() || !c) { location.replace(live() ? "#cases" : "#home"); return; }
       const link = ([t, s, u]) => `<a class="tw-link case-link" href="${esc(u)}"${/^https/.test(u) ? ' target="_blank" rel="noopener"' : ""}><span><b>${esc(t)}</b><small>${esc(s)}</small></span><span aria-hidden="true">${/^https/.test(u) ? "↗" : "›"}</span></a>`;

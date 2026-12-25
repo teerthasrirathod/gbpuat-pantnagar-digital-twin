@@ -28,6 +28,7 @@
     ["My picture", "Photo or icon", "#me/icon", "me", "picture photo icon avatar dp profile"],
     ["Feedback", "Tell us what to fix or add", "#feedback", "feedback", "feedback suggestion idea bug complaint about app rating"],
     ["My page", "Skills, links, public or private", "#me/profile", "me", "profile public private skills github portfolio"],
+    ["What is new", "Everything added lately", "#new", "leaf", "new update whats new features added notice"],
     ["Ask a senior", "How one question becomes real work", "#cases", "ask", "alumni senior mentor case study demo research problem bottleneck mission latency preprint electrode"],
     ["Discussions", "Write, reply, like", "#talk", "talk", "explore talk post tweet twitter feed photo reel video instagram alumni memories old discussion yaadein यादें"], ["Photos and reels", "Only from Pantnagar", "#photos", "photos", "explore photo reel video instagram gallery picture memories campus फोटो రీల్స్"], ["Pantnagar videos", "From YouTube", "#videos", "photos", "chakku talks youtube video instagram club society fest tour watch"], ["Reels", "Scroll through Pantnagar", "#reels", "photos", "reels shorts instagram scroll short video"], ["New post", "Words, photos or a reel", "#talk/new", "talk", "post photo reel upload share memory"],
     ["My groups", "Class, department, batch, alumni", "#groups", "groups", "class batch alumni teachers department society club batch complaint task attendance"],
