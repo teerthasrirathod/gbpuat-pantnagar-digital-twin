@@ -409,26 +409,35 @@ DNA has 22% guanine. How much thymine? | 28%. | G + C = 44, so A + T = 56. | Hal
 Transamination needs which vitamin? | B6, as PLP. | It holds the amino group on the way. | Choosing B1, which is for decarboxylation of keto acids.
 Benedict's test is negative with sucrose. Why? | Both anomeric carbons are joined. | No free reducing group is left. | Concluding that it is not a sugar.
 %% QUIZ
+=1
 Energy from 1 g of fat is | 9 kcal | 4 kcal | 7 kcal | 5 kcal | Atwater value. Alcohol gives 7.
 RDA of protein for an adult (ICMR-NIN 2020) in g per kg is | 0.83 | 0.66 | 1.2 | 0.5 | 0.66 is the EAR.
+=2
 Which allowance has no safety margin added? | Energy | Protein | Iron | Vitamin C | Extra energy would be stored as fat.
+=3
 A sign of kwashiorkor, not of marasmus, is | oedema | wasting | hunger | low weight | From low blood albumin.
+=4
 Km is the substrate concentration at | half of Vmax | Vmax | zero rate | twice Vmax | From v = Vmax[S] ÷ (Km + [S]).
 On a Lineweaver-Burk plot, the x intercept is | −1/Km | 1/Vmax | Km/Vmax | −Km | The y intercept is 1/Vmax.
 Allosteric enzymes give a curve that is | S-shaped | a hyperbola | a straight line | bell-shaped | Subunits help each other.
-FAD comes from vitamin | B2 | B1 | B3 | B6 | NAD comes from B3.
+=5
 Bonds between G and C | 3 | 2 | 1 | 4 | A and T have 2.
+=6
 Glucose is absorbed in the gut with | sodium (SGLT1) | insulin | bile salts | chloride | Fructose uses GLUT5.
 Trypsinogen is activated by | enteropeptidase | pepsin | bile | lipase | Then trypsin activates the others.
 Dietary fat leaves the gut cell as | chylomicrons | LDL | micelles | free glycerol | Micelles are in the gut space.
+=7
 The main control point of glycolysis is | phosphofructokinase-1 | aldolase | enolase | lactate dehydrogenase | Slowed by ATP and citrate.
 One turn of the TCA cycle gives | 3 NADH, 1 FADH₂, 1 GTP | 2 NADH, 2 FADH₂ | 4 ATP | 1 NADH, 3 FADH₂ | And 2 CO₂.
 The last electron acceptor is | oxygen | NAD⁺ | cytochrome c | water | It becomes water.
 Fatty acids enter mitochondria with | carnitine | citrate | albumin | biotin | The step is stopped by malonyl CoA.
 Hydrogen donor in fatty acid synthesis is | NADPH | NADH | FADH₂ | CoQ | Mostly from the pentose phosphate pathway.
 Second nitrogen of urea comes from | aspartate | glycine | arginine | citrulline | The first comes from ammonia.
+=8
+FAD comes from vitamin | B2 | B1 | B3 | B6 | NAD comes from B3.
 Lack of niacin causes | pellagra | beriberi | scurvy | rickets | Dermatitis, diarrhoea, dementia.
 Vitamin found only in animal foods is | B12 | C | folate | K | Vegans need fortified food.
+=9
 Isoelectric point of casein is about | 4.6 | 7.0 | 2.0 | 9.5 | Milk protein settles there.
 Ninhydrin gives yellow with | proline | glycine | alanine | lysine | It has a secondary amino group.
 %% LINKS

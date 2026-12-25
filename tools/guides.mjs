@@ -6,14 +6,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export function parseGuide(text, file = "") {
-  const g = { code: "", title: "", source: "", units: [], cards: [], quiz: [], links: [] }; let part = "", topic = null;
+  const g = { code: "", title: "", source: "", units: [], cards: [], quiz: [], links: [] }; let part = "", topic = null, unit = 0;
   const bad = (why, line) => { throw new Error(`${file}: ${why}: ${line}`); };
   for (const line of text.split(/\r?\n/).map((l) => l.trim())) {
     if (!line) continue;
     const cut = () => line.split("|").map((s) => s.trim()).filter((s, i, a) => s || (i && i < a.length - 1));
     if (line.startsWith("%% ")) { part = line.slice(3); if (!["CARDS", "QUIZ", "LINKS"].includes(part)) bad("unknown part", line); }
     else if (part === "CARDS") { const c = cut(); if (c.length !== 4) bad("a card has 4 parts", line); g.cards.push(c); }
-    else if (part === "QUIZ") { const c = cut(); if (c.length !== 6) bad("a question has 6 parts", line); g.quiz.push(c); }
+    else if (part === "QUIZ") { const n = /^=(\d+)$/.exec(line); if (n) { unit = +n[1]; if (!g.units[unit - 1]) bad("no such unit", line); continue; } const c = cut(); if (c.length !== 6) bad("a question has 6 parts", line); if (!unit) bad("write =1 for the unit first", line); g.quiz.push([...c, unit - 1]); }
     else if (part === "LINKS") { const c = cut(); if (c.length !== 4 || !/^https?:\/\//.test(c[2])) bad("a link has 4 parts", line); g.links.push(c); }
     else if (line.startsWith("### ")) { const t = line.slice(4); if (t.length > 90) bad("topic name over 90 letters", line); topic = { t, b: [] }; g.units[g.units.length - 1].topics.push(topic); }
     else if (line.startsWith("## ")) { g.units.push({ name: line.slice(3), topics: [] }); topic = null; }

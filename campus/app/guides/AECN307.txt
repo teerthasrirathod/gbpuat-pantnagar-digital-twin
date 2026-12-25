@@ -376,26 +376,36 @@ Profit peaks in which stage of the life cycle? | Late growth. | In maturity pric
 Under-cover sale: what is wrong with it? | The farmer cannot see the bids. | Hidden bids allow collusion between buyer and agent. | Thinking it is the same as a closed tender.
 MSP, procurement price, issue price: which is for the consumer? | Issue price. | It is what the ration system pays to FCI. | Calling procurement price a consumer price.
 %% QUIZ
+=2
 Marketable surplus is | production minus total farm needs | what is actually sold | production minus family food only | stock held by traders | It is the theoretical amount that can be sold after all needs. Sales are the marketed surplus.
 Demand for foodgrains as a whole is | inelastic | perfectly elastic | elastic | unitary | Food is a necessity with few substitutes.
+Mathur and Ezekiel said that when price rises, marketed surplus | falls | rises | is unchanged | doubles | Their farmer needs a fixed amount of cash.
+=4
+Break-even quantity equals | fixed cost ÷ (price − variable cost) | fixed cost ÷ price | variable cost ÷ price | total cost ÷ profit | Each unit contributes price minus variable cost.
+=5
 Transport creates | place utility | time utility | form utility | possession utility | It moves goods to where they are wanted.
+Agmark works under an Act of | 1937 | 1955 | 1986 | 2006 | Agricultural Produce (Grading and Marking) Act.
+=6
+A pacca arhatiya acts mainly for | the buyer | the farmer | the government | the consumer | The kaccha arhatiya acts for the seller.
+=7
 Shepherd's index of marketing efficiency is | consumer's price ÷ marketing cost | farmer's price ÷ consumer's price | marketing cost ÷ margin | farmer's price ÷ (cost + margin) | The last one is Acharya's.
 Consumer pays ₹50, farmer nets ₹20. Producer's share is | 40% | 60% | 30% | 25% | 20 ÷ 50 × 100.
 A flour mill opening its own shops is | forward vertical integration | backward vertical integration | horizontal integration | conglomerate integration | It moves towards the consumer.
+=8
 CACP was set up in | 1965 | 1935 | 1957 | 1985 | As the Agricultural Prices Commission. It was renamed in 1985.
-Agmark works under an Act of | 1937 | 1955 | 1986 | 2006 | Agricultural Produce (Grading and Marking) Act.
 e-NAM was launched in | 2016 | 2003 | 2010 | 2020 | On 14 April 2016.
-Number of crops with an MSP mandate | 22 | 14 | 6 | 30 | 14 kharif, 6 rabi, jute and copra. Cane has FRP.
-A pacca arhatiya acts mainly for | the buyer | the farmer | the government | the consumer | The kaccha arhatiya acts for the seller.
+=9
 Speculation differs from hedging because the speculator | takes on risk | passes risk away | needs insurance | must own the goods | He hopes to gain from a price change.
 A futures contract is different from a forward contract because it | is standard and traded on an exchange | always ends in delivery | is private | has no fixed price | Standard terms let positions be closed before delivery.
+SEBI took over regulation of commodity futures in | 2015 | 1992 | 2003 | 2020 | By merger of the Forward Markets Commission.
+=10
+Number of crops with an MSP mandate | 22 | 14 | 6 | 30 | 14 kharif, 6 rabi, jute and copra. Cane has FRP.
+=11
 Comparative advantage was explained by | David Ricardo | Adam Smith | J.M. Keynes | Alfred Marshall | Smith gave absolute advantage.
 De minimis limit for developing countries in AoA is | 10% | 5% | 13% | 24% | 5% is for developed countries.
 Research and extension spending falls in | Green Box | Amber Box | Blue Box | Red Box | It hardly distorts trade.
-Break-even quantity equals | fixed cost ÷ (price − variable cost) | fixed cost ÷ price | variable cost ÷ price | total cost ÷ profit | Each unit contributes price minus variable cost.
-Mathur and Ezekiel said that when price rises, marketed surplus | falls | rises | is unchanged | doubles | Their farmer needs a fixed amount of cash.
+=12
 Paasche's index uses quantities of | the current year | the base year | an average year | any year | Laspeyres uses the base year.
-SEBI took over regulation of commodity futures in | 2015 | 1992 | 2003 | 2020 | By merger of the Forward Markets Commission.
 %% LINKS
 Read the full course | ICAR e-books for undergraduates | https://ebook.icar.org.in/index.php/bookprocess/ugbscagri_list | Textbooks for B.Sc. Agriculture, listed by subject
 Read the full course | TNAU notes: Agricultural Marketing, Trade and Prices | https://davuniversity.org/images/files/study-material/Agricultural%20Marketing%20Trade%20and%20Prices%20AGS%20227.pdf | Lecture notes, longer than this guide

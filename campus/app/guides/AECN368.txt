@@ -237,24 +237,30 @@ Levelling or limited allocation: only 6 workers exist? | Limited allocation. | T
 Financial or economic analysis: which leaves out subsidy? | Economic. | A subsidy is a transfer inside the nation. | Leaving it out for the owner too.
 WBS shows the order of work. True? | False. | It shows the parts. The network shows the order. | Mixing the two diagrams.
 %% QUIZ
+=1
+Effort in a project is highest in | implementation | conception | definition | closure | Most people and money are used there.
+=2
+Shadow prices are used in | economic analysis | financial analysis | market survey | auditing | They stand for true scarcity to the nation.
+=3
+A project should be accepted if | NPV is above zero | NPV is below zero | IRR is below cost of capital | B-C ratio is below one | It then adds value.
+Payback period ignores | cash flows after payback | initial investment | cash flows before payback | the number of years | That is its main weakness, with time value.
+IRR is the rate at which | NPV is zero | B-C ratio is zero | profit is highest | payback is one year | At that rate the B-C ratio is 1.
+=4
 PERT was developed for the | Polaris missile programme | DuPont chemical plant | Hoover Dam | Apollo mission | US Navy, 1958.
 Expected time for a = 4, m = 6, b = 14 is | 7 | 8 | 6 | 9 | (4 + 24 + 14) ÷ 6 = 7.
 Total float equals | LS − ES | EF − ES | LF − ES | LS − EF | It is the delay possible without moving the end.
 A dummy activity consumes | neither time nor resources | time only | resources only | both | It only shows dependence.
-A project should be accepted if | NPV is above zero | NPV is below zero | IRR is below cost of capital | B-C ratio is below one | It then adds value.
-Payback period ignores | cash flows after payback | initial investment | cash flows before payback | the number of years | That is its main weakness, with time value.
-IRR is the rate at which | NPV is zero | B-C ratio is zero | profit is highest | payback is one year | At that rate the B-C ratio is 1.
-CPI is | EV ÷ AC | EV ÷ PV | AC ÷ EV | PV ÷ EV | EV ÷ PV is SPI.
-Effort in a project is highest in | implementation | conception | definition | closure | Most people and money are used there.
 The Gantt chart is weakest in showing | dependence between activities | duration | start dates | progress | The network does that.
 Probability of finishing by the expected time in PERT is | 50% | 84% | 68% | 100% | Z is zero there.
-Shadow prices are used in | economic analysis | financial analysis | market survey | auditing | They stand for true scarcity to the nation.
 In resource levelling what stays fixed? | Project duration | Number of workers | Float | Direct cost | Activities move only within float.
 Breaking a project into work packages is | WBS | CPM | PERT | SWOT | Work breakdown structure.
-Tuckman's stage of conflict is | storming | forming | norming | performing | It comes after forming.
-Evaluation done before a project starts is | ex-ante | ex-post | concurrent | terminal | It decides whether to go ahead.
 Cost slope for normal 10 days ₹5,000 and crash 7 days ₹8,000 is | ₹1,000 a day | ₹3,000 a day | ₹800 a day | ₹300 a day | 3,000 ÷ 3.
+=5
+Tuckman's stage of conflict is | storming | forming | norming | performing | It comes after forming.
 In a matrix organisation a worker reports to | two bosses | one boss | no boss | only the client | Functional head and project manager.
+=6
+CPI is | EV ÷ AC | EV ÷ PV | AC ÷ EV | PV ÷ EV | EV ÷ PV is SPI.
+Evaluation done before a project starts is | ex-ante | ex-post | concurrent | terminal | It decides whether to go ahead.
 %% LINKS
 Read the full course | Project Management, 2nd edition (Adrienne Watt) | https://opentextbc.ca/projectmanagement/ | Free open textbook from BCcampus
 Read the full course | Project Management, eCampusOntario | https://ecampusontario.pressbooks.pub/projectmanagement/ | Free open textbook

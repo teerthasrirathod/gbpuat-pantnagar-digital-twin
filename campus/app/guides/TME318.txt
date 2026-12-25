@@ -1,0 +1,299 @@
+# TME318 | Design of Machine Elements
+@ From the university's published B.Tech Mechanical curriculum, 2022 batch.
+## Unit 1: Basics of design
+### Design procedure and stages
+Machine design turns a need into a drawing that can be made, works safely for its life and costs a fair price.
+1. Recognise the need and write the specification.
+2. Choose the mechanism.
+3. Find the forces on each part.
+4. Select the material.
+5. Find the size from strength, stiffness or wear.
+6. Modify for manufacture and assembly, then draw and test.
+! Force, material, size, check: every design problem in the exam follows this order.
+Q: Why is the size changed again after the strength calculation?
+A: The calculated size is a minimum. It is rounded up to a standard size and changed for casting, machining, assembly and wear.
+### Standards, codes, interchangeability and preferred numbers
+A standard fixes the size, shape, material or test of a part. A code is a set of rules for designing and building a whole system, such as a pressure vessel.
+Interchangeability means any part from a batch fits any mating part without filing. It needs limits on size.
+Preferred numbers (Renard series) are geometric series. R5 has step 10^(1/5) = 1.58, R10 has 1.26, R20 has 1.12, R40 has 1.06.
+> Motor powers in the R5 series: 1, 1.6, 2.5, 4, 6.3, 10 kW. Five sizes cover the whole range from 1 to 10.
+Q: Why a geometric and not an arithmetic series?
+A: Equal percentage steps serve small and large sizes equally well. A 1 mm step matters at 5 mm and means nothing at 500 mm.
+### Fits and tolerances
+Tolerance is the permitted variation in size: upper limit minus lower limit. Fit is the relation between hole and shaft.
+| Fit | Relation | Use |
+| Clearance | Shaft always smaller | H7/g6, sliding parts |
+| Transition | Either may be larger | H7/k6, keyed gears |
+| Interference | Shaft always larger | H7/s6, press-fitted bushes |
+In the hole basis system the lower deviation of the hole is zero (letter H), and the shaft is varied.
+> Hole 40.000 to 40.025, shaft 39.975 to 39.991. Largest clearance = 40.025 − 39.975 = 0.050 mm, smallest = 40.000 − 39.991 = 0.009 mm. A clearance fit.
+Q: Why is the hole basis preferred?
+A: Holes are made with fixed-size drills and reamers. A shaft can be turned to any size.
+### Engineering materials and their selection
+- Ferrous: cast iron (cheap, good in compression, damps vibration), plain carbon steel, alloy steel.
+- Non-ferrous: aluminium (light), copper alloys (bearings, corrosion), white metal (bearing lining).
+- Non-metals: plastics, rubber, ceramics, leather, asbestos-free linings.
+Look at strength, stiffness, toughness, hardness, wear, corrosion, ease of manufacture, availability and cost. FeE 250 means a yield strength of 250 N/mm². 40C8 means about 0.40% carbon and 0.8% manganese.
+! Strength depends on the alloy and heat treatment. Stiffness (E) of all steels is nearly the same, about 207 GPa.
+Q: A steel shaft bends too much. Will a stronger alloy steel help?
+A: No. Deflection depends on E and size. Increase the diameter.
+### Loads, modes of failure and factor of safety
+Loads may be static, or change with time: repeated, reversed, fluctuating, impact.
+A part can fail by elastic deflection (too much bending), by general yielding (ductile parts) or by fracture (brittle parts, or fatigue).
+Allowable stress = failure stress ÷ factor of safety. Use yield strength for ductile and ultimate strength for brittle materials.
+Raise the factor of safety when failure is dangerous, the load is uncertain, the material varies or the load is impact.
+> Ductile steel, Syt = 380 N/mm², fs = 4. Allowable tensile stress = 380/4 = 95 N/mm².
+Q: Why is cast iron given a larger factor than steel?
+A: It breaks without warning by yielding and its strength varies more from casting to casting.
+### Theories of failure
+They compare a complex state of stress with a simple tension test.
+| Theory | Condition at failure | Suits |
+| Maximum principal stress (Rankine) | σ1 = Sut | Brittle |
+| Maximum shear stress (Tresca) | σ1 − σ3 = Syt | Ductile, safe side |
+| Distortion energy (von Mises) | √(σ1² − σ1σ2 + σ2²) = Syt in plane stress | Ductile, most accurate |
+Shear yield strength is 0.5 Syt by Tresca and 0.577 Syt by von Mises.
+> σ = 100, τ = 50 N/mm². Von Mises stress = √(100² + 3 × 50²) = 132.3 N/mm². Tresca equivalent = √(100² + 4 × 50²) = 141.4 N/mm². Tresca asks for the bigger part.
+Q: Why does a hydrostatic stress not cause yielding?
+A: All three principal stresses are equal, so there is no shear and no distortion. Both ductile theories give zero.
+### Stress concentration and how to reduce it
+Near a hole, notch, keyway or shoulder the stress lines crowd and the local stress rises. Kt = highest actual stress ÷ nominal stress on the net section.
+For a small round hole in a wide plate in tension, Kt = 3.
+- Use larger fillet radii and gradual changes of section.
+- Add extra notches or holes beside the first one, so the flow lines bend gently.
+- Undercut a shoulder that must stay square.
+- Reduce the shank of a bolt to the root diameter.
+! In ductile parts with static load it may be neglected, because yielding spreads the load. In brittle parts and in fatigue it may not.
+Q: Why does removing material near a notch make a part stronger?
+A: It guides the stress lines smoothly past the notch, so the peak stress falls even though the area is smaller.
+### Fatigue, endurance limit and notch sensitivity
+Fatigue is failure under changing stress far below the static strength. A crack starts at a surface flaw, grows, and the rest breaks suddenly.
+The S-N curve plots stress amplitude against cycles. For steel it becomes flat near 10⁶ cycles: that stress is the endurance limit. Rotating-beam value for steel: S'e = 0.5 Sut. For most aluminium alloys there is no clear limit.
+The working value is Se = Ka Kb Kc Kd S'e, with factors for surface finish, size, reliability and stress concentration (Kd = 1/Kf).
+Kf = 1 + q (Kt − 1), where q is notch sensitivity between 0 and 1.
+> Kt = 2, q = 0.8: Kf = 1 + 0.8 × 1 = 1.8.
+Q: Why does shot peening raise fatigue life?
+A: It leaves compressive stress on the surface, where cracks begin, and a crack cannot open in compression.
+### Soderberg, Goodman and Gerber criteria
+Mean stress σm = (σmax + σmin)/2. Amplitude σa = (σmax − σmin)/2. Each line joins Se on the amplitude axis to a static strength on the mean axis.
+- Soderberg: σa/Se + σm/Syt = 1/fs. Safest, no yielding.
+- Goodman: σa/Se + σm/Sut = 1/fs. Common for ductile steel.
+- Gerber: fs σa/Se + (fs σm/Sut)² = 1. A parabola, fits test data best.
+> σa = 50, σm = 100, Se = 200, Sut = 500 N/mm². Goodman: 0.25 + 0.20 = 0.45, so fs = 2.22.
+! Order from safe to bold: Soderberg, Goodman, Gerber.
+Q: Why does Goodman need a second check?
+A: Near high mean stress its line passes above the yield line, so also check (σa + σm) against Syt.
+## Unit 2: Joints
+### Riveted joints
+A riveted joint may be lap or butt, single or double riveted. It can fail in four ways: tearing of the plate, shearing of rivets, crushing of rivet or plate, and tearing at the edge (prevented by a margin of 1.5d).
+For one pitch length p: tearing Pt = (p − d) t σt, shearing Ps = n (π/4) d² τ, crushing Pc = n d t σc. In double shear the area doubles (codes often take 1.875).
+Efficiency = least of Pt, Ps, Pc ÷ p t σt.
+Unwin's formula, for t above 8 mm: d = 6√t.
+> t = 16 mm: d = 6 × 4 = 24 mm.
+Q: Why equate tearing and shearing strength to find the pitch?
+A: The joint is only as strong as its weakest way of failing. Equal strengths waste no material.
+### Boiler joints
+The longitudinal joint carries the hoop stress p D/(2t), twice the axial stress. So it is a double-strap butt joint. The circumferential joint carries p D/(4t), so a lap joint is enough.
+Plate thickness by the boiler code: t = p D/(2 σt η) + 1 mm, with 1 mm for corrosion.
+Caulking and fullering close the plate edges against leaks.
+> p = 2 N/mm², D = 1000 mm, σt = 80 N/mm², η = 0.8: t = 2000/128 + 1 = 16.6 mm, take 18 mm.
+! Hoop stress is double: the long seam gets the better joint.
+Q: Why limit the pitch in a boiler joint?
+A: Rivets far apart let the plate edges open between them, and steam leaks.
+### Welded joints
+Transverse and parallel fillet welds are both designed on the throat t = h cos 45° = 0.707 h, where h is the leg.
+Parallel fillet: P = 0.707 h l τ for each weld. Transverse fillet: P = 0.707 h l σt in the usual exam method.
+For an eccentric load, add primary shear P/A and secondary shear M r/J as vectors.
+> Two parallel fillets, h = 10 mm, τ = 70 N/mm², P = 100 kN. Total length = 100000/(0.707 × 10 × 70) = 202 mm, so 101 mm on each side. Add about 15 mm for starting and stopping.
+Q: Why is the throat used and not the leg?
+A: It is the smallest section through the weld, so the stress is highest there.
+### Threaded fasteners
+In direct tension P = (π/4) dc² σt, where dc is the core diameter, about 0.8d for a quick estimate.
+When a preloaded bolt with stiffness kb holds parts with stiffness kc, the bolt load is Pb = Pi + P kb/(kb + kc).
+For a bracket with an eccentric load, bolts far from the tilting edge carry the largest pull. The load on a bolt is proportional to its distance from that edge.
+> P = 20 kN, σt = 80 N/mm²: dc² = 4 × 20000/(π × 80) = 318, dc = 17.8 mm. Choose M22 (core about 18.9 mm).
+! A soft gasket makes the bolt feel more of the outside load. A bolt that is more flexible than the parts feels less.
+Q: Why are bolts tightened hard in a joint with changing load?
+A: The preload keeps the parts pressed together, so the bolt sees only a small part of the change and does not fail by fatigue.
+### Cotter joint
+It joins two rods that carry axial load, in tension or compression, without rotation between them. A flat wedge, the cotter, passes through a socket and a spigot. Taper is on one side only, usually 1 in 48 to 1 in 24.
+Checks: rod in tension, spigot in tension across the slot, cotter in double shear, crushing of cotter and spigot, spigot collar in shear and crushing, socket in tension and shear, cotter in bending.
+Cotter in double shear: P = 2 b t τ.
+> P = 50 kN, t = 10 mm, τ = 50 N/mm²: b = 50000/(2 × 10 × 50) = 50 mm.
+Q: Why does the wedge not slide out by itself?
+A: The taper angle is smaller than the friction angle, so the joint is self-locking.
+### Knuckle joint
+It joins two rods under tension and allows a small angle between them in one plane. Parts: single eye, double eye (fork), pin, collar and split pin.
+Checks: rod in tension P = (π/4) D² σt, pin in double shear P = 2 (π/4) d² τ, pin in bending, eye in tension P = (d0 − d) b σt, in shear and in crushing P = d b σc, then the same for the fork.
+> P = 30 kN, τ = 40 N/mm²: d² = 2 × 30000/(π × 40) = 477, d = 21.9 mm, take 25 mm.
+! Cotter: no movement. Knuckle: turns in one plane.
+Q: Where is a knuckle joint used?
+A: Tie rods of roof trusses, links of a suspension bridge, pull rods of brakes.
+## Unit 3: Shafts, keys, couplings and springs
+### Keys and pins
+A key stops relative rotation between shaft and hub. Types: sunk (square, flat, gib-head, feather, Woodruff), saddle, tangent, round.
+With force F = 2T/d on the key: shear τ = 2T/(d b l), crushing σc = 4T/(d h l).
+Usual proportions of a square key: b = h = d/4. A flat key: b = d/4, h = d/6.
+> T = 400 N·m, d = 40 mm, b = 10 mm, τ = 50 N/mm²: l = 2 × 400000/(40 × 10 × 50) = 40 mm.
+! For a square key, equal strength needs σc = 2τ.
+Q: Why is the key made the weakest part?
+A: It is the cheapest to replace, and it protects the shaft and gear.
+### Shaft design for strength
+A solid shaft in bending: σ = 32M/(πd³). In torsion: τ = 16T/(πd³).
+Together, by maximum shear stress: d³ = (16/(π τ)) √(M² + T²). The root is the equivalent torque Te.
+By maximum principal stress: d³ = (16/(π σ)) [M + √(M² + T²)]. The equivalent bending moment is half the bracket.
+Torque from power: T = 60 × 10⁶ × kW/(2πn) in N·mm.
+> 10 kW at 500 rpm: T = 190 986 N·mm. With M = 250 000 N·mm, √(M² + T²) = 314 600. For τ = 40 N/mm², d³ = 40 056, d = 34.2 mm, take 35 mm.
+Q: Why does a hollow shaft save weight?
+A: Material near the centre carries little stress. Moved outward it carries more torque for the same weight.
+### Torsional rigidity and the ASME code
+Rigidity limits the twist: θ (degrees) = 584 T l/(G d⁴) for a solid shaft. A usual limit is 0.25° for each metre in machine tools, up to 3° in line shafts.
+The ASME code for fluctuating load uses shock and fatigue factors: d³ = (16/(π τ)) √((kb M)² + (kt T)²).
+Permissible shear stress is the smaller of 0.30 Syt and 0.18 Sut, reduced by 25% when there is a keyway.
+> Syt = 400, Sut = 600 N/mm²: 0.30 × 400 = 120, 0.18 × 600 = 108. Take 108, and with a keyway 81 N/mm².
+! Strength goes with d³, stiffness with d⁴.
+Q: Why do kb and kt differ from 1 for a rotating shaft with a steady load?
+A: The shaft turns, so each fibre goes from tension to compression once a turn. Bending is a fatigue load even if the force is steady (kb = 1.5).
+### Rigid and flexible couplings
+Couplings join two shafts permanently. Muff, clamp and flange couplings are rigid: they need exact alignment. The bushed-pin and Oldham couplings and the universal joint allow misalignment.
+Flange coupling: design hub (as a hollow shaft), key, flange at the hub (T = π dh² t τ/2) and bolts: T = (π/4) db² τ N D/2, with D the bolt circle diameter.
+Bushed-pin: rubber bushes take small misalignment and absorb shocks. The pin is checked for bearing pressure, bending and shear.
+> T = 400 N·m, 4 bolts, D = 120 mm, τ = 40 N/mm²: db² = 8 × 400000/(π × 4 × 120 × 40) = 53, db = 7.3 mm. Choose M10 or larger for tightening.
+Q: What is the difference between a coupling and a clutch?
+A: A coupling is disconnected only by taking it apart. A clutch connects and disconnects while running.
+### Helical springs
+Types: compression, extension, torsion and conical. Spring index C = D/d, usually 4 to 12 (6 to 9 is best).
+Shear stress τ = K 8PC/(πd²), with Wahl factor K = (4C − 1)/(4C − 4) + 0.615/C.
+Deflection δ = 8PD³N/(Gd⁴). Stiffness k = Gd⁴/(8D³N).
+End conditions: plain ends have N turns in all, plain and ground N + 1, square and ground N + 2 with solid length (N + 2) d. N counts only the turns that work.
+> C = 6: K = 23/20 + 0.1025 = 1.2525. With P = 500 N and d = 8 mm, τ = 1.2525 × 8 × 500 × 6/(π × 64) = 149.5 N/mm².
+Q: What do you get by cutting a spring in half?
+A: Half the turns, so twice the stiffness.
+### Buckling and surge of springs
+A long compression spring bends sideways like a column. It is safe without a guide when free length ÷ D is below about 2.6. Otherwise guide it with a rod or sleeve.
+Surge is resonance: a wave travels up and down the coils when the forcing frequency meets the natural frequency, f = ½√(k/m) for a spring between two flat plates. Keep the natural frequency 15 to 20 times the working frequency.
+- Raise stiffness or reduce mass.
+- Use a damper or springs in pairs.
+! Buckling is a matter of shape. Surge is a matter of frequency.
+Q: Where does surge matter most?
+A: Valve springs of high-speed engines.
+### Leaf springs and nipping
+A semi-elliptic leaf spring has a master leaf with eyes, graduated leaves, sometimes extra full-length leaves, a centre bolt and U-clips.
+Graduated leaves act as a beam of uniform strength: σ = 6PL/(n b t²), with P at each end and L half the span.
+Extra full-length leaves are stressed 50% more than graduated leaves. Nipping cures this: leaves are given different curvature before assembly, so tightening the centre bolt puts the full-length leaves under an opposite stress.
+Nip C = 2PL³/(E n b t³).
+> P = 3000 N, L = 500 mm, n = 6, b = 60, t = 10 mm: σ = 6 × 3000 × 500/(6 × 60 × 100) = 250 N/mm².
+! Nipping makes all leaves equally stressed at full load.
+Q: Which leaf has the largest radius before nipping?
+A: The master leaf, the full-length one. Each shorter leaf is more curved.
+## Unit 4: Bearings
+### Ball and roller bearings: types and choice
+| Bearing | Carries | Note |
+| Deep groove ball | Radial and some axial | Most common, quiet, high speed |
+| Angular contact ball | Radial and axial one way | Used in pairs |
+| Cylindrical roller | Large radial | Little axial |
+| Taper roller | Large radial and axial | In pairs, wheel hubs |
+| Self-aligning ball | Radial, with misalignment | Long flexible shafts |
+| Thrust ball | Axial only | Not for high speed |
+| Needle | Radial in little space | Universal joints |
+Balls touch at a point, rollers along a line. So rollers carry more load, balls run faster with less friction.
+Q: Why are taper roller bearings fitted in pairs?
+A: Even a pure radial load makes an axial push in a taper bearing. A second one, facing the other way, balances it.
+### Load ratings and bearing life
+Static capacity C0: load that leaves a total permanent dent of 0.0001 of the ball diameter. Dynamic capacity C: the radial load that 90% of bearings survive for one million turns.
+L10 = (C/P)^p million turns, with p = 3 for balls and 10/3 for rollers.
+Equivalent load P = X Fr + Y Fa. Life in hours: Lh = L10 × 10⁶/(60 n).
+> P = 4 kN, n = 1000 rpm, 10 000 hours. L10 = 60 × 1000 × 10 000/10⁶ = 600. C = 4 × 600^(1/3) = 33.7 kN.
+! Double the load on a ball bearing and the life falls to one eighth.
+Q: Two bearings of the same type have different lives in the same machine. Is one faulty?
+A: Not necessarily. Fatigue life scatters. L10 is what 90% reach; the average life is about five times that.
+### Journal bearings
+In hydrodynamic lubrication the turning journal pulls oil into a wedge. The pressure lifts it, with no outside pump pressure needed. In hydrostatic bearings a pump makes the film, also at rest.
+Sommerfeld number S = (r/c)² μ ns/p, with ns in rev/s and p = W/(l d).
+Petroff's equation for a light load: f = 2π² (r/c)(μ ns/p).
+Heat made = f W v. If the oil film gets too hot, viscosity falls and the film thins.
+> W = 5 kN, l = d = 50 mm: p = 5000/2500 = 2 N/mm².
+! Bearing characteristic number μN/p: below its critical value the film breaks and friction rises quickly.
+Q: When does a journal bearing wear most?
+A: At starting and stopping, when the speed is too low to make an oil wedge.
+### Footstep and collar bearings
+They take axial load. A footstep supports the end of a vertical shaft on a pad.
+Uniform pressure: friction torque T = (2/3) μ W R. Uniform wear: T = ½ μ W R.
+A solid flat pivot wears unevenly: rubbing speed is zero in the centre and highest at the rim. So the centre is often removed, or a collar bearing is used.
+> W = 10 kN, R = 50 mm, μ = 0.05, uniform pressure: T = 2/3 × 0.05 × 10 000 × 50 = 16 667 N·mm.
+Q: Which assumption is used for a worn-in bearing?
+A: Uniform wear, where p × r is constant.
+## Unit 5: Power transmission
+### Spur gears
+Module m = d/z. Circular pitch = πm. Centre distance = m (z1 + z2)/2.
+Tangential force Pt = 2T/d. Radial force Pr = Pt tan α.
+Beam strength (Lewis): Sb = m b σb Y. σb is about Sut/3. The pinion is weaker when both gears are the same material. Otherwise compare σb × Y and design the smaller.
+Dynamic load: a velocity factor Cv, for example 3/(3 + v) for ordinary cut gears. Then check wear with Buckingham: Sw = b Q dp K.
+> Z = 20, m = 5: d = 100 mm. T = 191 N·m gives Pt = 2 × 191 000/100 = 3820 N and, for 20°, Pr = 1390 N.
+! Beam strength guards against tooth breakage, wear strength against pitting. Both must exceed the effective load.
+Q: Why is the pinion made harder than the gear?
+A: Its teeth meet more often and are thinner at the root, so it wears and bends more.
+### Helical, bevel and worm gears
+Helical: teeth at angle ψ to the axis (15° to 25°) engage gradually, so they run quietly. Normal module mn = m cos ψ, axial thrust Pa = Pt tan ψ. Lewis uses the virtual number of teeth z/cos³ψ.
+Bevel: shafts meet, usually at 90°. The virtual number of teeth is z/cos γ, with γ the pitch cone angle.
+Worm: shafts cross without meeting, large ratio in one step, i = z2/z1. Efficiency = tan γ (cos α − μ tan γ)/(cos α tan γ + μ). It can be self-locking and runs hot, so check heat.
+> A double-start worm with a 60-tooth wheel gives 60/2 = 30 to 1 in one step.
+Q: Why use a herringbone gear?
+A: Its two halves have opposite helix angles, so the axial thrusts cancel.
+### Belt drives
+Flat belt: T1/T2 = e^(μθ), after taking centrifugal tension Tc = m v² from both. V-belt: use μ/sin(β/2) in place of μ, where β is the groove angle.
+Power = (T1 − T2) v. It is highest when Tc = Tmax/3, at v = √(Tmax/(3m)).
+Choosing a V-belt from a catalogue: design power = power × service factor, pick the section, choose pulley diameters, find the length, then number of belts = design power ÷ (rating × length factor × contact factor).
+> μ = 0.3, θ = π: T1/T2 = e^0.942 = 2.57. In a 40° groove, μ' = 0.3/sin 20° = 0.877 and the ratio is 15.7.
+! The V-groove wedges the belt, so the same rubber pulls much more.
+Q: Why is the slack side kept on top of a flat belt?
+A: The sag then increases the angle of contact on both pulleys.
+%% CARDS
+Shear yield strength by von Mises? | 0.577 Syt | From √3 τ = Syt in pure shear | 0.5 Syt is Tresca
+Kf in terms of Kt? | Kf = 1 + q (Kt − 1) | q is notch sensitivity, 0 to 1 | Do not use Kt directly in fatigue
+Goodman line joins which points? | Se and Sut | Soderberg uses Syt | Gerber is a curve
+Weld throat for leg h? | 0.707 h | h cos 45° | The leg is not the throat
+Unwin's formula? | d = 6√t | For plates over 8 mm | t in mm
+Equivalent torque of a shaft? | √(M² + T²) | Maximum shear stress theory | Not M + T
+ASME shear stress for shafts? | Smaller of 0.30 Syt and 0.18 Sut | Take 25% off with a keyway | Take the smaller, not the larger
+Spring stiffness? | k = Gd⁴/(8D³N) | Fewer turns, stiffer | D is the mean coil diameter
+Wahl factor corrects for? | Direct shear and curvature | Grows as C gets smaller | It is for stress, not deflection
+Purpose of nipping? | Equal stress in all leaves | Full-length leaves carry 50% more without it | It is done before loading
+Ball bearing life exponent? | 3 | Rollers: 10/3 | Life is in million turns
+L10 life means? | 90% of bearings reach it | 10% fail before it | Not the average life
+Lewis beam strength? | m b σb Y | Y rises with number of teeth | Wear is checked apart
+Best speed of a flat belt? | When Tc = Tmax/3 | v = √(Tmax/3m) | Not the highest speed
+%% QUIZ
+=1
+The step ratio of the R10 series is about | 1.26 | 1.58 | 1.12 | 1.06 | 10^(1/10) = 1.26.
+A shaft deflects too much under load. The best cure is to | Increase the diameter | Use a stronger alloy steel | Harden the surface | Polish the surface | Deflection depends on E and size, and E is nearly equal for all steels.
+For σ = 100 and τ = 50 N/mm², the von Mises stress is | 132.3 N/mm² | 141.4 N/mm² | 150 N/mm² | 111.8 N/mm² | √(σ² + 3τ²) = √17500 = 132.3.
+Kt = 2 and q = 0.8 give Kf equal to | 1.8 | 2.0 | 1.6 | 2.8 | Kf = 1 + 0.8 (2 − 1).
+The safest of these criteria for fluctuating stress is | Soderberg | Goodman | Gerber | They are all equal | It uses the yield strength on the mean axis, so it lies lowest.
+The theory best suited to cast iron is | Maximum principal stress | Distortion energy | Maximum shear stress | Shear strain energy | Brittle materials fail by the largest tensile stress.
+=2
+The longitudinal joint of a boiler is usually | A butt joint with two straps | A single riveted lap joint | A knuckle joint | A cotter joint | It carries hoop stress, twice the axial stress.
+A 10 mm fillet weld has a throat of about | 7.07 mm | 10 mm | 5 mm | 14.1 mm | 10 × cos 45°.
+A plate 16 mm thick needs a rivet, by Unwin's formula, of | 24 mm | 16 mm | 20 mm | 32 mm | 6 × √16 = 24.
+Two rods must carry tension and turn slightly in one plane. Use a | Knuckle joint | Cotter joint | Flange coupling | Riveted lap joint | The pin lets the eyes rotate in one plane.
+A cotter does not slide out because | Its taper is less than the friction angle | It is hardened | It is welded after fitting | Its taper is on both sides | Then the wedge is self-locking.
+=3
+For a square key of equal strength in shear and crushing, σc must be | 2τ | τ | τ/2 | 4τ | 2T/(d b l) and 4T/(d h l) with b = h.
+A shaft carries M and T. The equivalent torque is | √(M² + T²) | M + T | (M + T)/2 | M² + T² | From the maximum shear stress theory.
+A helical spring is cut into two equal halves. Each half has stiffness | Twice the original | Half the original | The same | Four times the original | Stiffness is inversely proportional to the turns.
+Nipping in a leaf spring is used to | Equalise stress in the leaves | Reduce the number of leaves | Prevent rust | Increase the span | Without it the full-length leaves carry 50% more stress.
+For Syt = 400 and Sut = 600 N/mm², the ASME shear stress with a keyway is | 81 N/mm² | 108 N/mm² | 120 N/mm² | 90 N/mm² | The smaller is 108, less 25%.
+If a solid shaft's diameter is doubled, its torsional strength becomes | 8 times | 2 times | 4 times | 16 times | Strength goes with d³. Stiffness goes with d⁴.
+=4
+If the load on a ball bearing is doubled, its life becomes | One eighth | One half | One quarter | One sixteenth | L = (C/P)³.
+Which bearing takes a large radial and a large axial load? | Taper roller | Needle | Cylindrical roller | Thrust ball | Its line of contact is inclined.
+A journal bearing with W = 5 kN and l = d = 50 mm has a pressure of | 2 N/mm² | 0.2 N/mm² | 1 N/mm² | 20 N/mm² | 5000/(50 × 50).
+A hydrodynamic bearing wears most | At starting and stopping | At full speed | At light load | When the oil is thick | At low speed there is no oil wedge.
+=5
+A spur gear with 20 teeth and module 5 has a pitch diameter of | 100 mm | 25 mm | 4 mm | 50 mm | d = m z.
+Buckingham's equation checks a gear for | Wear (pitting) | Tooth breakage in bending | Noise | Shaft deflection | Lewis is for bending.
+A double-start worm drives a 60-tooth wheel. The ratio is | 30 | 60 | 120 | 15 | i = z2/z1 = 60/2.
+A V-belt grips better than a flat belt because | The groove wedges it and raises the effective friction | It is heavier | It runs slower | Its material has more friction | The effective friction is μ/sin(β/2).
+Power of a flat belt is highest when the centrifugal tension is | One third of the maximum tension | Equal to the maximum tension | Half the maximum tension | Zero | From dP/dv = 0.
+%% LINKS
+Courses | NPTEL, Machine Design, IIT Kharagpur | https://nptel.ac.in/courses/112105124 | Free notes and lectures
+Courses | NPTEL, Design of Machine Elements I, IIT Kharagpur | https://nptel.ac.in/courses/112105125 | Free course with lessons and problems

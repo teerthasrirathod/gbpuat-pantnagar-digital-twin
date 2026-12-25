@@ -395,6 +395,7 @@
   S["learn/cards"] = (_, q) => { const code = q.get("c"), ex = examOf(code); if (!ex) { S.learn(); return; } if (A.GUIDES[code] && !A.guideNow(code)) { const at = location.hash; page(ex[1], '<p class="dim">Opening the cards…</p>', "#learn/" + encodeURIComponent(code)); A.guide(code).then(() => { if (location.hash === at) S["learn/cards"](_, q); }).catch(() => { if (location.hash === at) page(ex[1], "<p>These cards are not on your phone yet. Connect once, and they stay here.</p>", "#learn/" + encodeURIComponent(code)); }); return; } flash(ex[1], A.dueCards(cardsOf(code), db.all("marks"), today()), code, ex[2], "#learn/" + encodeURIComponent(code), (c) => c.id.startsWith("S-")); };
 
   A.learnScreens({ S, app, page, esc, ul, link, db, storage, findExams: (q) => A.findExams(EX.rows, q), today, dayName, toast, examOf, outlineOf, myCodes, openMindMap, setCodes: (m) => { try { storage.setItem(EXKEY, JSON.stringify([...new Set(m)].slice(0, 40))); } catch { toast("Could not save on this phone."); } } });
+  A.quizScreens({ S, app, page, esc, ul, link, db, storage, today, dayName, toast, examOf, outlineOf, myCodes, findExams: (q) => A.findExams(EX.rows, q), exams: EX.rows, removeBtn });
 
   // --- My groups (model in groups.js) ----------------------------------------------------------------------
   const MEKEY = "pantnagar-app:v1:me";

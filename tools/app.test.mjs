@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -405,4 +405,20 @@ test("gym: hours follow India's clock, body fat matches the published equations,
   for (const k of Object.keys(A.MUSCLES)) assert.ok(Object.values(A.MOVES).some((m) => m[2].includes(k)), k);
   for (const p of Object.values(A.PLANS)) assert.ok(p[2].every((x) => A.MOVES[x]));
   assert.ok(Math.abs(A.FOODS.reduce((n, f) => n + f[3], 0) - 1) < 1e-9); assert.equal(A.weekOf({ "2026-12-24": { done: ["squat"] } }, "2026-12-25").filter((x) => x[1]).length, 1);
+});
+
+test("quiz: every question has its unit, mistakes stay until right twice, and a practice paper is complete and the same for everybody", () => {
+  const gs = readGuides(root); for (const g of gs) { for (const q of g.quiz) assert.ok(g.units[q[6]], g.code + ": " + q[0]); assert.equal(new Set(g.quiz.map((q) => q[0])).size, g.quiz.length); }
+  const g = gs.find((x) => x.code === "TME318"), m = A.quizMarks(memory()), q = g.quiz[3][0]; m.add("TME318", q, false);
+  assert.deepEqual(plain(A.quizOpen(g.quiz, m.of("TME318")).map((x) => x[0])), [q]); m.add("TME318", q, true); assert.equal(A.quizOpen(g.quiz, m.of("TME318")).length, 1); m.add("TME318", q, true); assert.equal(A.quizOpen(g.quiz, m.of("TME318")).length, 0);
+  m.add("TME318", q, false); const run = A.pickQuiz(g.quiz, m.of("TME318"), { n: 5 }); assert.ok(run.some((c) => c.q === q)); for (const c of run) assert.ok(c.options.length === 4 && c.options.includes(c.right));
+  assert.ok(A.pickQuiz(g.quiz, {}, { n: 12, unit: 2 }).every((c) => c.unit === 2)); assert.equal(A.quizScore(g, m.of("TME318")).reduce((n, u) => n + u.all, 0), g.quiz.length);
+  for (const x of gs) for (const n of [1, 2]) { const units = A.GUIDES[x.code].units, p = A.makePaper(x.code, units, x, [], n); assert.equal(p.parts.reduce((s, y) => s + y.need * y.each, 0), p.total); assert.deepEqual(plain(p.parts.map((y) => y.qs.length)), [10, 6, 4], x.code); assert.equal(new Set(p.parts.flatMap((y) => y.qs.map((z) => z.q))).size, 20); assert.deepEqual(plain(A.makePaper(x.code, units, x, [], n)), plain(p)); for (const l of p.parts[2].qs) assert.equal(x.units[l.at[0]].topics[l.at[1]].t, l.q); }
+  const o = A.clean("outlines", { id: "official-outline", code: "TME416", units: A.OUTLINES.TME416, done: [] }), p = A.makePaper("TME416", o.units, null); assert.equal(p.parts.reduce((s, y) => s + y.need * y.each, 0), p.total);
+});
+test("old papers: marks, time and topics are read, and a paper of the running exams cannot be chosen", () => {
+  const f = A.paperFacts("Maximum Marks: 50   Time: 3 hours\n1. Explain nipping of leaf springs. (5)\n2. Derive the Lewis equation for spur gears [10]\nSolve (2) of these first", ["Leaf springs and nipping", "Belt drives", "Spur gears"]);
+  assert.equal(f.total, 50); assert.equal(f.hours, 3); assert.deepEqual(plain(f.marks), [5, 10]); assert.deepEqual(plain(f.asked), ["Leaf springs and nipping", "Spur gears"]);
+  assert.equal(A.askedTopics(["leaf springs nipping", "nipping in leaf springs, spur gears"], ["Spur gears", "Leaf springs and nipping"])[0][1], 2);
+  assert.equal(A.paperYears("end", new Date(2026, 11, 26))[0], 2025); assert.equal(A.paperYears("mid", new Date(2026, 11, 26))[0], 2026); assert.equal(A.paperYears("end", new Date(2027, 1, 1))[0], 2026); assert.equal(A.yearName(2025), "2025-26");
 });

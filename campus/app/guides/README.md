@@ -1,6 +1,6 @@
 # Study guides: from an outline to a finished course
 
-A student uploads the printed course outline. This is what happens next, always in this order.
+A student gives the course outline in the app (`#learn/give`, table `study_papers`, files in the private bucket `study`). To see what is waiting: `select code, count(*) from study_papers where kind = 'outline' group by code`. This is what happens next, always in this order.
 
 1. **Read the outline.** Photo, scan or PDF. Copy the course code, title, lecture table, practical list and suggested books. If a page is missing, say which one. Never invent topics that are not on the page.
 2. **Match the course** to the exam list (`exams.js`): code, name, date. If the printed code differs, note it and ask.
@@ -33,4 +33,5 @@ A student uploads the printed course outline. This is what happens next, always 
 | `Q:` `A:` | question with hidden answer |
 | `%% CARDS` | question \| answer \| why \| trap |
 | `%% QUIZ` | question \| right \| wrong \| wrong \| wrong \| why |
+| `=1` | inside QUIZ: the questions below belong to unit 1 |
 | `%% LINKS` | group \| name \| address \| note |

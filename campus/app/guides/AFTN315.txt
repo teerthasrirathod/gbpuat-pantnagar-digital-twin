@@ -387,27 +387,34 @@ Why sterilise palm bunches at once? | To stop lipase. | Bruised fruit quickly ma
 Freshly picked vanilla has no smell. Where is it? | Locked as glucovanillin. | β-glucosidase frees vanillin in curing. | Thinking that sun adds the smell.
 Phosphine or steam for Salmonella in pepper? | Steam. | Phosphine kills insects only. | Trusting fumigation for microbes.
 %% QUIZ
+=1
 Pungent compound of black pepper is | piperine | capsaicin | gingerol | eugenol | Capsaicin is in chilli.
 FSSAI limit for moisture in chilli powder is | 11% | 5% | 15% | 20% | More would allow mould.
 High acid-insoluble ash means | sand | old age | added oil | too much water | Silica does not dissolve in acid.
-Mace is the | aril | seed | bark | root | The red net around the nutmeg.
+=2
 White pepper by the CFTRI method uses | boiling or steaming, then pulping | lime water | ethylene oxide | freeze drying | It replaces a week of steeping.
 Not a part of DIPSOL | sodium chloride | potassium carbonate | gum acacia | BHA | The fourth part is refined groundnut oil.
+=3
 Best green colour in small cardamom comes from | flue pipe curing | open sun drying | smoke drying | bleaching | Fast, dark, no smoke.
 Large cardamom is | Amomum subulatum | Elettaria cardamomum | Curcuma longa | Piper nigrum | Elettaria is the small one.
 Ginger for candy is harvested at | 5 to 6 months | 8 to 9 months | 12 months | 2 months | Before fibre forms.
 Bleached ginger is dipped in | lime water | vinegar | sugar syrup | brine | About 2%, for 6 hours.
 A poisonous colour added to turmeric is | lead chromate | carotene | annatto | caramel | FSSAI requires a negative test.
+=4
+Mace is the | aril | seed | bark | root | The red net around the nutmeg.
 Boiling point of liquid nitrogen is about | −196°C | −78°C | −40°C | −273°C | −78°C is dry ice.
+=6
 CTC means | crush, tear, curl | cut, toast, cool | crush, toast, cure | cure, tear, clean | Between toothed rollers.
 Bright, brisk colour of tea comes from | theaflavins | chlorophyll | caffeine | tannase | Thearubigins give depth.
 Mucilage is removed from coffee in | wet processing | dry processing | roasting | hulling | By fermentation, alkali or machine.
 Cocoa liquor has about how much fat? | 55% | 10% | 22% | 90% | 22% is a common level for powder.
+=7
 CNSL is recovered best by | oil bath roasting | drum roasting | sun drying | freezing | Drum roasting burns most of it.
 Sour taste of tamarind is due to | tartaric acid | citric acid | malic acid | lactic acid | 8 to 18% in the pulp.
 Main fatty acid of coconut oil is | lauric | oleic | palmitic | linoleic | About 48%.
 Colour from Bixa seeds that dissolves in water is | norbixin | bixin | curcumin | capsanthin | Made from bixin with alkali.
 Kalipak is made from | green arecanut | ripe arecanut | cashew apple | coconut | Boiled, cut and dried.
+=8
 ASTA is a body from | the United States | Europe | India | Japan | American Spice Trade Association.
 %% LINKS
 Watch the full course | Post harvest operations: fruits, vegetables, spices, plantation crops, IIT Kharagpur | https://onlinecourses.nptel.ac.in/e-learning/preview/noc24_ag11 | Free NPTEL lectures

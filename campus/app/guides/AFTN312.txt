@@ -162,20 +162,24 @@ Fat in an extruder feed: more or less expansion? | Less. | It cuts friction and 
 Which rice test needs 23 hours? | Alkali spreading value. | Slow action of 1.7% KOH at 30°C. | Mixing it with cooking time.
 Ash of a maida sample is 0.9%. What does it tell? | Too much bran in it. | Good maida is near 0.5%. | Calling it more nutritious maida.
 %% QUIZ
+=1
 Millet richest in calcium is | ragi | bajra | jowar | kodo | About 350 mg in 100 g.
 Barnyard millet in the hills is called | jhangora | mandua | kangni | chena | Mandua is ragi.
 Main cause of bitterness in stored bajra flour is | lipase acting on fat | mould | sugar | tannin only | Then the free fatty acids oxidise.
+=2
 Gun puffing works by | sudden release of pressure | slow drying | freezing | grinding | Steam expands the grain.
 Expansion of extruded snacks falls with | more fat | more starch | higher temperature | higher pressure at the die | Fat lubricates.
+Shredded wheat is made with | grooved rolls | a die and screw | hot sand | a gun | Cooked wheat is squeezed into threads.
+=3
+True density of grain is found with | toluene | water | milk | brine | Grain soaks up water.
+Vitreous wheat is best for | bread and semolina | cakes | starch | feed | It is hard and has more protein.
+=4
 Maida has an extraction rate of about | 70 to 72% | 95 to 100% | 40% | 85 to 90% | Atta is near 100%.
 Water needed to bring 20 kg wheat from 12% to 16% is about | 0.95 kg | 0.80 kg | 1.60 kg | 3.2 kg | 20 × 4 ÷ 84.
-True density of grain is found with | toluene | water | milk | brine | Grain soaks up water.
 α-amylase in malting is released from the | aleurone layer | husk | rootlets | endosperm starch | Signalled by gibberellin.
 Kiln temperature at the end of malting is about | 80 to 85°C | 40°C | 150°C | 200°C | Enzymes must survive.
 Rice with L/B of 3.4 is | slender | bold | medium | round | Above 3.
 Head rice means | grains at least three quarters long | broken rice | brown rice | the germ | It decides the price.
-Shredded wheat is made with | grooved rolls | a die and screw | hot sand | a gun | Cooked wheat is squeezed into threads.
-Vitreous wheat is best for | bread and semolina | cakes | starch | feed | It is hard and has more protein.
 %% LINKS
 Read more | Millets: processing, nutrition and shelf life, open review | https://pmc.ncbi.nlm.nih.gov/articles/PMC11411683/ | Research paper, free to read
 Go further | Food process engineering, IIT Kharagpur | https://www.classcentral.com/course/swayam-fundamentals-of-food-process-engineering-14075 | Free course, listed on Class Central
