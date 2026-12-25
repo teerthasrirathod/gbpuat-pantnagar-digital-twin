@@ -798,6 +798,7 @@
   A.wantedScreens({ S, app, $, page, esc, ul, icon, shrink, share, toast, onForm, removeBtn });
   A.caseScreens({ S, page, esc });
   A.gymScreens({ S, app, page, esc, toast });
+  A.chatScreens({ S, app, $, page, esc, ul, icon, toast });
   A.hubScreens({ S, app, $, page, esc, ul, icon, toast, onForm, share });
   A.idScreens({ S, app, $, page, esc, ul, icon, toast, onForm });
   A.teamScreens({ S, app, $, page, esc, ul, icon, toast, onForm, removeBtn });
@@ -826,13 +827,22 @@
     const c = $("[data-copy]", box); if (c) c.onclick = async () => { const u = location.href.split(/[?#]/)[0]; try { await navigator.clipboard.writeText(u); c.textContent = "Copied. Now open Safari"; } catch { c.outerHTML = `<input readonly aria-label="Link" value="${esc(u)}">`; } };
   };
   // Installing: Chrome's own question where it exists, otherwise the exact taps.
-  const canInstall = () => web && !installed() && (!!installer || IOS || ANDROID);
+  const canInstall = () => web && !installed() && !A.haveApp && (!!installer || IOS || ANDROID);
   const OLD = '<p class="dim">Already have a Pantnagar icon that opens in a browser? That is only a shortcut. Hold it, tap <b>Remove</b>, then install.</p>';
   const chromeGuide = (none) => {
     const box = guide(none ? "Chrome did not open" : "Install it with Chrome", none ? ["Get Chrome from the Play Store", "Open this page in Chrome", "Tap <b>Install the app</b>"] : ["Open this page in Chrome", "Tap <b>Install the app</b> there", "Log in with the same number or email"],
       `<p>Other browsers often add only a shortcut, not the real app.</p>${none ? '<a class="btn main" href="https://play.google.com/store/apps/details?id=com.android.chrome">Get Chrome</a>' : `<a class="btn main" href="${esc(inChrome(true))}">Open in Chrome</a>`}<button class="btn" data-copy>Copy the link</button>${OLD}${none ? "" : '<p class="dim">Nothing opens? <a href="https://play.google.com/store/apps/details?id=com.android.chrome">Get Chrome</a>, or copy the link and paste it there.</p>'}`);
     const c = $("[data-copy]", box); c.onclick = async () => { const u = location.href.split("?")[0]; try { await navigator.clipboard.writeText(u); c.textContent = "Copied. Paste it in Chrome"; } catch { c.outerHTML = `<input readonly aria-label="Link" value="${esc(u)}">`; } };
   };
+  // In a browser tab although the app is on this phone: a thin line at the top leads back into the app. Without the app it installs it.
+  A.isApp = installed; A.haveApp = false;
+  const intoApp = () => { const u = location.href.split(/[?#]/)[0].replace(/^https?:\/\//, ""), g = location.hash.slice(1); location.href = `intent://${u}${A.goodScreen(g) ? "?" + new URLSearchParams({ go: g }) : ""}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`; setTimeout(() => { if (!document.hidden) toast("Close this tab and open Pantnagar from your home screen."); }, 1600); };
+  const tabLine = () => {
+    let b = document.getElementById("tabline"); const on = web && !installed() && !INAPP && (ANDROID || IOS) && !!A.cloud.session && !document.querySelector(".gate"); if (!on) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.id = "tabline"; b.type = "button"; app.before(b); }
+    b.innerHTML = A.haveApp ? "<span>You are in the browser</span><b>Open the app</b>" : "<span>Full screen, with message alerts</span><b>Install the app</b>"; b.onclick = () => (A.haveApp ? intoApp() : install());
+  };
+  if (ANDROID && web && !installed() && navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then((l) => { if (l.length) { A.haveApp = true; bindInstall(); tabLine(); } }).catch(() => {});
   const install = async () => {
     // If Chrome opens, this page goes to the back and the guide is never seen.
     if (viaChrome) { location.href = inChrome(true); setTimeout(() => { if (!document.hidden && !document.querySelector("dialog[open]")) chromeGuide(); }, 1200); return; }
@@ -884,6 +894,7 @@
     if (first) first(); else (f || S.home)(b, new URLSearchParams(query));
     showDock(!first && !((a === "chats" || a === "groups" || (a === "market" && b !== "new")) && b));
     scrollTo(0, 0);
+    tabLine();
     if (go.ran && !(f === S.find && document.activeElement && document.activeElement.matches("input"))) { const h = $("h1"); if (h) h.focus({ preventScroll: true }); }
     go.ran = true;
   }

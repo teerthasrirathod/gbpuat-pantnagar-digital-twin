@@ -46,7 +46,7 @@
     const shelf = () => `<h2>Reels</h2><div class="yt-shelf">${A.SHORTS.slice(0, 10).map(([id, t]) => `<a href="#reels/${id}"><img src="${pic(id, "hq2")}" data-low="${pic(id, "hqdefault")}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>${esc(t)}</b></a>`).join("")}</div>`;
     S.videos = () => {
       const all = "All", topics = [all, ...new Set(A.WATCH.map((v) => v[5]))]; let on = all;
-      page("Explore", `${A.explore("videos")}<div class="yt-chips" role="group" aria-label="Topic">${topics.map((t) => `<button type="button" data-t="${t}" aria-pressed="${t === on}">${t}</button>`).join("")}</div><div class="yt-list" data-list></div><p class="dim">These videos belong to their makers and open on YouTube.</p>`);
+      page("Explore", `${A.explore("videos")}<div class="yt-chips" role="group" aria-label="Topic">${topics.map((t) => `<button type="button" data-t="${t}" aria-pressed="${t === on}">${t}</button>`).join("")}</div><div class="yt-list" data-list></div><p class="dim">These videos belong to their makers and come from YouTube. Back brings you here again.</p>`);
       const list = app.querySelector("[data-list]"), draw = () => { const l = A.WATCH.filter((v) => on === all || v[5] === on).map(card); list.innerHTML = on === all ? l.slice(0, 2).join("") + shelf() + l.slice(2).join("") : l.join(""); };
       // YouTube answers with a tiny grey picture where the large one does not exist.
       const low = (e) => { const i = e.target; if (i.dataset && i.dataset.low && (e.type === "error" || i.naturalWidth <= 120)) { i.src = i.dataset.low; delete i.dataset.low; } }; list.addEventListener("load", low, true); list.addEventListener("error", low, true);
@@ -62,12 +62,12 @@
 
     // --- One YouTube Short as a slide of the reels. The player is there only while the slide is on the screen. ---
     const link = (id) => `https://www.youtube.com/shorts/${id}`, sound = { on: false };
-    A.shortSlide = ([id, t, by]) => `<section class="tw-slide tw yt-slide" data-yt="${id}"><div class="yt-box" style="background-image:url(${pic(id, "hq2")})"></div><div class="yt-cap"><div><b>${esc(by)}</b><span>${esc(t)}</span></div><button type="button" data-sound aria-label="Sound"></button><button type="button" data-send aria-label="Share">${I('<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>')}</button><a href="${link(id)}" target="_blank" rel="noopener">YouTube</a></div></section>`;
+    A.shortSlide = ([id, t, by]) => `<section class="tw-slide tw yt-slide" data-yt="${id}"><div class="yt-box" style="background-image:url(${pic(id, "hq2")})"></div><div class="yt-cap"><div><b>${esc(by)}</b><span>${esc(t)}</span></div><button type="button" data-sound aria-label="Sound"></button><button type="button" data-send aria-label="Share">${I('<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>')}</button><a href="${link(id)}" target="_blank" rel="noopener" data-out>YouTube</a></div></section>`;
     const tell = (s, func, args = []) => { const f = s.querySelector("iframe"); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "https://www.youtube-nocookie.com"); };
     const paint = (s) => { s.querySelector("[data-sound]").innerHTML = I(`<path d="M4 10v4h4l5 4V6L8 10z"/>${sound.on ? '<path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>' : '<path d="M17 10l4 4M21 10l-4 4"/>'}`); s.querySelector("[data-sound]").setAttribute("aria-pressed", sound.on); };
     A.shortShow = (s) => {
       if (s.querySelector("iframe")) return; const id = s.dataset.yt, f = document.createElement("iframe"); s.dataset.play = "1"; paint(s);
-      f.title = "YouTube Short"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-presentation");
+      f.title = "YouTube Short"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
       f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${id}&controls=0&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
       f.onload = () => { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), "https://www.youtube-nocookie.com"); tell(s, "addEventListener", ["onError"]); if (sound.on) tell(s, "unMute"); };
       s.querySelector(".yt-box").append(f);
@@ -83,7 +83,7 @@
       if (e.origin !== "https://www.youtube-nocookie.com") return; let m; try { m = JSON.parse(e.data); } catch { return; }
       const s = [...document.querySelectorAll("[data-yt]")].find((x) => { const f = x.querySelector("iframe"); return f && f.contentWindow === e.source; }); if (!s) return;
       if (m.event === "onReady" && sound.on) tell(s, "unMute");
-      if (m.event === "onError") { s.querySelector(".yt-box").innerHTML = `<a class="btn main" href="${link(s.dataset.yt)}" target="_blank" rel="noopener">Watch on YouTube</a>`; }
+      if (m.event === "onError") { s.querySelector(".yt-box").innerHTML = `<a class="btn main" href="${link(s.dataset.yt)}" target="_blank" rel="noopener" data-out>Watch on YouTube</a>`; }
     });
   };
 })();

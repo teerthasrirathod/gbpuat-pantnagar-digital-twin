@@ -16,12 +16,23 @@ self.addEventListener("fetch", (e) => {
 });
 // Notifications (supabase/functions/push). The address inside is only ever a screen of this app.
 const screen = (u) => (typeof u === "string" && /^#[\w/.-]{1,90}$/.test(u) ? u : "#home");
+// A message's address ends in nine letters that only this phone was given: sending them back says "it has arrived".
+const parts = (u) => { const m = /^(#(?:chats)\/[\w.-]+)\/([0-9a-f]{9})$/.exec(screen(u)); return m ? { go: m[1], tick: m[2] } : { go: screen(u), tick: "" }; };
+const arrived = async (t) => { try { const c = await (await fetch("../tuktuk/config.json")).json(); await fetch(c.supabaseUrl + "/rest/v1/rpc/chat_tick", { method: "POST", headers: { apikey: c.supabaseAnonKey, Authorization: "Bearer " + c.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ t }) }); } catch { /* it will show as delivered when the app opens */ } };
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data.json(); } catch { /* still has to show something */ }
-  e.waitUntil(self.registration.showNotification(String(d.title || "Pantnagar Campus").slice(0, 80), { body: String(d.body || "").slice(0, 240), tag: String(d.tag || "campus"), renotify: true, icon: "logo-poster-192.png", badge: "badge.png", data: { go: screen(d.url) } }));
+  const { go, tick } = parts(d.url);
+  e.waitUntil(Promise.all([self.registration.showNotification(String(d.title || "Pantnagar Campus").slice(0, 80), { body: String(d.body || "").slice(0, 240), tag: String(d.tag || "campus"), renotify: true, icon: "logo-poster-192.png", badge: "badge.png", data: { go } }), tick ? arrived(tick) : null]));
 });
+// The installed app first. A browser tab that happens to be open is used only when there is no app on this phone:
+// openWindow starts the installed app for an address that belongs to it.
+const ask = (c) => new Promise((ok) => { const ch = new MessageChannel(); ch.port1.onmessage = (e) => ok(e.data || {}); setTimeout(() => ok({}), 350); c.postMessage({ ask: "app" }, [ch.port2]); });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const go = screen(e.notification.data && e.notification.data.go);
-  e.waitUntil(self.clients.matchAll({ type: "window" }).then((l) => { const c = l.find((x) => new URL(x.url).pathname === self.location.pathname.replace(/[^/]*$/, "")); return c ? c.focus().then((w) => (w || c).postMessage({ go })) : self.clients.openWindow("./" + go); }));
+  const go = screen(e.notification.data && e.notification.data.go), dir = self.location.pathname.replace(/[^/]*$/, "");
+  e.waitUntil((async () => {
+    const l = (await self.clients.matchAll({ type: "window" })).filter((x) => new URL(x.url).pathname === dir), a = await Promise.all(l.map(ask)), i = a.findIndex((x) => x.app), j = i >= 0 ? i : a.some((x) => x.have) ? -1 : a.findIndex((x) => x.app === false);
+    if (j < 0) return self.clients.openWindow("./" + go);
+    try { const w = await l[j].focus(); (w || l[j]).postMessage({ go }); } catch { await self.clients.openWindow("./" + go); }
+  })());
 });

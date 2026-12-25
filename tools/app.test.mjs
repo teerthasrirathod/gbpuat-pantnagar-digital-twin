@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "chat.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -445,4 +445,12 @@ test("student ID: batches, numbers and hostel suggestions follow what the studen
 test("team: powers are named in plain words, and none of them opens the ID card of a woman", () => {
   const sql = fs.readFileSync(new URL("../supabase/migrations/20261226_team.sql", import.meta.url), "utf8"), keys = Object.keys(A.POWERS); assert.deepEqual(plain(keys), ["posts", "people", "news", "ids_m"]);
   assert.ok(sql.includes("powers <@ array['posts', 'people', 'news', 'ids_m']")); assert.ok(sql.includes("t.owner and p <> 'ids_f'")); assert.equal(A.powerLine(keys), "All powers"); assert.equal(A.powerLine([]), "Can look, not change"); assert.equal(A.powerLine(["news"]), "Notices and surveys");
+});
+
+test("messages: ticks, last seen, links, looks and the new groups", () => {
+  assert.deepEqual(["wait", "seen", "got", "sent", "fail"], [{ wait: 1 }, { seen: true, got: true }, { got: true }, {}, { fail: "x", wait: 1 }].map(A.tickOf));
+  const now = Date.parse("2026-12-26T12:00:00"); assert.equal(A.hereText("now"), "Online"); assert.equal(A.hereText("", now), ""); assert.match(A.hereText("2026-12-26T09:14:00", now), /^Last seen 9:14/i); assert.match(A.hereText("2026-12-25T21:00:00", now), /yesterday/);
+  const x = A.chatText("see https://a.in/x?a=1&#38;b=2, ok"); assert.match(x, /href="https:\/\/a\.in\/x\?a=1&#38;b=2"/); assert.match(x, />a\.in\/x\?a=1&amp;b=2<\/a>, ok/); assert.equal(A.chatText("javascript:alert(1)"), "javascript:alert(1)");
+  assert.deepEqual(plain(A.lookOf({ "": { tone: "green" }, k: { wall: "dots", tone: "nope" } }, "k")), { wall: "dots", tone: "blue", shape: "round" });
+  const g = A.sortGroups([{ key: "sport:volleyball", kind: "made", purpose: "sport", name: "Volleyball", about: "" }, { key: "team:cricket", kind: "made", purpose: "team", name: "T", about: "" }, { key: "hobby:guitar", kind: "made", purpose: "hobby", name: "Guitar", about: "" }, { key: "", kind: "made", purpose: "sport", name: "Night cricket", about: "" }]); assert.deepEqual([g.sports.length, g.teams.length, g.hobbies.length, g.others.length], [1, 1, 1, 1]);
 });

@@ -123,21 +123,19 @@
   C.dropBid = (want) => call(`/rest/v1/bids?want=eq.${want}&bidder=eq.${C.uid()}`, { method: "DELETE" });
 
   // --- Messages about an offer ---
-  C.talks = async () => {
-    const r = await call("/rest/v1/messages?" + new URLSearchParams({ select: "id,offer,buyer,seller,sender,buyer_name,body,read,created_at,offers(title,by_name,kind)", order: "id.desc", limit: 400 })), by = new Map(), me = C.uid();
-    for (const m of r) { const k = m.offer + "." + m.buyer; if (!by.has(k)) by.set(k, { key: k, title: m.offers ? m.offers.title : "Offer", who: m.buyer === me ? (m.offers ? m.offers.by_name : "") : m.buyer_name, other: m.buyer === me ? m.seller : m.buyer, last: m.body, mineLast: m.sender === me, at: Date.parse(m.created_at), unread: 0 }); if (!m.read && m.sender !== me) by.get(k).unread++; }
-    return [...by.values()];
-  };
-  C.unread = async () => { const [a, b] = await Promise.all([call(`/rest/v1/messages?select=id&read=is.false&sender=neq.${C.uid()}&limit=100`), call("/rest/v1/rpc/dm_unread", { method: "POST", body: {} })]); return a.length + b; };
-  C.chat = (o, buyer) => call(`/rest/v1/messages?select=id,sender,body,created_at,read,buyer_name&offer=eq.${o}&buyer=eq.${buyer}&order=id.asc&limit=500`);
-  C.send = (o, buyer, body) => call("/rest/v1/messages", { method: "POST", body: { offer: o, buyer, body: A.text(body, 500) } });
-  C.seen = (o, buyer) => call(`/rest/v1/messages?offer=eq.${o}&buyer=eq.${buyer}&read=is.false&sender=neq.${C.uid()}`, { method: "PATCH", body: { read: true } });
+  // Every conversation goes through the same functions (supabase/migrations/20261226_chat.sql). `k` names it: p.<person>, <offer>.<buyer> or g.<group>.
+  C.config = config;
+  const chat = (name, body = {}) => call("/rest/v1/rpc/chat_" + name, { method: "POST", body });
+  C.chatList = () => chat("list"); C.chatOpen = (k, looking = true, before = null, old = "") => chat("open", { k, looking, before, old }); C.chatSend = (k, words, reply_to, pic, once) => chat("send", { k, words, reply_to: reply_to || null, pic: pic || "", once });
+  C.chatEdit = (k, msg, words) => chat("edit", { k, msg, words }); C.chatUndo = (k, msg) => chat("undo", { k, msg }); C.chatReact = (k, msg, face) => chat("react", { k, msg, face }); C.chatInfo = (k, msg) => chat("info", { k, msg });
+  C.chatMuted = (k) => chat("muted", { k }); C.chatMute = (k, yes) => chat("mute", { k, yes }); C.chatPrefs = (show_ticks = null, show_here = null) => chat("prefs", { show_ticks, show_here });
+  C.chatPhoto = async (blob) => { const path = `${C.uid()}/${Date.now().toString(36)}${b64(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^0-9a-z]/g, "")}.jpg`; await call("/storage/v1/object/chat/" + path, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg", "Cache-Control": "max-age=31536000" } }); return path; };
+  C.chatUnphoto = (path) => call("/storage/v1/object/chat/" + path, { method: "DELETE" }).catch(() => {});
+  C.unread = async () => { const r = await chat("unread"); if (!r) return 0; if (A.heardNews) A.heardNews(r.live); return r.n; };
 
   // --- Groups: who is in them is worked out in the database from what a person said about themselves ---
   C.rooms = () => !!(C.profile && "role" in C.profile);   // false until the database has groups
   C.spaces = () => call("/rest/v1/rpc/my_spaces", { method: "POST", body: {} });
-  C.room = (id) => call(`/rest/v1/posts?select=id,author,by_name,by_line,by_ok,body,hidden,created_at&space=eq.${id}&order=id.desc&limit=200`).then((l) => l.reverse());
-  C.post = (id, body) => call("/rest/v1/posts", { method: "POST", body: { space: id, body: A.text(body, 1000) } });
   C.dropPost = (id) => call("/rest/v1/posts?id=eq." + id, { method: "DELETE" });
   C.reportPost = async (id) => { try { await call("/rest/v1/post_reports", { method: "POST", body: { post: id } }); } catch (e) { if (e.code !== "23505") throw e; } };
   C.people = (id) => call("/rest/v1/rpc/space_people", { method: "POST", body: { s: id } });
@@ -174,8 +172,7 @@
   C.held = () => rpcs("held_list"); C.decide = async (kind, id, what) => { await unfile(await rpcs("held_decide", { kind, id, what })); };
   C.words = () => rpcs("held_words").then((l) => l.map((x) => (typeof x === "string" ? x : x.held_words))); C.word = (w, on_list) => rpcs("held_word", { w, on_list });
   // Messages between two people, papers of a class, and proofreading of the study guides.
-  C.dms = async () => (await rpcs("dm_list")).map((m) => ({ key: "p." + m.other, other: m.other, title: m.line, who: m.name, last: m.body, mineLast: m.mine, at: Date.parse(m.at), unread: m.unread }));
-  C.dm = (other) => rpcs("dm_with", { other }); C.dmSend = (other, words) => rpcs("dm_send", { other, words: A.text(words, 1000) }); C.dmBlock = (other, yes) => rpcs("dm_block", { other, yes });
+  C.dmSend = (other, words) => rpcs("dm_send", { other, words: A.text(words, 1000) }); C.dmBlock = (other, yes) => rpcs("dm_block", { other, yes });
   C.papers = (k) => call(`/rest/v1/class_papers?select=year,code,person&class=eq.${k}&limit=500`);
   C.addPaper = async (k, year, code) => { try { await call("/rest/v1/class_papers", { method: "POST", body: { class: k, year, code } }); } catch (e) { if (e.code !== "23505") throw e; } };
   C.dropPaper = (k, year, code) => call(`/rest/v1/class_papers?class=eq.${k}&year=eq.${year}&code=eq.${code}`, { method: "DELETE" });

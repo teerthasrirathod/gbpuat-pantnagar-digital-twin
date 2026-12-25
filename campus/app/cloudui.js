@@ -137,7 +137,8 @@
       const no = () => { try { localStorage.setItem(LATER, "1"); } catch { /* asked again next time */ } box.innerHTML = ""; };
       $("[data-later]", box).onclick = no; $("[data-yes]", box).onclick = (e) => turnOn(e.currentTarget, () => { if (C.push.state() === "off") box.innerHTML = ""; else no(); });
     };
-    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { const h = e.data && e.data.go; if (typeof h === "string" && /^#[\w/.-]+$/.test(h)) { if (location.hash === h) go(); else location.hash = h; } });
+    // From a tapped notification. The worker also asks whether this window is the installed app, so that it never brings a browser tab to the front instead.
+    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { const d = e.data || {}; if (d.ask === "app" && e.ports[0]) { e.ports[0].postMessage({ app: !!A.isApp && A.isApp(), have: !!A.haveApp }); return; } const h = d.go; if (typeof h === "string" && /^#[\w/.-]+$/.test(h)) { if (location.hash === h) go(); else location.hash = h; } });
     S.news = async () => {
       if (!live()) { location.hash = "#home"; return; }
       const at = here(), boss = C.profile.admin; page("Notices", `${boss ? '<form><label>Title<input name="title" maxlength="60" required autocomplete="off"></label><label>Message <small>(optional)</small><textarea name="body" maxlength="240"></textarea></label><p class="err" role="alert"></p><button class="btn main" data-send>Send to everybody</button></form><h2>Sent</h2>' : ""}<div data-box><p class="dim">Loading…</p></div>`);
@@ -237,7 +238,8 @@
       alumni: "Respected Sir/Ma'am,\nWe are students at Pantnagar, building one app that brings Pantnagar's students, teachers and alumni together. Choose your degree and year, and you will find your batch and your department. It is a student project, not an official university service. We would be grateful if you joined and told us what you think.",
       student: "Hey all! Our class has its own group on the Pantnagar Campus app now. Exam dates, tuk-tuks, hostel numbers and a campus market are in there too. It takes a minute to join:",
     };
-    const inviteTo = (role) => { const url = "https://wa.me/?text=" + encodeURIComponent(`${INVITE[role]}\n${C.here()}#join/${role}`); window.open(url, "_blank", "noopener"); };
+    const inviteTo = (role) => share("Pantnagar Campus", `${INVITE[role]}
+${C.here()}#join/${role}`);
     A.inviteTo = inviteTo;
     // On the home screen: the groups with something new, or the one question older accounts were never asked.
     A.homeGroups = async (el) => {
@@ -266,47 +268,5 @@
       for (const b of app.querySelectorAll("[data-ok]")) b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Sure?"; return; } b.disabled = true; try { await C.confirm(b.dataset.ok); b.textContent = "Done"; } catch (e) { toast(C.say(e)); b.disabled = false; } };
     };
 
-    // --- Messages -----------------------------------------------------------------------------------------------
-    S.chats = async () => {
-      if (!live()) { location.hash = "#market"; return; }
-      const at = here(); page("Messages", `${A.hub("chats")}<div data-box><p class="dim">Loading…</p></div>`);
-      const draw = async (first) => { try { const t = (await Promise.all([C.talks(), C.dms()])).flat().sort((a, b) => b.at - a.at); if (here() !== at) return; $("[data-box]").innerHTML = t.length ? ul(t.map((x) => `<li><a class="hit chatrow${x.unread ? " new" : ""}" href="#chats/${x.key}">${A.faceOf(x.other, x.who || "Someone")}<span class="mid"><b>${esc(x.who || "Someone")}</b><small class="one">${x.mineLast ? "You: " : ""}${esc(x.last.replace(/https:\/\/\S+/g, "link"))}</small><small class="one sub">${esc(x.title)}</small></span>${x.unread ? `<span class="count">${x.unread}</span>` : `<span class="tag">${when(x.at)}</span>`}</a></li>`).join("")) : `<div class="empty"><b>No messages yet</b><p>Find somebody and write to them. Only the two of you read it.</p><a class="btn main" href="#people">Find people</a></div>`; A.putFaces(); } catch (e) { if (first && here() === at) failed($("[data-box]"), e, () => draw(true)); } };
-      await draw(true); if (here() === at && !timer) timer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 15000);
-    };
-    // Two people, without an offer between them.
-    const direct = async (id) => {
-      if (!live() || !C.isId(id)) { location.hash = "#market"; return; }
-      const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#chats");
-      let v; try { v = await C.dm(id); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => direct(id)); return; }
-      if (here() !== at) return;
-      if (!v) { page("Messages", "<p>You cannot write to this person.</p>", "#chats"); return; }
-      page(v.name, `<a class="who3 solo" href="#person/${id}">${A.faceOf(id, v.name)}<span>${v.line ? esc(v.line) : "See their page"}</span></a><details class="tools"><summary aria-label="More">•••</summary><p class="dim">Only the two of you see this. Never send money, passwords or OTPs.</p><button class="btn stop" data-block>${v.blocked ? "Unblock" : "Block this person"}</button></details><div class="talk rich" data-talk aria-live="polite"></div>${v.can ? `<form class="say"><textarea name="text" rows="1" maxlength="1000" required aria-label="Message" placeholder="Message"></textarea><button class="btn main go2" aria-label="Send">${A.UI.send}</button></form><p class="err" role="alert"></p>` : `<p>${v.blocked ? "You blocked this person." : "You cannot write to this person now."}</p>`}`, "#chats"); app.classList.add("chatting"); A.putFaces();
-      let last = -1; const show = (l) => { const n = l.length ? l[l.length - 1].id : 0; if (n === last) return; last = n; $("[data-talk]").innerHTML = l.map((m) => `<div class="b${m.mine ? " me" : ""}">${m.about ? `<small>${esc(m.about)}</small>` : ""}${A.groupLinks(esc(m.body))}<small>${when(m.at)}</small></div>`).join("") || '<p class="hello"><b>Say hello</b><br>Only the two of you see this.</p>'; scrollTo(0, document.body.scrollHeight); };
-      show(v.list); const pull = async () => { try { const n = await C.dm(id); if (n && here() === at) show(n.list); } catch { /* next time */ } };
-      if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") pull(); }, 5000);
-      const k = $("[data-block]"); k.onclick = async () => { if (!v.blocked && !k.dataset.sure) { k.dataset.sure = 1; k.textContent = "Tap again to block"; return; } k.disabled = true; try { await C.dmBlock(id, !v.blocked); direct(id); } catch (e) { k.disabled = false; toast(C.say(e)); } };
-      const f = $("form"); if (!f) return;
-      onForm((x) => { const text = A.text(x.text, 1000); if (!text) return ""; const b = $("form .main"); b.disabled = true; C.dmSend(id, text).then(() => { f.reset(); $(".err").textContent = ""; return pull(); }).catch((e) => { $(".err").textContent = C.say(e); }).finally(() => { b.disabled = false; }); return ""; });
-    };
-    S["chats/id"] = async (key, q) => {
-      if (String(key).startsWith("p.")) { direct(String(key).slice(2)); return; }
-      const [oid, buyer] = String(key).split(".");
-      if (!live() || !C.isId(oid) || !C.isId(buyer)) { location.hash = "#market"; return; }
-      const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#chats");
-      let o, list; try { [o, list] = await Promise.all([C.offer(oid), C.chat(oid, buyer)]); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => S["chats/id"](key)); return; }
-      if (here() !== at) return;
-      if (!o && !list.length) { page("Messages", "<p>This offer is no longer there.</p>", "#chats"); return; }
-      const me = C.uid(), who = buyer === me ? (o ? o.by : "Seller") : (list[0] || {}).buyer_name || "Buyer";
-      page(who, `${o ? `<a class="about" href="#${o.kind === "want" ? "wanted" : "market"}/${o.id}">${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}<b>${esc(o.title)}</b><span>${o.open ? A.priceText(o) : A.kindOf(o.kind)[2]}</span></a>` : ""}<div class="talk rich" data-talk aria-live="polite"></div>${o ? `<form class="say"><textarea name="text" rows="1" maxlength="500" required aria-label="Message" placeholder="Message"></textarea><button class="btn main go2" aria-label="Send">${A.UI.send}</button></form><p class="err" role="alert"></p>` : ""}<p class="dim tiny">Only the two of you see this. Never send money in advance, or passwords.</p>`, "#chats"); app.classList.add("chatting");
-      let last = -1;
-      const show = (l) => { const id = l.length ? l[l.length - 1].id : 0; if (id === last) return; last = id; $("[data-talk]").innerHTML = l.map((m) => `<div class="b${m.sender === me ? " me" : ""}">${esc(m.body)}<small>${when(m.created_at)}</small></div>`).join("") || '<p class="dim">Write the first message.</p>'; scrollTo(0, document.body.scrollHeight); if (l.some((m) => !m.read && m.sender !== me)) C.seen(oid, buyer).catch(() => {}); };
-      show(list);
-      const pull = async () => { try { const l = await C.chat(oid, buyer); if (here() === at) show(l); } catch { /* next time */ } };
-      if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") pull(); }, 5000);
-      const f = $("form"); if (!f) return;
-      // The first message is ready to send; the buyer can change it.
-      if (q && q.get("say")) f.elements.text.value = A.text(q.get("say"), 200); else if (!list.length && buyer === me) f.elements.text.value = o.kind === "want" ? `Hi ${who.split(" ")[0]}, I may be able to do this. ` : `Hi ${who.split(" ")[0]}, I want this. ${o.kind === "product" ? "Is it still available?" : "When are you free?"}`;
-      onForm((v) => { const text = A.text(v.text, 500); if (!text) return ""; const b = $("form .main"); b.disabled = true; C.send(oid, buyer, text).then(() => { f.reset(); $(".err").textContent = ""; return pull(); }).catch((e) => { $(".err").textContent = C.say(e); }).finally(() => { b.disabled = false; }); return ""; });
-    };
   };
 })();

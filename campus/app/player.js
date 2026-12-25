@@ -1,0 +1,10 @@
+/* YouTube and Instagram inside our own window: the phone's Back closes it, so people stay in this app. Nothing is loaded until somebody taps. */
+(() => {
+  "use strict";
+  const A = (window.CampusApp = window.CampusApp || {}); if (typeof document === "undefined") return;
+  const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${d}</svg>`, esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const win = (html) => { for (const o of document.querySelectorAll("dialog.player")) o.close(); const d = document.createElement("dialog"); d.className = "sheet cs player"; d.innerHTML = html; document.body.append(d); d.onclose = () => d.remove(); d.showModal(); return d; };
+  // --- Videos and posts from YouTube and Instagram play here, so that Back always comes back to this app ---
+  A.play = (url, title) => { const e = A.embed(url); if (!e) return false; const tall = /\/shorts\/|instagram\.com/.test(url), d = win(`<header><b>${esc(title || A.linkName(url))}</b><button class="ib" data-shut aria-label="Close">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header><div class="scr${/instagram/.test(e) ? " ig" : tall ? " tall" : ""}"><iframe src="${esc(e)}${/youtube/.test(e) ? "&autoplay=1&rel=0" : ""}" title="${esc(title || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe></div><p class="tiny">Does it not play? <a href="${esc(url)}" target="_blank" rel="noopener" data-out>Open ${A.linkName(url)}</a></p>`); d.querySelector("[data-shut]").onclick = () => d.close(); return true; };
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.hasAttribute("data-out") || e.defaultPrevented || !/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be|instagram\.com)\//.test(a.href) || !A.embed(a.href)) return; const t = a.querySelector("b"); if (A.play(a.href, t && t.textContent.slice(0, 90))) e.preventDefault(); });
+})();
