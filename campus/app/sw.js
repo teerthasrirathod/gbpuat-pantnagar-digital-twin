@@ -26,7 +26,7 @@ self.addEventListener("push", (e) => {
 });
 // The installed app first. A browser tab that happens to be open is used only when there is no app on this phone:
 // openWindow starts the installed app for an address that belongs to it.
-const ask = (c) => new Promise((ok) => { const ch = new MessageChannel(); ch.port1.onmessage = (e) => ok(e.data || {}); setTimeout(() => ok({}), 350); c.postMessage({ ask: "app" }, [ch.port2]); });
+const ask = (c) => new Promise((ok) => { const ch = new MessageChannel(), end = (v) => { ch.port1.close(); ok(v); }; ch.port1.onmessage = (e) => end(e.data || {}); setTimeout(() => end({}), 350); c.postMessage({ ask: "app" }, [ch.port2]); });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const go = screen(e.notification.data && e.notification.data.go), dir = self.location.pathname.replace(/[^/]*$/, "");

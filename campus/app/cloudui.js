@@ -238,8 +238,7 @@
       alumni: "Respected Sir/Ma'am,\nWe are students at Pantnagar, building one app that brings Pantnagar's students, teachers and alumni together. Choose your degree and year, and you will find your batch and your department. It is a student project, not an official university service. We would be grateful if you joined and told us what you think.",
       student: "Hey all! Our class has its own group on the Pantnagar Campus app now. Exam dates, tuk-tuks, hostel numbers and a campus market are in there too. It takes a minute to join:",
     };
-    const inviteTo = (role) => share("Pantnagar Campus", `${INVITE[role]}
-${C.here()}#join/${role}`);
+    const inviteTo = (role) => share("Pantnagar Campus", `${INVITE[role]}\n${C.here()}#join/${role}`);
     A.inviteTo = inviteTo;
     // On the home screen: the groups with something new, or the one question older accounts were never asked.
     A.homeGroups = async (el) => {
