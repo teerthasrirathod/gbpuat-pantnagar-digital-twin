@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "ids.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -429,4 +429,15 @@ test("old papers: marks, time and topics are read, and a paper of the running ex
   assert.equal(f.total, 50); assert.equal(f.hours, 3); assert.deepEqual(plain(f.marks), [5, 10]); assert.deepEqual(plain(f.asked), ["Leaf springs and nipping", "Spur gears"]);
   assert.equal(A.askedTopics(["leaf springs nipping", "nipping in leaf springs, spur gears"], ["Spur gears", "Leaf springs and nipping"])[0][1], 2);
   assert.equal(A.paperYears("end", new Date(2026, 11, 26))[0], 2025); assert.equal(A.paperYears("mid", new Date(2026, 11, 26))[0], 2026); assert.equal(A.paperYears("end", new Date(2027, 1, 1))[0], 2026); assert.equal(A.yearName(2025), "2025-26");
+});
+
+test("student ID: batches, numbers and hostel suggestions follow what the students told us, and women and men never get each other's hostel", () => {
+  const now = new Date(2026, 11, 26); assert.deepEqual(plain(A.batches(now)), [2026, 2025, 2024, 2023, 2022]); assert.equal(A.joinedIn("4th year", false, now), 2023); assert.equal(A.joinedIn("2nd year", true, now), 2026); assert.equal(A.joinedIn("1st year", false, new Date(2027, 2, 1)), 2026); assert.equal(A.joinedIn("Later", false, now), null);
+  assert.equal(A.studentNo("59857@gbpuat.ac.in"), "59857"); assert.equal(A.studentNo("abc"), "");
+  const T = "Technology", B = "Basic Sciences and Humanities", g = (sex, college, degree, department, year, lat) => plain(A.hostelGuess({ college, degree, department, year }, sex, lat));
+  assert.deepEqual([1, 2, 3, 4].map((n) => g("m", T, "B.Tech", "Civil Engineering", n + "th year")[0]), ["bipin-rawat", "patel", "silver-jubilee", "vishvesharya"]); assert.deepEqual([1, 2, 3, 4].map((n) => g("m", B, "B.Tech", "Biotechnology", n + "th year")[0]), ["nehru", "tagore", "shivalik", "tagore"]);
+  assert.deepEqual(g("m", T, "B.Tech", "Civil Engineering", "2nd year", true), ["tagore"]); assert.deepEqual(g("m", "Agriculture", "B.Tech", "Food Technology", "4th year"), ["chitranjan-1"]); assert.deepEqual(g("m", "Agriculture", "B.Tech", "Food Technology", "2nd year"), ["chitranjan-2"]); assert.deepEqual(g("m", "Veterinary and Animal Sciences", "B.V.Sc. & A.H.", "", "5th year"), ["pant"]); assert.deepEqual(g("m", B, "Ph.D.", "", "Later"), ["shivalik", "shastri"]);
+  assert.deepEqual(g("f", B, "M.Sc.", "", "1st year"), ["golden-jubilee"]); assert.deepEqual(g("f", B, "B.Tech", "Biotechnology", "1st year"), ["saraswati"]); assert.equal(g("f", T, "B.Tech", "Civil Engineering", "3rd year").length, 4); assert.deepEqual(g("f", "Agriculture", "MBA", "", "1st year"), ["ambedkar"]); assert.deepEqual(g("f", "Fisheries", "B.F.Sc.", "", "4th year"), ["kasturba"]);
+  const who = Object.fromEntries(A.HOSTELS.map((h) => [h.id, h.who])); who["mandakini-3"] = "Girls";
+  for (const sex of ["f", "m"]) for (const c of A.COLLEGES) for (const d of A.DEGREES) for (const dep of ["", "Biotechnology", "Food Technology"]) for (const y of A.STUDY_YEARS) for (const h of g(sex, c, d, dep, y)) assert.equal(who[h], sex === "f" ? "Girls" : "Boys", [sex, c, d, y, h].join());
 });

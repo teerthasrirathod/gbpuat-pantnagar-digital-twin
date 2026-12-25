@@ -34,6 +34,7 @@
     ["Gyms near campus", "Open now, timings and phone numbers", "#gym/places", "gym", "gym near timing open close number fees campus gym proforma form warden sign join girls boys women men ladkiyon ladke stadium nagla rudrapur"],
     ["My progress", "Weight, meals and body fat, kept on your phone", "#gym/track", "gym", "weight tracker body fat percentage meal planner diet food plate protein track progress vajan वजन"],
     ["Gym videos", "The best ones, in Hindi and English", "#gym/videos", "gym", "youtube video technique squat bench deadlift push up yoga hindi"],
+    ["Student ID and hostel", "Once, and your hostel group opens", "#id", "id", "student id card number batch hostel group join girls boys bhawan verify roll"],
     ["Start a group", "A name, and it is open", "#circles/new", "circles", "create new group make society club hostel friends whatsapp banao"],
     ["Messages", "Write to somebody in private", "#chats", "chats", "message messages chat dm private inbox talk to person"],
     ["My photo", "Add or change your picture", "#me/icon", "me", "profile photo picture dp pic face avatar"],
