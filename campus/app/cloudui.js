@@ -288,10 +288,26 @@
     S.chats = async () => {
       if (!live()) { location.hash = "#market"; return; }
       const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#market");
-      const draw = async (first) => { try { const t = await C.talks(); if (here() !== at) return; $("[data-box]").innerHTML = t.length ? ul(t.map((x) => `<li><a href="#chats/${x.key}"><span class="mid"><b>${esc(x.who || "Someone")}</b><small>${esc(x.title)}</small><small class="one">${x.mineLast ? "You: " : ""}${esc(x.last)}</small></span>${x.unread ? `<span class="count">${x.unread}</span>` : `<span class="tag">${when(x.at)}</span>`}</a></li>`).join("")) : "<p>No messages yet. When someone writes to you about the market, it comes here.</p>"; } catch (e) { if (first && here() === at) failed($("[data-box]"), e, () => draw(true)); } };
+      const draw = async (first) => { try { const t = (await Promise.all([C.talks(), C.dms()])).flat().sort((a, b) => b.at - a.at); if (here() !== at) return; $("[data-box]").innerHTML = t.length ? ul(t.map((x) => `<li><a href="#chats/${x.key}"><span class="mid"><b>${esc(x.who || "Someone")}</b><small>${esc(x.title)}</small><small class="one">${x.mineLast ? "You: " : ""}${esc(x.last)}</small></span>${x.unread ? `<span class="count">${x.unread}</span>` : `<span class="tag">${when(x.at)}</span>`}</a></li>`).join("")) : "<p>No messages yet. When someone writes to you, it comes here.</p>"; } catch (e) { if (first && here() === at) failed($("[data-box]"), e, () => draw(true)); } };
       await draw(true); if (here() === at && !timer) timer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 15000);
     };
+    // Two people, without an offer between them.
+    const direct = async (id) => {
+      if (!live() || !C.isId(id)) { location.hash = "#market"; return; }
+      const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#chats");
+      let v; try { v = await C.dm(id); } catch (e) { if (here() === at) failed($("[data-box]"), e, () => direct(id)); return; }
+      if (here() !== at) return;
+      if (!v) { page("Messages", "<p>You cannot write to this person.</p>", "#chats"); return; }
+      page(v.name, `${v.line ? `<p class="dim">${esc(v.line)}</p>` : ""}<div class="talk" data-talk aria-live="polite"></div>${v.can ? '<form class="say"><textarea name="text" rows="1" maxlength="1000" required aria-label="Message" placeholder="Message"></textarea><button class="btn main" aria-label="Send">Send</button></form><p class="err" role="alert"></p>' : `<p>${v.blocked ? "You blocked this person." : "You cannot write to this person now."}</p>`}<p class="dim">Only the two of you see this. Never send money, passwords or OTPs.</p><button class="btn stop" data-block>${v.blocked ? "Unblock" : "Block this person"}</button>`, "#chats");
+      let last = -1; const show = (l) => { const n = l.length ? l[l.length - 1].id : 0; if (n === last) return; last = n; $("[data-talk]").innerHTML = l.map((m) => `<div class="b${m.mine ? " me" : ""}">${m.about ? `<small>${esc(m.about)}</small>` : ""}${esc(m.body)}<small>${when(m.at)}</small></div>`).join("") || '<p class="dim">Write the first message.</p>'; scrollTo(0, document.body.scrollHeight); };
+      show(v.list); const pull = async () => { try { const n = await C.dm(id); if (n && here() === at) show(n.list); } catch { /* next time */ } };
+      if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") pull(); }, 5000);
+      const k = $("[data-block]"); k.onclick = async () => { if (!v.blocked && !k.dataset.sure) { k.dataset.sure = 1; k.textContent = "Tap again to block"; return; } k.disabled = true; try { await C.dmBlock(id, !v.blocked); direct(id); } catch (e) { k.disabled = false; toast(C.say(e)); } };
+      const f = $("form"); if (!f) return;
+      onForm((x) => { const text = A.text(x.text, 1000); if (!text) return ""; const b = $("form .main"); b.disabled = true; C.dmSend(id, text).then(() => { f.reset(); $(".err").textContent = ""; return pull(); }).catch((e) => { $(".err").textContent = C.say(e); }).finally(() => { b.disabled = false; }); return ""; });
+    };
     S["chats/id"] = async (key) => {
+      if (String(key).startsWith("p.")) { direct(String(key).slice(2)); return; }
       const [oid, buyer] = String(key).split(".");
       if (!live() || !C.isId(oid) || !C.isId(buyer)) { location.hash = "#market"; return; }
       const at = here(); page("Messages", '<div data-box><p class="dim">Loading…</p></div>', "#chats");

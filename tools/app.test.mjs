@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "guides.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -343,7 +343,18 @@ test("study guides: in the exam list, list up to date, every question has one ri
     const units = A.GUIDES[g.code].units; assert.deepEqual(plain(A.clean("outlines", { id: "official-outline", code: g.code, units, done: [] }).units), plain(units));
     for (const q of g.quiz) assert.equal(new Set(q.slice(1, 5)).size, 4, q[0]);
     assert.ok(g.cards.length >= 8 && g.quiz.length >= 10 && g.links.length >= 2, g.code);
-    for (const from of ["2026-12-25", "2026-12-28", "2027-01-04"]) for (const to of ["2027-01-04", "2027-01-05"]) { const p = A.dayPlan(g.code, [names[0]], from, to); assert.deepEqual(plain(p.flatMap((d) => d.topics.map((t) => t.t))), names.slice(1)); }
+    for (const from of ["2026-12-25", "2026-12-28", "2027-01-04"]) for (const to of ["2027-01-04", "2027-01-05"]) { const p = A.classPlan([{ code: g.code, exam: to, skip: [names[0]] }], from); assert.deepEqual(plain(p.flatMap((d) => d.topics.map((t) => t.t))), names.slice(1)); }
   }
   const t = A.pickTest(gs[0].quiz); assert.equal(t.length, 10); for (const c of t) assert.ok(c.options.includes(c.right) && c.options.length === 4);
+});
+
+test("the plan of several courses finishes each one before its exam, and today's list stays put", () => {
+  const today = "2026-12-25", list = ["AECN307", "AECN368", "AFTN311", "AFTN312", "AFTN315"].map((code) => ({ code, exam: box.CAMPUS_EXAMS.rows.find((r) => r[0] === code)[2], skip: [] })), p = A.classPlan(list, today);
+  for (const c of list) { const names = A.GUIDES[c.code].units.flatMap((u) => u.topics), got = p.flatMap((d) => d.topics.filter((t) => t.code === c.code).map((t) => { assert.ok(d.day < Math.max(1, A.daysTo(today, c.exam) - 1), c.code); return t.t; })); assert.deepEqual(plain(got), plain(names)); assert.ok(p[A.daysTo(today, c.exam)].exams.includes(c.code)); }
+  const s = memory(), tr = A.tracker(s), one = tr.plan(list, today), first = one[0].topics[0]; tr.mark(today, 1);
+  const two = tr.plan(list.map((c) => (c.code === first.code ? { ...c, skip: [first.t] } : c)), today);
+  assert.deepEqual(plain(two[0].topics), plain(one[0].topics)); assert.equal(tr.log()[today], 1);
+  assert.equal(two.flatMap((d) => d.topics).length, one.flatMap((d) => d.topics).length);
+  assert.equal(new Set(two.flatMap((d) => d.topics).map((t) => t.code + t.t)).size, two.flatMap((d) => d.topics).length);
+  assert.equal(tr.plan([], today).length, 0);
 });
