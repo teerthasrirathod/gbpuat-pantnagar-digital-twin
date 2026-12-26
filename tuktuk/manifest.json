@@ -1,0 +1,17 @@
+{
+  "name": "Pantnagar Tuk-tuk",
+  "short_name": "Tuk-tuk",
+  "description": "Electric tuk-tuks around the Pantnagar campus, live.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef0e6",
+  "theme_color": "#17703c",
+  "icons": [
+    { "src": "logo-poster-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo-poster-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo-poster-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
