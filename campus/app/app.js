@@ -810,10 +810,10 @@
   const inSafari = () => "x-safari-" + location.href;
   // Apple gives web pages no install button, so this shows the exact taps for the browser in use. From version 26,
   // Safari keeps Share behind the three dots.
-  function guide(title, steps, after) {
+  function guide(title, steps, after, film) {
     const box = document.createElement("dialog"); box.id = "guide"; box.setAttribute("aria-labelledby", "guide-h");
-    box.innerHTML = `<img src="logo-poster-192.png" alt="" width="76" height="76"><h2 id="guide-h" tabindex="-1" autofocus>${title}</h2><ol>${steps.map((x) => `<li><span>${x}</span></li>`).join("")}</ol>${after}<button class="btn" data-x>Close</button>`;
-    document.body.append(box); box.onclose = () => box.remove(); $("[data-x]", box).onclick = () => box.close(); box.showModal(); return box;
+    if (film) box.className = "filmed"; box.innerHTML = `${film ? "" : '<img src="logo-poster-192.png" alt="" width="76" height="76">'}<h2 id="guide-h" tabindex="-1" autofocus>${title}</h2>${film ? "<div data-film></div>" : ""}<ol>${steps.map((x) => `<li><span>${x}</span></li>`).join("")}</ol>${after}<button class="btn" data-x>Close</button>`;
+    document.body.append(box); box.onclose = () => box.remove(); $("[data-x]", box).onclick = () => box.close(); box.showModal(); if (film) A.playFilm($("[data-film]", box), film); return box;
   }
   const iosGuide = () => {
     const pic = (d) => `<svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -823,7 +823,7 @@
     const steps = stuck ? ["Tap <b>Open in Safari</b> below", "Tap <b>Install the app</b> there"]
       : chrome ? [`Tap <b>Share</b> ${SHARE} at the top, beside the address`, ...add] : other ? [`Open the browser menu and tap <b>Share</b> ${SHARE}`, ...add]
       : v >= 26 ? [`Tap the <b>three dots</b> ${DOTS} next to the address bar`, `Tap <b>Share</b> ${SHARE}`, ...add] : [`Tap <b>Share</b> ${SHARE} in the Safari bar`, ...add];
-    const box = guide(stuck ? "Open it in Safari first" : "Install on iPhone", steps, stuck ? `<a class="btn main" href="${esc(inSafari())}">Open in Safari</a><button class="btn" data-copy>Nothing opens? Copy the link</button>` : `<p>Then open <b>Pantnagar</b> from your home screen${A.cloud.session ? " and log in once more with the same number and PIN" : ""}.</p><p class="dim">${!chrome && !other && v >= 26 ? "Do you already see Share? Then skip step 1. " : ""}Not in the list? Tap <b>View More</b> or scroll to the end.</p>`);
+    const box = guide(stuck ? "Open it in Safari first" : "Install on iPhone", steps, stuck ? `<a class="btn main" href="${esc(inSafari())}">Open in Safari</a><button class="btn" data-copy>Nothing opens? Copy the link</button>` : `<p>Then open <b>Pantnagar</b> from your home screen${A.cloud.session ? " and log in once more with the same number and PIN" : ""}.</p><p class="dim">${!chrome && !other && v >= 26 ? "Do you already see Share? Then skip step 1. " : ""}Not in the list? Tap <b>View More</b> or scroll to the end.</p>`, stuck ? "inapp" : chrome ? "ioschrome" : other ? "iosother" : v >= 26 ? "safari26" : "safari");
     // An arrow towards the button that has to be tapped first: Safari's is at the bottom, Chrome's at the top.
     if (!stuck && !other && !/iPad|Macintosh/.test(UA)) { box.classList.add(chrome ? "to-top" : v >= 26 ? "to-right" : "to-mid"); box.insertAdjacentHTML("beforeend", '<i class="point" aria-hidden="true"></i>'); }
     const c = $("[data-copy]", box); if (c) c.onclick = async () => { const u = location.href.split(/[?#]/)[0]; try { await navigator.clipboard.writeText(u); c.textContent = "Copied. Now open Safari"; } catch { c.outerHTML = `<input readonly aria-label="Link" value="${esc(u)}">`; } };
@@ -833,7 +833,7 @@
   const OLD = '<p class="dim">Already have a Pantnagar icon that opens in a browser? That is only a shortcut. Hold it, tap <b>Remove</b>, then install.</p>';
   const chromeGuide = (none) => {
     const box = guide(none ? "Chrome did not open" : "Install it with Chrome", none ? ["Get Chrome from the Play Store", "Open this page in Chrome", "Tap <b>Install the app</b>"] : ["Open this page in Chrome", "Tap <b>Install the app</b> there", "Log in with the same number or email"],
-      `<p>Other browsers often add only a shortcut, not the real app.</p>${none ? '<a class="btn main" href="https://play.google.com/store/apps/details?id=com.android.chrome">Get Chrome</a>' : `<a class="btn main" href="${esc(inChrome(true))}">Open in Chrome</a>`}<button class="btn" data-copy>Copy the link</button>${OLD}${none ? "" : '<p class="dim">Nothing opens? <a href="https://play.google.com/store/apps/details?id=com.android.chrome">Get Chrome</a>, or copy the link and paste it there.</p>'}`);
+      `<p>Other browsers often add only a shortcut, not the real app.</p>${none ? '<a class="btn main" href="https://play.google.com/store/apps/details?id=com.android.chrome">Get Chrome</a>' : `<a class="btn main" href="${esc(inChrome(true))}">Open in Chrome</a>`}<button class="btn" data-copy>Copy the link</button>${OLD}${none ? "" : '<p class="dim">Nothing opens? <a href="https://play.google.com/store/apps/details?id=com.android.chrome">Get Chrome</a>, or copy the link and paste it there.</p>'}`, none ? "" : "tochrome");
     const c = $("[data-copy]", box); c.onclick = async () => { const u = location.href.split("?")[0]; try { await navigator.clipboard.writeText(u); c.textContent = "Copied. Paste it in Chrome"; } catch { c.outerHTML = `<input readonly aria-label="Link" value="${esc(u)}">`; } };
   };
   // In a browser tab although the app is on this phone: a thin line at the top leads back into the app. Without the app it installs it.
@@ -849,12 +849,14 @@
     // If Chrome opens, this page goes to the back and the guide is never seen.
     if (viaChrome) { location.href = inChrome(true); setTimeout(() => { if (!document.hidden && !document.querySelector("dialog[open]")) chromeGuide(); }, 1200); return; }
     if (installer) { const i = installer; installer = null; await i.prompt(); return; }
-    if (IOS) iosGuide(); else guide("Install the app", ["Tap <b>\u22ee</b> at the top right of Chrome", "Tap <b>Add to Home screen</b>, then <b>Install</b>"], `<p class="dim">Already installed? Open <b>Pantnagar</b> from your home screen.</p>${OLD}`);
+    if (IOS) iosGuide(); else guide("Install the app", ["Tap <b>\u22ee</b> at the top right of Chrome", "Tap <b>Add to Home screen</b>, then <b>Install</b>"], `<p class="dim">Already installed? Open <b>Pantnagar</b> from your home screen.</p>${OLD}`, "chrome");
   };
   // Sent here from another browser to install.
   const arrive = () => {
     // On an iPhone inside Instagram or Facebook nothing can be installed, so the way out is shown at once, one time a day.
     if (IOS && INAPP && web) { const K = "pantnagar-app:v1:out", d = new Date().toDateString(); try { if (localStorage.getItem(K) === d) return; localStorage.setItem(K, d); } catch { /* shown again */ } iosGuide(); return; }
+    // The first visit in a browser without an install button of its own: how to install is shown at once, one time.
+    if (web && !installed() && !arrived.install && (IOS || viaChrome)) { const K = "pantnagar-app:v1:shown-how"; let seen; try { seen = localStorage.getItem(K); if (!seen) localStorage.setItem(K, "1"); } catch { seen = "1"; } if (!seen) setTimeout(() => { if (!document.querySelector("dialog[open]") && !document.hidden && !A.haveApp) (IOS ? iosGuide : chromeGuide)(); }, 1500); return; }
     if (!arrived.install || installed() || !web) return;
     if (viaChrome) { if (arrived.nochrome) chromeGuide(true); return; }
     if (!ANDROID) return;
