@@ -18,6 +18,7 @@
       let m; try { m = await A.teamMe(true); } catch { return; } if (!m || !el || !el.isConnected) return;
       const n = m.ids + m.people + m.posts, row = (k, i, c, t, s, h) => (k ? `<li><a class="hit" href="${h}"><span class="found t-${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span><span class="count">${k > 99 ? "99+" : k}</span></a></li>` : "");
       el.insertAdjacentHTML("afterbegin", `${m.team || n ? `<div class="h-row"><h2>${m.team ? "Team" : "For you to check"}</h2>${m.team ? '<a href="#dashboard">Dashboard</a>' : ""}</div>` : ""}${n ? ul(row(m.ids, "house", "o", "Student IDs", "Hostel groups open after that", "#ids") + row(m.posts, "ask", "b", "Posts and offers", "Held or reported", "#talk/waiting") + row(m.people, "user", "g", "Teachers and staff", "Waiting to be confirmed", "#waiting")) : m.team ? '<p class="dim">Nothing is waiting.</p>' : ""}`);
+      if (m.powers.includes("posts")) C.reportsList().then((l) => { if (l.length && el.isConnected) el.insertAdjacentHTML("afterbegin", ul(row(l.length, "ask", "m", "Reports about people", "Answer these first", "#reports"))); }).catch(() => {});
       if (m.team && !m.told) A.welcomeTeam(m);
     };
     A.welcomeTeam = (m) => {

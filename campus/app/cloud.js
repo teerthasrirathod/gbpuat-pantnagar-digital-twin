@@ -129,7 +129,7 @@
   C.chatList = () => chat("list"); C.chatOpen = (k, looking = true, before = null, old = "") => chat("open", { k, looking, before, old }); C.chatSend = (k, words, reply_to, pic, once) => chat("send", { k, words, reply_to: reply_to || null, pic: pic || "", once });
   C.chatEdit = (k, msg, words) => chat("edit", { k, msg, words }); C.chatUndo = (k, msg) => chat("undo", { k, msg }); C.chatReact = (k, msg, face) => chat("react", { k, msg, face }); C.chatInfo = (k, msg) => chat("info", { k, msg });
   C.chatMuted = (k) => chat("muted", { k }); C.chatMute = (k, yes) => chat("mute", { k, yes }); C.chatPrefs = (show_ticks = null, show_here = null) => chat("prefs", { show_ticks, show_here });
-  C.chatPhoto = async (blob) => { const path = `${C.uid()}/${Date.now().toString(36)}${b64(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^0-9a-z]/g, "")}.jpg`; await call("/storage/v1/object/chat/" + path, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg", "Cache-Control": "max-age=31536000" } }); return path; };
+  C.reportPerson = (other, reason, words, block) => rpcs("person_report", { other, reason, words, block }); C.reportsList = () => rpcs("reports_list"); C.reportClose = (report, block) => rpcs("report_close", { report, block });
   C.chatUnphoto = (path) => call("/storage/v1/object/chat/" + path, { method: "DELETE" }).catch(() => {});
   C.unread = async () => { const r = await chat("unread"); if (!r) return 0; if (A.heardNews) A.heardNews(r.live); return r.n; };
 
@@ -195,10 +195,13 @@
   // The student ID card: a private photo, opened only by its owner and the people who run the app, deleted after the check.
   C.idMine = () => rpcs("id_mine"); C.idList = () => rpcs("id_list"); C.idCounts = () => rpcs("id_counts");
   C.idSave = async (v, blob) => { let card = ""; if (blob) { card = `${C.uid()}/${Date.now().toString(36)}${b64(crypto.getRandomValues(new Uint8Array(12))).toLowerCase().replace(/[^0-9a-z]/g, "")}.jpg`; await call("/storage/v1/object/cards/" + card, { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg" } }); }
-    try { const r = await rpcs("id_save", { ...v, card }); if (card) uncard(card); return r; } catch (e) { if (card) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: [card] } }).catch(() => {}); throw e; } };
+    try { localStorage.removeItem("pantnagar-app:v1:card-gone"); const r = await rpcs("id_save", { ...v, card }); if (card) uncard(card); return r; } catch (e) { if (card) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: [card] } }).catch(() => {}); throw e; } };
   // Older cards of mine go when a new one is sent.
   const uncard = async (keep) => { try { const l = await call("/storage/v1/object/list/cards", { method: "POST", body: { prefix: C.uid(), limit: 100 } }), old = (l || []).map((f) => `${C.uid()}/${f.name}`).filter((x) => x !== keep); if (old.length) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: old } }); } catch { /* tried again with the next one */ } };
-  C.idDecide = async (who, yes, reason) => { const card = await rpcs("id_decide", { who, yes, reason }); if (card) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: [card] } }); };
+  // The photo goes first: once the answer is written, nobody but its owner may see the file, and what cannot be seen cannot be deleted.
+  C.idDecide = async (who, yes, reason, card) => { if (card) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: [card] } }); await rpcs("id_decide", { who, yes, reason }); };
+  // My own card, when it has been checked and is still lying there.
+  C.cardSweep = async () => { const k = "pantnagar-app:v1:card-gone", me = C.uid(); try { if (localStorage.getItem(k) === me) return; const m = (await rpcs("id_mine"))[0]; if (!m || m.state === "waiting") return; const l = await call("/storage/v1/object/list/cards", { method: "POST", body: { prefix: me, limit: 100 } }); if (l && l.length) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: l.map((f) => `${me}/${f.name}`) } }); localStorage.setItem(k, me); } catch { /* tried again next time */ } };
   // The team and the admins of groups.
   C.teamMe = () => rpcs("team_me"); C.teamTold = () => rpcs("team_told"); C.teamList = () => rpcs("team_list"); C.teamLog = () => rpcs("team_history"); C.teamFind = (q) => rpcs("team_find", { q }); C.teamWaiting = () => rpcs("team_waiting");
   C.teamSet = (who, new_title, new_powers) => rpcs("team_set", { who, new_title, new_powers }); C.teamDrop = (who) => rpcs("team_drop", { who }); C.teamInvite = (mail, new_title, new_powers) => rpcs("team_invite", { mail, new_title, new_powers }); C.teamUninvite = (mail) => rpcs("team_uninvite", { mail });

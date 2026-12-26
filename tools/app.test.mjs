@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "chat.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "chat.js", "safety.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -301,7 +301,7 @@ test("installing: only Google Chrome counts as Chrome, and only screens travel i
 test("talk: only Pantnagar with a place and a year, only known links, and no place hidden in a video", () => {
   const r = (v, n = 0) => plain(A.readTalk(v, n, 2026));
   assert.deepEqual(r({ words: " Hello " }), { post: { words: "Hello", url: "", place: "", year: null } });
-  for (const [v, n, w] of [[{ words: "" }, 0, /photo/], [{ words: "call 98765 43210" }, 0, /phone/], [{ link: "https://evil.example/x" }, 0, /Instagram/], [{ words: "x" }, 1, /where/], [{ spot: "Library", taken: "1890" }, 1, /1960/], [{ spot: "Library", taken: "2027" }, 1, /2026/]]) assert.match(r(v, n).error, w);
+  for (const [v, n, w] of [[{ words: "" }, 0, /link/], [{ words: "call 98765 43210" }, 0, /phone/], [{ link: "https://evil.example/x" }, 0, /Instagram/], [{ words: "x" }, 1, /where/], [{ spot: "Library", taken: "1890" }, 1, /1960/], [{ spot: "Library", taken: "2027" }, 1, /2026/]]) assert.match(r(v, n).error, w);
   assert.equal(r({ spot: "__other", other: "Nagla", taken: "1998" }, 2).post.place, "Nagla");
   assert.equal(A.embed("https://www.instagram.com/reel/Cabc123_x/?igsh=1"), "https://www.instagram.com/reel/Cabc123_x/embed/"); assert.equal(A.embed("https://instagram.com/teertha/p/Cabc12345/"), "https://www.instagram.com/p/Cabc12345/embed/");
   assert.equal(A.embed("https://youtu.be/dQw4w9WgXcQ?t=3"), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1"); assert.equal(A.embed("https://www.facebook.com/x/videos/1"), "");
@@ -453,4 +453,10 @@ test("messages: ticks, last seen, links, looks and the new groups", () => {
   const x = A.chatText("see https://a.in/x?a=1&#38;b=2, ok"); assert.match(x, /href="https:\/\/a\.in\/x\?a=1&#38;b=2"/); assert.match(x, />a\.in\/x\?a=1&amp;b=2<\/a>, ok/); assert.equal(A.chatText("javascript:alert(1)"), "javascript:alert(1)");
   assert.deepEqual(plain(A.lookOf({ "": { tone: "green" }, k: { wall: "dots", tone: "nope" } }, "k")), { wall: "dots", tone: "blue", shape: "round" });
   const g = A.sortGroups([{ key: "sport:volleyball", kind: "made", purpose: "sport", name: "Volleyball", about: "" }, { key: "team:cricket", kind: "made", purpose: "team", name: "T", about: "" }, { key: "hobby:guitar", kind: "made", purpose: "hobby", name: "Guitar", about: "" }, { key: "", kind: "made", purpose: "sport", name: "Night cricket", about: "" }]); assert.deepEqual([g.sports.length, g.teams.length, g.hobbies.length, g.others.length], [1, 1, 1, 1]);
+});
+test("safety: a pause before private things, and no photo button outside the market, papers, card and own picture", () => {
+  const r = A.risky; assert.equal(r("my OTP is 482913"), "secret"); assert.equal(r("password: hunter22"), "secret"); assert.equal(r("482913 is your otp"), "secret"); assert.equal(r("1234 5678 9012"), "id"); assert.equal(r("ABCDE1234F"), "id"); assert.equal(r("4111-1111-1111-1111"), "id");
+  assert.equal(r("call 98765 43210", true), "phone"); assert.equal(r("call 98765 43210"), ""); assert.equal(r("+91 98765 43210"), ""); assert.equal(r("bring a pin and 2 chairs"), ""); assert.equal(r("meet at 5:30 near block 4", true), ""); assert.equal(r("exam is on 2026"), "");
+  const read = (f) => fs.readFileSync(new URL("../campus/app/" + f, import.meta.url), "utf8"); assert.equal(/type="file"/.test(read("talk.js")), false); assert.equal((read("chat.js").match(/type="file"/g) || []).length, 1); // the wallpaper, which never leaves the phone
+  for (const [f, k] of [["cloudui.js", "sell"], ["quiz.js", "paper"], ["app.js", "paper"], ["people.js", "me"], ["ids.js", "card"]]) assert.ok(read(f).includes("A.WARN." + k), f);
 });

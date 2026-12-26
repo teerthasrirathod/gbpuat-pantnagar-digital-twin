@@ -130,7 +130,7 @@
       <div data-count></div>
       <div class="acts"><button class="btn" data-invite>Invite friends</button>${A.cloud.session ? '<a class="btn" href="#feedback">Feedback</a>' : ""}<a class="btn" href="#more">Everything else</a></div>
       <p class="foot">Made by students. Not an official university service. The sun is drawn from the campus roads, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`;
-    A.badge($("[data-unread2]")); if (inn) A.groupAsks($("[data-asks]")).then(() => A.teamHome($("[data-asks]")));
+    A.badge($("[data-unread2]")); if (inn) A.cloud.cardSweep(); if (inn) A.groupAsks($("[data-asks]")).then(() => A.teamHome($("[data-asks]")));
     A.homeWeather(); A.shutters(); setTimeout(() => { if (location.hash === "#home" || !location.hash) { A.whatsNew(); A.askId(); } }, 1400);
     A.surveyCard($("[data-survey]")); A.homeGroups($("[data-people]")); A.talkCard($("[data-talk]")); A.countLine($("[data-count]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); A.wantRows($("[data-wants]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
   };
@@ -151,7 +151,7 @@
   };
   S.more = () => {
     const open = db.all("reports").filter((r) => !r.done).length, pill = (h, t) => `<a class="btn big" href="${h}">${t}</a>`;
-    page("Everything else", `<h2>From the university</h2><div class="pills">${pill("#papers", "Certificates and forms")}${pill("#study", "Registration and notices")}${pill("#library", "Library")}${pill("#fees", "Fees")}${pill("#help", "Phone numbers")}</div>
+    page("Everything else", `<h2>From the university</h2><div class="pills">${pill("#papers", "Certificates and forms")}${pill("#study", "Registration and notices")}${pill("#library", "Library")}${pill("#fees", "Fees")}${pill("#help", "Phone numbers")}${pill("#safety", "Safety")}</div>
       <h2>Tools to try</h2><p class="dim">What you enter stays on this phone.</p><div class="pills">${pill("#report", "Report a problem" + (open ? ` (${open})` : ""))}${pill("#trees", "Tree tags")}${pill("#food", "Food waste")}${pill("#water", "Water reuse")}${pill("#bikes", "Bicycles")}</div>
       <h2>About</h2><div class="pills">${pill("#old", "Old Kumaon")}${pill("#about", "What is real")}${pill("../privacy.html", "Privacy")}${pill("../terms.html", "Terms")}${pill("#backup", "Backup")}<button class="btn big" data-big></button></div>`);
     const big = $("[data-big]"), on = () => { try { return localStorage.getItem("pantnagar-big") === "1"; } catch { return false; } }, say = () => { big.textContent = on() ? "Normal text size" : "Bigger text"; };
@@ -346,7 +346,7 @@
     const code = q.get("c"), ex = examOf(code), o = ex && outlineOf(code);
     if (!ex) { S.learn(); return; }
     const bad = A.badOutline(o), start = !o ? [] : bad ? A.readSyllabus(o.units.flatMap((u) => u.topics).join(", "), code) : o.units;
-    page("Course outline", `<p class="dim">${esc(ex[1])} · ${esc(code)}</p><form><button type="button" class="btn main" data-file>Choose PDF or photo</button><button type="button" class="btn" data-cam style="width:100%">Take a photo</button>
+    page("Course outline", `<p class="dim">${esc(ex[1])} · ${esc(code)}</p><form><button type="button" class="btn main" data-file>Choose PDF or photo</button><button type="button" class="btn" data-cam style="width:100%">Take a photo</button><p class="warn1">${A.WARN.paper}</p>
       <input type="file" data-in accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png" multiple hidden><input type="file" data-shot accept="image/*" capture="environment" hidden>
       <div data-busy role="status" hidden><p data-what></p><div class="read"><i></i></div></div><p class="err" role="alert"></p>
       <div data-see></div><button class="btn main" data-save hidden>Save outline</button>
@@ -799,6 +799,7 @@
   A.caseScreens({ S, page, esc });
   A.gymScreens({ S, app, page, esc, toast });
   A.chatScreens({ S, app, $, page, esc, ul, icon, toast });
+  A.safetyScreens({ S, app, $, page, esc, ul, toast });
   A.hubScreens({ S, app, $, page, esc, ul, icon, toast, onForm, share });
   A.idScreens({ S, app, $, page, esc, ul, icon, toast, onForm });
   A.teamScreens({ S, app, $, page, esc, ul, icon, toast, onForm, removeBtn });
