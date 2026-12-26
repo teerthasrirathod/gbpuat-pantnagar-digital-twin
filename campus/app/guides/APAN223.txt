@@ -1,0 +1,361 @@
+# APAN223 | Crop Production Technology-I (Kharif crops)
+@ From the printed course outline, Department of Agronomy, College of Agriculture. All five lecture topics and the practicals with calculations are covered. Doses differ by state and soil: where sources differ a range is given.
+## Cereals
+### Kharif crops: what they share
+Kharif crops are sown with the monsoon (June, July) and harvested from September to November. They need warmth to germinate and are mostly short-day plants. Weeds, waterlogging and pests are their main troubles, because the season is hot and wet.
+| Crop | Botanical name | 2n | Origin |
+| Rice | Oryza sativa | 24 | South-east Asia, Indo-Burma |
+| Maize | Zea mays | 20 | Mexico |
+| Sorghum | Sorghum bicolor | 20 | Africa (Ethiopia, Sudan) |
+| Pearl millet | Pennisetum glaucum | 14 | Africa |
+| Finger millet | Eleusine coracana | 36 | East Africa, India |
+C3: rice, pulses, soybean, groundnut, cotton, jute. C4: maize, sorghum, millets, Napier.
+> In the Tarai, rice after wheat fills most kharif land; on hill terraces mandua and jhangora take its place.
+! Rice is the only C3 plant among the main kharif cereals.
+### Rice: climate, soil, types and varieties
+Hot, humid crop: mean 21 to 37°C, day 25 to 33°C and night 15 to 20°C near ripening. It grows on loam to clay that holds water, pH about 5.5 to 7. Standing water is possible because air reaches the root through aerenchyma.
+Fruit: caryopsis. Inflorescence: panicle. Self-pollinated.
+| Subspecies | Feature |
+| Indica | Tall, lodges, long grain, tropical |
+| Japonica | Short, stands fertiliser, sticky, cool areas |
+| Javanica | Wide leaves, few tillers, Indonesia |
+Dwarfing gene sd1 from Dee-geo-woo-gen. IR 8 (1966) was the first famous semi-dwarf; Jaya (1968) the first Indian one.
+| Group | Varieties |
+| Early, 100 to 120 days | Govind, Pant Dhan 12, Narendra 97 |
+| Medium, 120 to 140 days | Pant Dhan 4, Pant Dhan 10, IR 64, HKR 47 |
+| Basmati | Pusa Basmati 1121, 1509, 1847, Pant Basmati 1 |
+| For flooded land | Swarna Sub1 |
+| Hybrids | Pant Sankar Dhan 1, PRH 10, Arize lines |
+> Pant Dhan 4 was bred at Pantnagar and is still grown in the Tarai.
+! Rice is a semi-aquatic C3 plant with the highest water need of the kharif cereals.
+### Rice nursery: wet bed, dry bed, dapog, SRI and mat
+Wet bed: plough and puddle, make beds 1.0 to 1.5 m wide with channels, sow sprouted seed (24 h soak, 24 h under a wet sack), keep moist, thin water after 5 days.
+| Method | Nursery for 1 ha | Seed, kg/ha | Age |
+| Wet or dry bed | 800 to 1,000 m² | 30 to 40 for medium grain, 20 to 25 for fine grain | 21 to 25 days |
+| Hybrid | 800 to 1,000 m² | 15 | 21 to 25 days |
+| Dapog | 25 to 30 m² | 45 to 50 | 11 to 14 days |
+| SRI | 100 m² | 5 to 6 | 8 to 12 days |
+Sort seed in salt water (specific gravity about 1.06 for this use): light grains float. Wash, then treat with carbendazim 2 g/kg or Trichoderma.
+Feed for 1,000 m²: 10 kg N, 5 kg P2O5, 5 kg K2O at most; on Tarai soil add zinc sulphate. White young leaves mean iron shortage: spray 0.5% ferrous sulphate with lime.
+Punjab sows the nursery from 20 May to 20 June.
+! 1 ha of nursery plants about 10 ha.
+Q: Why sprout the seed first?
+A: In mud there is little air. Sprouted seed fixes quickly and birds and rot have less time.
+### Transplanting, direct seeding and SRI
+Puddling: churning wet soil. It cuts water loss downward, kills weeds and makes planting easy, but harms structure for the wheat that follows.
+- Plant at the 4 to 5 leaf stage, 2 or 3 seedlings a hill, 2 to 3 cm deep.
+- Spacing 20 × 15 cm (33 hills per m²) or 20 × 10 cm; late crop 15 × 15 cm (44 hills).
+- Best time in the north: end of June to first half of July.
+Direct seeded rice: 8 to 10 kg an acre (20 to 25 kg/ha) in Punjab, other advice 25 to 50 kg/ha, rows 20 cm, June. It saves water and labour and gives less methane; weeds and iron shortage are its problems.
+| SRI rule | Value |
+| Seedling | 8 to 12 days old, one a hill |
+| Spacing | 25 × 25 cm |
+| Water | Moist, not flooded, until flowering |
+| Weeds | Cono weeder, 3 or 4 times |
+| Food | More organic manure |
+! Old seedlings tiller less. Rule: a week of age for each month of duration.
+Q: Why plant only 2 to 3 cm deep?
+A: Tillers come from nodes near the surface. Deep planting delays them and gives fewer panicles.
+### Rice: nutrients, water, weeds, harvest
+Dose per ha: N 100 to 150 (hybrids up to 180), P2O5 60, K2O 40; basmati about half of the N. Punjab gives 42 kg N an acre and P, K only if the soil test asks.
+N in three parts: at planting, tillering (about 21 to 25 days), panicle initiation. In flooded soil use ammonium or urea, not nitrate, and place it in the reduced layer.
+Khaira: zinc shortage, brown rusty spots 2 to 3 weeks after planting. Found at Pantnagar by Y. L. Nene in 1966. Cure: 5 kg zinc sulphate + 2.5 kg slaked lime in 1,000 L water per ha, or 25 kg zinc sulphate in soil.
+Water: 1,200 to 1,500 mm. Keep 2 to 5 cm, then alternate wetting and drying: irrigate when water is 15 cm below the surface in a field tube. Never dry at tillering, panicle initiation, flowering.
+Weeds: critical 20 to 45 days. Echinochloa, Cyperus, Eclipta. Pre-emergence: pretilachlor 0.75 kg a.i./ha within 3 days. Later: bispyribac-sodium 20 to 25 g a.i./ha at 15 to 25 days. Follow the label.
+Harvest at 20 to 24% moisture, store at 12 to 14%. Yield 4.5 to 5.5 t/ha for short, 6 to 7 for longer varieties.
+! Nitrate in flooded rice is lost as nitrogen gas (denitrification).
+Q: Why does a flooded field lose nitrate?
+A: Without oxygen, bacteria use nitrate for breathing and turn it into N2.
+### Maize
+Warm, no frost: germinates best near 21°C, grows best near 32°C. Deep, drained loam, pH 5.8 to 7.5. It dies within days in standing water. Cross-pollinated: tassel (male) on top, cob (female) at the side; pollen ripens first (protandry).
+| Type | Botanical | Use |
+| Dent | indentata | Feed, starch |
+| Flint | indurata | Main type in India |
+| Pop | everta | Popcorn |
+| Sweet | saccharata | Table |
+| Flour | amylacea | Flour |
+| Waxy | ceratina | Starch of amylopectin |
+QPM (opaque-2) has more lysine and tryptophan: HQPM 1, Vivek QPM 9.
+Sowing: June to early July. Seed 20 to 25 kg/ha; 60 to 75 × 18 to 25 cm; 65,000 to 80,000 plants/ha; ridges in wet land.
+Dose: N 100 to 200, P2O5 40 to 60, K2O 30 to 40, zinc sulphate 25 kg/ha. N at sowing, knee-high, tasselling.
+Water most needed at tasselling and silking. Weeds: atrazine 1 kg a.i./ha within 2 days, not if soybean is the intercrop.
+Harvest when the husk is dry and a black layer shows at the grain base. Yield: hybrids 5 to 6 t/ha with water, 2 to 2.5 without.
+! Silking is the stage that cannot wait for water.
+> Vivek hybrids from the institute in Almora ripen early enough for hill rain.
+Q: Why sow maize on ridges in kharif?
+A: Roots need air. Water drains to the furrow.
+### Sorghum (jowar)
+Called camel of crops: waxy leaves, deep fibrous roots, rolls its leaves and rests in drought. Best 26 to 30°C, 400 to 1,000 mm rain, black or red soil. Mostly self-pollinated (about 6% crossing).
+Sowing: last week of June to first of July. Seed 8 to 10 kg/ha; 45 × 15 cm or 60 × 10 cm.
+Dose: with water N 80 to 100, P2O5 30 to 40; rainfed N 40 to 60, P2O5 20 to 30.
+Critical for water: flower start, flag leaf, flowering, grain filling.
+Varieties: CSH 1 (first hybrid, 1964), CSH 16, CSV 15; rabi M 35-1 (Maldandi).
+Problems: shoot fly (sow early, more seed), Striga (a root parasite), grain mould, prussic acid in young plants.
+Yield: 2.5 to 3.5 t/ha of grain, about 5 with full care.
+! HCN is highest before 35 to 40 days and in drought. Do not graze then.
+Q: Why does early sowing reduce shoot fly?
+A: The fly builds up in July. Older seedlings with hard stems are already past the risk.
+### Pearl millet (bajra)
+Most drought-hardy cereal: 250 to 700 mm, light sandy soil, some salt. Grain in 75 to 90 days. Cross-pollinated because stigmas come first (protogyny).
+Sowing: first half of June to mid-July. Seed 4 to 5 kg/ha; 45 to 50 × 10 to 15 cm. In late rain transplant 3-week seedlings.
+Dose: hybrids N 100 to 120, P2O5 50, K2O 40 with water; local N 50. Rainfed about half.
+Hybrids: HB 1 (1965, first), HHB 67, Pusa 23; variety ICTP 8203 and Dhanashakti (more iron).
+Diseases: downy mildew (green ear), ergot (honey drops, poison), smut. Ergot grains float in 20% salt water.
+Yield: 3 to 3.5 t/ha hybrids with water, 1.2 to 1.5 without.
+! Bajra: least water, most iron.
+### Finger millet and other small millets
+Ragi: 500 to 1,000 mm, red loam, slopes; 8 to 10 kg/ha in line, 4 to 5 transplanted; 22.5 to 25 × 10 cm; N 40 to 60, P2O5 20 to 40, K2O 20 to 30. Blast is the main disease. Yield 2 to 3 t/ha, more with water. Varieties: GPU 28, VL Mandua 149, PRM 1.
+| Millet | Hindi | Botanical | Seed, kg/ha | Days |
+| Foxtail | Kangni | Setaria italica | 8 to 10 | 80 to 100 |
+| Little | Kutki | Panicum sumatrense | 8 to 10 | 75 to 100 |
+| Kodo | Kodo | Paspalum scrobiculatum | 10 to 15 | 100 to 120 |
+| Barnyard | Jhangora, sanwa | Echinochloa frumentacea | 8 to 10 | 75 to 90 |
+| Proso | Chena | Panicum miliaceum | 10 to 12 | 60 to 75 |
+Rows 22 to 25 cm, 2 to 3 cm deep, N 20 to 40 and P2O5 20 kg/ha.
+! Proso is quickest, kodo slowest.
+> Barahnaja, the hill custom of growing about twelve crops together, has mandua at its centre.
+Q: Why are small millets sown so shallow?
+A: Tiny seed holds little food, and the shoot cannot push through deep soil.
+## Pulses
+### Pigeonpea (arhar)
+Cajanus cajan, 2n = 22, origin India. Seed has about 21% protein. Deep taproot opens hard soil, leaves fall and add nitrogen. Often cross-pollinated (about 20%).
+Grown at 20 to 40°C, 24°C at flowering; 500 to 1,000 mm; drained sandy loam to clay loam, pH 5.5 to 8.0.
+Sowing: June with water, July with rain. Seed 10 to 15 kg/ha; 60 to 75 × 15 to 20 cm (long duration wider, up to 90).
+Dose: N 20 to 25, P2O5 50 to 60, S 20, and Rhizobium.
+| Group | Days | Varieties |
+| Early | 120 to 150 | UPAS 120, Pant Arhar 3, Pusa 992, Manak |
+| Medium | 160 to 200 | Asha, Maruti |
+| Late | 230 to 280 | Bahar, Narendra Arhar 1, IPA 203 |
+ICPH 2671 is the first hybrid on CMS for market use.
+Troubles: Fusarium wilt, sterility mosaic (mite), Phytophthora in wet land, pod borer, pod fly.
+Yield 1.5 to 2.5 t/ha.
+! UPAS 120 lets wheat follow arhar.
+> UPAS 120 was selected at Pantnagar.
+Q: Why does arhar give little answer to nitrogen?
+A: Its root nodules take nitrogen from air. Only a starter dose helps until they work.
+### Mungbean and urdbean
+| Point | Mung | Urd |
+| Botanical | Vigna radiata | Vigna mungo |
+| 2n | 22 | 22 |
+| Origin | India | India |
+| Pod | Spreads, thin hair | Upright, much hair |
+| Seed eye (hilum) | Flat | Raised, concave |
+| Days | 60 to 75 | 75 to 90 |
+Best 30 to 35°C, 500 to 750 mm, drained loam, pH 6.5 to 7.5. Both suffer from standing water.
+Kharif: mid-June to mid-July, 12 to 16 kg/ha (up to 20), 30 to 45 × 8 to 10 cm. Summer: March, 25 to 30 kg/ha, 25 to 30 cm rows, because plants stay small.
+Dose: N 15 to 20, P2O5 40 to 50, S 20.
+Varieties: Pant Mung 1 to 6, Samrat, Virat; Pant Urd 19, 30, 31, 35.
+Yellow mosaic is spread by whitefly: use resistant varieties, pull out sick plants.
+Water, if dry: at flowering and pod growth. Yield: mung 1.2 to 1.6, urd 1.0 to 1.5 t/ha under good care.
+! Summer needs twice the seed of kharif.
+Q: Why pick mung in two rounds?
+A: Pods ripen at different times and open when dry.
+## Oilseeds
+### Groundnut
+Arachis hypogaea, 2n = 40, origin Brazil region. Oil 45 to 50%, protein 25%. After fertilisation the peg (gynophore) grows down and the pod forms in soil (geotropism).
+| Type | Botanical group | Dormancy | Seed, kg/ha | Spacing, cm |
+| Bunch | Spanish, Valencia | None | 100 to 150 | 20 to 30 × 10 |
+| Semi-spreading | Virginia bunch | Yes | 90 to 100 | 30 × 15 |
+| Spreading | Virginia runner | 2 months or more | 60 to 70 | 45 to 60 × 15 |
+25 to 30°C, light sandy loam, pH 6.0 to 6.5. Heavy soil keeps pods at digging.
+Dose: N 20 to 25, P2O5 20 to 30 rainfed, 50 to 60 with water; gypsum 250 to 500 kg/ha at pegging for calcium and sulphur.
+Water: flowering, pegging, pod growth. Do not disturb soil after pegging starts (about 45 days).
+Troubles: tikka leaf spot, collar rot, white grub, aflatoxin from Aspergillus flavus if stored above 8 to 9% moisture.
+Ripe: inside of the shell turns dark. Yield 1.5 to 3 t/ha pods. Shelling 70%.
+! Calcium goes straight into the pod from soil, not from the root. Hence gypsum in the pod zone.
+Q: Why is no hoeing done after pegging?
+A: Pegs break and each one is a pod.
+### Soybean
+Glycine max, 2n = 40, origin China. Oil 20%, protein 40%: most protein of all. Short-day plant. Yellow seed does best in India.
+Sowing: last week of June to first week of July in the plains, end of May to mid-June in the hills. Seed 70 to 80 kg/ha; 45 × 4 to 5 cm; 3 to 4 cm deep. Spring: 100 to 120 kg/ha, 30 cm rows.
+Seed loses life quickly: test germination (70% at least), handle softly.
+Dose: N 20 to 40, P2O5 60 to 80, K2O 40, S 20 to 30. Bradyrhizobium japonicum on seed: must on new land.
+Water: pod filling. Weeds: critical 20 to 45 days; pendimethalin 0.75 to 1 kg a.i. before emergence.
+Varieties: PS 1042, PS 1092, PS 1347, JS 335, JS 20-34, VL Soya 47.
+Troubles: yellow mosaic, rust, girdle beetle, bacterial pustule. Seeds hold a trypsin inhibitor: heat before eating.
+Harvest when leaves fall, at 14 to 15% moisture. Yield 2 to 2.5 t/ha. Madhya Pradesh and Maharashtra lead.
+! 40% protein, 20% oil. Groundnut is the reverse: 45 to 50% oil, 25% protein.
+> Much of India's soybean research began at Pantnagar and Jabalpur in the 1960s; the PS and PK varieties came from Pantnagar.
+Q: Why inoculate soybean but not always mung?
+A: Its Bradyrhizobium is not native to Indian soil. Cowpea-type rhizobia for mung are already there.
+## Fibre crops
+### Cotton
+Lint grows on the seed coat. Quality: staple length, fineness (micronaire), strength.
+| Species | 2n | Group |
+| Gossypium arboreum | 26 | Desi, old world |
+| G. herbaceum | 26 | Desi, old world |
+| G. hirsutum | 52 | American upland, most area |
+| G. barbadense | 52 | Egyptian, Sea Island, longest fibre |
+India is the only country that grows all four. H 4 (1970, C. T. Patel, Surat) was the first commercial cotton hybrid.
+Climate: 21 to 30°C, 180 to 200 days without frost, dry sunny picking time. Deep black soil, pH 6 to 8.
+Sowing: April to May in the north with water, June and July with rain. Remove fuzz with sulphuric acid (100 mL per kg seed, by trained hands).
+| Type | Seed, kg/ha | Spacing, cm |
+| Desi | 10 to 15 | 60 × 30 |
+| American varieties | 15 to 20 | 67.5 to 75 × 30 |
+| Hybrid, Bt | 2 to 2.5 | 90 to 120 × 45 to 60 |
+Dose: varieties N 60 to 80, hybrids N 100 to 150, with P2O5 and K2O about half.
+Bt cotton (2002) carries cry genes against bollworm, not against sucking pests. Non-Bt refuge slows resistance. Pink bollworm is now resistant in many places.
+Topping, square and boll shedding (NAA 20 ppm). Water: flowering and boll growth.
+Ginning % = lint ÷ seed cotton × 100. Case: 34 kg lint from 100 kg = 34%. Yield 1.5 to 3 t/ha seed cotton. A bale is 170 kg.
+! Lint = long fibre. Fuzz (linters) = short fibre.
+Q: Why must part of the field be non-Bt?
+A: Bollworms that never meet the toxin survive there and mate with resistant ones, so resistance stays rare.
+### Jute
+A bast fibre from the phloem of the stem. 2n = 14. Grown in West Bengal, Bihar, Assam.
+| Point | Corchorus capsularis (white) | C. olitorius (tossa) |
+| Origin | Indo-Burma | Africa |
+| Pod | Round | Long, cylinder |
+| Leaves | Bitter | Not bitter |
+| Water | Stands flood later | Does not |
+| Sowing | February to April | April to May |
+| Seed in line, kg/ha | 6 to 7 | 4 to 6 |
+| Seed broadcast, kg/ha | 10 to 11 | 6 to 7 |
+| Spacing, cm | 30 × 5 | 25 × 5 |
+| Fibre | White, rough | Golden, fine, strong |
+Hot and wet: 24 to 37°C, 1,500 mm, new alluvial loam. Dose: N 40 to 80, P2O5 20 to 40, K2O 20 to 40.
+Varieties: JRC 212, JRC 321; JRO 524 (Navin), JRO 204.
+Harvest at small pod stage, 120 to 140 days: later fibre is more but coarse.
+Retting: bundles stay 2 to 4 days for leaf fall, then under slow clean water, 34°C is best, 10 to 20 days; microbes loosen the gum (pectin). CRIJAF Sona powder shortens it. Then strip, wash, dry.
+Yield 2 to 3 t/ha fibre, 4.5 to 7% of green weight. A bale is 180 kg.
+! Cotton bale 170 kg, jute bale 180 kg.
+Q: Why not ret in still, dirty water?
+A: Iron and tannin make fibre dark, and uneven rotting makes it weak.
+## Forage crops
+### Sorghum, maize and bajra for fodder
+| Point | Sorghum (chari) | Maize | Bajra |
+| Seed, kg/ha | 30 to 40; multi-cut 10 to 25 | 40 to 60 | 10 to 12 |
+| Rows, cm | 25 to 30 | 30 | 25 to 30 |
+| Cut at | 50% flower | Silk to milk | Boot stage |
+| Days | 65 to 75 | 60 to 75 | 50 to 60 |
+| Green yield, t/ha | 35 to 50; multi-cut 70 to 100 | 40 to 55 | 30 to 45 |
+| Risk | Prussic acid | None | Oxalate, nitrate |
+Seed is thick because thin stems are wanted. N 80 to 120, half later; after each cut 30 to 40.
+Varieties: Pant Chari 4, 5, 6, MP Chari, SSG 59-3 (sorghum × Sudan grass); African Tall maize; Giant Bajra.
+! Fodder seed rate is 3 to 5 times the grain seed rate.
+> A cow needs about 25 to 30 kg of green fodder a day, so 1 ha of 50 t feeds 5 or 6 cows for a year if kept as silage.
+Q: Why is maize the best crop for silage?
+A: It has much sugar and starch, little buffering protein and no poison, so it turns acid quickly.
+### Cowpea, cluster bean and Napier grass
+| Point | Cowpea (lobia) | Cluster bean (guar) |
+| Botanical | Vigna unguiculata | Cyamopsis tetragonoloba |
+| Seed, kg/ha | 35 to 40 (25 in the south) | 35 to 40 |
+| Rows, cm | 30 | 30 |
+| Protein, dry basis | 18 to 21% | 16 to 18% |
+| Green yield, t/ha | 20 to 35 | 20 to 30 |
+| Known for | Fast cover, mixed with maize | Drought; gum from seed |
+Dose for both: N 20 to 25, P2O5 40 to 60. Cut at flowering, 50 to 65 days. Varieties: UPC 5286, UPC 618 (Pantnagar), Bundel Lobia 1; HFG 119, Bundel Guar 1.
+Napier (Pennisetum purpureum): perennial, set by stem pieces with 2 or 3 nodes or root slips. Napier × bajra hybrid is a sterile triploid (3x = 21). Planting February to August, about 60 to 100 × 50 cm, 20,000 to 40,000 pieces/ha. First cut at 60 to 75 days, then each 35 to 45 days, leave 10 to 15 cm. Yield 150 to 250 t/ha a year, up to 400 in Tamil Nadu trials.
+Mix cereal and legume 2 : 1 for better protein.
+! Hybrid Napier sets no seed: always by cuttings.
+Q: Why mix cowpea with maize fodder?
+A: Maize gives energy and bulk, cowpea protein and calcium. The mix also shades weeds.
+## Practical: sums and field skills
+### Seed rate
+Seed rate (kg/ha) = plants per ha × test weight (g) ÷ (germination % × purity %) ÷ 100, when test weight is for 1,000 seeds and the percentages are written as whole numbers and one seed goes to each place.
+Case soybean: 45 × 5 cm, test weight 120 g, germination 80%, purity 100%.
+1. Plants = 10,000 m² ÷ (0.45 × 0.05) = 444,444.
+2. Weight if all grow = 444,444 × 0.12 g = 53.3 kg.
+3. Divide by 0.80 = 66.7 kg/ha.
+Real value of seed = germination × purity ÷ 100. Germination 90 and purity 95: 85.5%.
+! Divide by germination, do not multiply. Weak seed needs a larger amount.
+### Fertiliser dose
+Amount = dose ÷ nutrient % × 100. Urea 46% N; DAP 18% N, 46% P2O5; single super 16% P2O5; MOP 60% K2O.
+Case: 120 : 60 : 40 for 1 ha with DAP, urea, MOP.
+1. DAP for P: 60 ÷ 0.46 = 130.4 kg. It also brings 130.4 × 0.18 = 23.5 kg N.
+2. Urea for the rest: (120 − 23.5) ÷ 0.46 = 209.8 kg.
+3. MOP: 40 ÷ 0.60 = 66.7 kg.
+With single super: 60 ÷ 0.16 = 375 kg and urea 120 ÷ 0.46 = 260.9 kg.
+! Take P from DAP first, then count its nitrogen.
+### Herbicide dose
+Product (kg/ha) = a.i. dose ÷ strength % × 100.
+| Case | Sum | Product |
+| Atrazine 1.0 kg a.i., 50 WP | 1.0 ÷ 0.50 | 2.0 kg/ha |
+| Pendimethalin 1.0 kg a.i., 30 EC | 1.0 ÷ 0.30 | 3.33 L/ha |
+| Pretilachlor 0.75 kg a.i., 50 EC | 0.75 ÷ 0.50 | 1.5 L/ha |
+Sprayer: walk 50 m² with water and measure. If 2.5 L is used, 500 L/ha. A 15 L tank covers 15 ÷ 500 × 10,000 = 300 m². For atrazine that tank gets 2,000 g × 0.03 = 60 g.
+Flat fan or flood nozzle; gloves, mask, no spray in wind; wash the pump.
+! Always ask: is the dose a.i. or product?
+> A herbicide left in the pump has killed many a neighbour's vegetable plot. Keep one pump for herbicide only.
+### Yield from yield components
+| Crop | Components |
+| Rice | Panicles/m², filled grains per panicle, test weight |
+| Maize | Cobs/ha, rows per cob, grains per row, test weight |
+| Pulses | Plants/m², pods, seeds per pod, test weight |
+| Groundnut | Pods per plant, kernels, shelling % |
+| Cotton | Bolls per plant, boll weight |
+Rice case: 300 panicles × 100 filled grains × 22 g ÷ 1,000 = 660 g/m² = 6.6 t/ha.
+Cotton case: 18,500 plants × 40 bolls × 4 g = 2,960 kg/ha.
+Harvest index = grain ÷ (grain + straw) × 100. Grain 5, straw 7 t: 41.7%.
+To 14% moisture: yield × (100 − M) ÷ 86. 6 t at 20% = 5.58 t.
+| Test weight, g | Crop |
+| 20 to 25 | Rice |
+| 200 to 250 | Maize |
+| 25 to 30 | Sorghum |
+| 5 to 10 | Bajra |
+| 2 to 3 | Ragi |
+| 70 to 100 | Arhar |
+| 30 to 40 | Mung, urd |
+| 100 to 150 | Soybean |
+! 1 g/m² = 10 kg/ha.
+### Weeds, seed size, top dressing and foliar feeding
+| Weed | Type | Crop |
+| Echinochloa crus-galli, colona | Grass | Rice |
+| Cyperus rotundus (motha) | Sedge | All |
+| Eleusine indica, Digitaria | Grass | Upland |
+| Trianthema portulacastrum | Broadleaf | Maize, cotton |
+| Celosia argentea | Broadleaf | Pulses, bajra |
+| Commelina benghalensis | Broadleaf, looks like a grass | Soybean |
+| Striga | Parasite | Sorghum, maize |
+Sedge: three-sided solid stem. Grass: round, hollow, with nodes.
+Large seed has more food: quicker emergence, longer root, greener start. In a dense field the gain at harvest is smaller, but in dry or deep sowing it is clear. Vigour index = germination % × seedling length (cm). 90 × 20 = 1,800.
+Top dressing: urea when leaf is dry, soil moist, little standing water. Leaf colour chart for rice: give N when colour is below 4.
+Foliar: urea 2%, DAP 2% on pulses at flowering, zinc sulphate 0.5% with 0.25% lime.
+! Foliar feeding cures hidden hunger fast, but cannot replace soil feeding for N, P, K.
+Q: Why add lime to zinc sulphate spray?
+A: It takes away the acid that burns leaves.
+%% CARDS
+Seedling age for SRI and for normal rice? | 8 to 12 days; 21 to 25 days. | Young seedlings keep all their tillering power. | Using old seedlings in SRI.
+Khaira of rice is short of what? | Zinc. | High pH and flooding lock zinc. | Naming iron, whose sign is white young leaves.
+Which form of N in flooded rice? | Ammonium or urea. | Nitrate is turned into gas. | Giving calcium ammonium nitrate.
+Why sow kharif maize on ridges? | Drainage. | Roots die without air in a few days. | Saying for wind.
+Sorghum is unsafe when? | Before 35 to 40 days, or in drought. | Dhurrin releases HCN. | Thinking old plants are worse.
+Groundnut gypsum when, and why? | At pegging; calcium for the pod. | Pods absorb it directly. | Giving it only at sowing.
+Soybean protein and oil? | 40% and 20%. | Groundnut is the reverse kind. | Swapping the two.
+Summer mung seed rate against kharif? | About double. | Plants stay small. | Using the same.
+Cotton types with 52 chromosomes? | G. hirsutum, G. barbadense. | They are tetraploids of the new world. | Naming arboreum.
+Tossa or white jute stands flood? | White (capsularis). | Tossa needs higher land. | The other way.
+DAP first or urea first in sums? | DAP. | It carries N that must be counted. | Giving full N by urea as well.
+1 kg a.i. of a 50 WP is how much product? | 2 kg. | 1 ÷ 0.5. | Multiplying by 0.5.
+%% QUIZ
+=1
+Nursery needed for 1 ha by the common wet bed is about | 1,000 m² | 100 m² | 30 m² | 5,000 m² | One tenth of the field.
+Swarna Sub1 is grown for | standing under flood | drought | aroma | salt | The Sub1 gene lets it survive under water.
+Hills per m² at 20 × 15 cm are about | 33 | 44 | 50 | 25 | 10,000 ÷ 300.
+Maize is most hurt by dry soil at | tasselling and silking | germination | ripening | four-leaf stage | Pollen and silk must meet.
+Quality protein maize has the gene | opaque-2 | sd1 | Rht | sh2 | More lysine and tryptophan.
+Ergot is a disease of | bajra | maize | cotton | jute | Honey-like drops, then dark bodies.
+Botanical name of jhangora is | Echinochloa frumentacea | Setaria italica | Eleusine coracana | Panicum miliaceum | Barnyard millet.
+=2
+UPAS 120 is a variety of | pigeonpea | mung | soybean | cotton | Early, from Pantnagar.
+Yellow mosaic of urd is carried by | whitefly | aphid | mite | thrips | Sterility mosaic of arhar is by a mite.
+Seed rate of kharif mung is about | 12 to 20 kg/ha | 70 to 80 kg/ha | 4 to 5 kg/ha | 100 kg/ha | Small seed, 30 to 45 cm rows.
+=3
+Seed dormancy is found in groundnut of the | spreading type | Spanish bunch | Valencia | none | Bunch types may sprout in the field.
+Groundnut peg is also called | gynophore | pericarp | radicle | tassel | It carries the ovary into the soil.
+Bacterium for soybean seed is | Bradyrhizobium japonicum | Azotobacter | Azospirillum | Nostoc | It lives in its root nodules.
+=4
+Fibre of jute comes from | phloem of the stem | seed coat | leaf | xylem | A bast fibre.
+Seed cotton 250 kg gives 85 kg lint. Ginning is | 34% | 29% | 66% | 21% | 85 ÷ 250.
+Bt cotton guards against | bollworms | whitefly | jassids | wilt | Cry protein acts on caterpillars.
+=5
+SSG 59-3 is a | multi-cut fodder sorghum | maize | Napier hybrid | cowpea | Sorghum × Sudan grass.
+Napier bajra hybrid is multiplied by | stem cuttings and slips | seed | tissue culture only | bulbs | It is a sterile triploid.
+=6
+Urea needed for 92 kg N is | 200 kg | 92 kg | 42 kg | 460 kg | 92 ÷ 0.46.
+250 panicles/m², 120 grains, 20 g test weight. Yield is | 6.0 t/ha | 0.6 t/ha | 5.0 t/ha | 12 t/ha | 250 × 120 × 0.02 = 600 g/m².
+Pendimethalin 30 EC for 0.9 kg a.i./ha is | 3.0 L | 0.27 L | 2.7 L | 30 L | 0.9 ÷ 0.30.
+Three-sided solid stem marks a | sedge | grass | broadleaf | parasite | Motha is one.
+%% LINKS
+Read more | Kharif crops, IGNOU block | https://egyankosh.ac.in/bitstream/123456789/106640/1/Block-2.pdf | Rice to soybean, long and clear
+Read more | Punjab Agricultural University, kharif package | https://www.pau.edu/content/ccil/pf/pp_kharif.pdf | Doses and dates for the north-west plains
+Read more | Tamil Nadu Agricultural University crop guide | https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf | All field crops, southern conditions
