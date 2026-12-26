@@ -29,6 +29,7 @@ A student gives the course outline in the app (`#learn/give`, table `study_paper
 | `###` | topic, at most 90 letters, no repeats |
 | `-` / `1.` | list / steps |
 | `\| a \| b \|` | table row, the first is the heading |
+| `---` | between two tables or lists that follow each other |
 | `!` `>` | line to remember, example |
 | `Q:` `A:` | question with hidden answer |
 | `%% CARDS` | question \| answer \| why \| trap |

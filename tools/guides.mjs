@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export function parseGuide(text, file = "") {
-  const g = { code: "", title: "", source: "", units: [], cards: [], quiz: [], links: [] }; let part = "", topic = null, unit = 0;
+  const g = { code: "", title: "", source: "", units: [], cards: [], quiz: [], links: [] }; let part = "", topic = null, unit = 0, fresh = false;
   const bad = (why, line) => { throw new Error(`${file}: ${why}: ${line}`); };
   for (const line of text.split(/\r?\n/).map((l) => l.trim())) {
     if (!line) continue;
@@ -21,7 +21,8 @@ export function parseGuide(text, file = "") {
     else if (line.startsWith("@ ")) g.source = line.slice(2);
     else {
       if (!topic) bad("text outside a topic", line);
-      const last = topic.b[topic.b.length - 1], add = (k, v) => (last && last[0] === k ? last[1].push(v) : topic.b.push([k, [v]]));
+      if (line === "---") { fresh = true; continue; }   // the next table or list starts anew
+      const last = topic.b[topic.b.length - 1], add = (k, v) => { if (last && last[0] === k && !fresh) last[1].push(v); else topic.b.push([k, [v]]); fresh = false; };
       if (line.startsWith("- ")) add("list", line.slice(2)); else if (/^\d+\. /.test(line)) add("steps", line.replace(/^\d+\. /, ""));
       else if (line.startsWith("|")) add("table", cut()); else if (line.startsWith("! ")) topic.b.push(["key", line.slice(2)]);
       else if (line.startsWith("> ")) topic.b.push(["eg", line.slice(2)]); else if (line.startsWith("Q: ")) topic.b.push(["ask", line.slice(3), ""]);

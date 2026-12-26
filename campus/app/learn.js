@@ -7,7 +7,8 @@
   A.GUIDES = Object.fromEntries(Object.entries(G).map(([c, g]) => [c, { ...g, units: g.units.map(([name, ...topics]) => ({ name, topics })) }]));
   // Classes, by year. The first digit of a university course code is its year. A course gets its guide as soon as one exists;
   // until then it is listed with its exam day. Students add the papers that are missing (table class_papers).
-  A.CLASSES = { food: { name: "Food Technology", years: { 1: ["AFTN111", "AFTN112"], 2: ["AFTN211", "AFTN212", "AFTN213"], 3: ["AECN307", "AECN368", "AFTN311", "AFTN312", "AFTN313", "AFTN314", "AFTN315", "AFTN316"], 4: [] } } };
+  A.CLASSES = { food: { name: "Food Technology", years: { 1: ["AFTN111", "AFTN112"], 2: ["AFTN211", "AFTN212", "AFTN213"], 3: ["AECN307", "AECN368", "AFTN311", "AFTN312", "AFTN313", "AFTN314", "AFTN315", "AFTN316"], 4: [] } },
+    agri: { name: "Agriculture", years: { 1: [], 2: ["AECN202", "APAN223", "APAN225"], 3: ["AACN306", "AGPN311", "APHN314", "APPN312", "APVN311"], 4: [] } } };
   for (const c of Object.values(A.CLASSES)) c.codes = Object.values(c.years).flat();
   A.guideNow = (code) => got[code] || null;
   A.guide = async (code) => {
