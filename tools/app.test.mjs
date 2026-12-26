@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "chat.js", "safety.js", "shops.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "chat.js", "safety.js", "shops.js", "usage.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -471,4 +471,10 @@ test("shops: a menu as people write it, the list, what a shop is told", () => {
 test("a student card: what the phone reads against what was typed", () => {
   const t = "G.B. Pant University of Agriculture\n& Technology, Pantnagar\nName: AMIT KUMAR VERNA\nID No. 5O123";
   assert.equal(A.cardFits(t, "50123", "Amit Verma").ok, true); assert.equal(A.cardFits(t, "50124", "Amit Verma").num, false); assert.equal(A.cardFits(t, "50123", "Rahul Joshi").name, false); assert.equal(A.cardFits(t, "50123", "Sunil Kumar").name, false); assert.equal(A.cardFits("Name Amit 50123", "50123", "Amit").uni, false);
+});
+
+test("use of the app: shares, a usual day, and the words to copy", () => {
+  assert.equal(A.pct(1, 3), "33%"); assert.equal(A.pct(0, 0), "–");
+  const d = { at: "2026-12-28T10:00:00Z", dau: 10, wau: 80, mau: 100, people: 200, installed: 50, days: [{ n: 30 }, { n: 50 }, { n: 10 }], keep: [{ n: 1, base: 10, back: 4, done: true }, { n: 7, base: 0, back: 0, done: false }], churn: [{ n: 7, ready: false }] };
+  assert.equal(A.stick(d), "40%", "today is not over"); const t = A.usageText(d, () => "28 Dec"); assert.match(t, /Back on day 1: 40%/); assert.doesNotMatch(t, /day 7|Stopped/);
 });

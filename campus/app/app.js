@@ -800,6 +800,7 @@
   A.gymScreens({ S, app, page, esc, toast });
   A.chatScreens({ S, app, $, page, esc, ul, icon, toast });
   A.shopScreens({ S, app, $, page, esc, ul, icon, toast, onForm, share, openMap });
+  A.usageScreens({ S, app, $, page, esc, ul, toast });
   A.safetyScreens({ S, app, $, page, esc, ul, toast });
   A.hubScreens({ S, app, $, page, esc, ul, icon, toast, onForm, share });
   A.idScreens({ S, app, $, page, esc, ul, icon, toast, onForm });

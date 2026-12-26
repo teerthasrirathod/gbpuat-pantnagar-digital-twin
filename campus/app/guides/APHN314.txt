@@ -1,0 +1,428 @@
+# APHN314 | Production Technology for Fruit and Plantation Crops
+@ From the printed course outline, Department of Horticulture, College of Agriculture. All three lecture topics and the practicals are covered. Spacing and yields differ by soil and variety: where sources differ a range is given.
+## Scope and rootstocks
+### Importance and scope of fruit and plantation crops
+Fruits give vitamins, minerals, fibre, high income per hectare and work all year. Plantation crops (tea, coffee, coconut, cashew, rubber) are grown on large areas mostly for industry and export.
+| Nutrient | Rich fruit |
+| Vitamin A | Mango, papaya |
+| Vitamin C | Barbados cherry, aonla, guava |
+| Iron | Karonda, date |
+| Energy | Banana, dried fruits |
+India is second in fruit after China, and first in mango, banana and papaya.
+Scope: many climates, cheap labour, processing, export, waste land for ber, aonla, cashew.
+Problems: old seedling orchards, small farms, losses after harvest, few cold rooms.
+| Climatic group | Crops |
+| Tropical | Mango, banana, papaya, coconut |
+| Subtropical | Citrus, litchi, guava, grape |
+| Temperate | Apple, pear, peach, plum |
+> Uttarakhand holds all three belts: mango and litchi in the Tarai, malta at mid height, apple above.
+! India: first in mango, banana, papaya.
+### Climacteric or not, and fruit types
+| Climacteric, ripens after picking | Non-climacteric, does not |
+| Mango, banana, papaya, guava, apple, pear, peach, plum | Citrus, grape, litchi, pomegranate, strawberry, cashew apple |
+---
+| Crop | Botanical name | Family | Fruit type |
+| Mango | Mangifera indica | Anacardiaceae | Drupe |
+| Banana | Musa (AAA, AAB, ABB) | Musaceae | Berry |
+| Mandarin, sweet orange | Citrus reticulata, C. sinensis | Rutaceae | Hesperidium |
+| Grape | Vitis vinifera | Vitaceae | Berry |
+| Guava | Psidium guajava | Myrtaceae | Berry |
+| Litchi | Litchi chinensis | Sapindaceae | Nut, aril is eaten |
+| Papaya | Carica papaya | Caricaceae | Berry |
+| Apple, pear | Malus × domestica, Pyrus | Rosaceae | Pome |
+| Peach, plum | Prunus persica, P. salicina | Rosaceae | Drupe |
+! Non-climacteric fruit must be picked ripe.
+Q: Why is mango picked green but litchi only when red?
+A: Mango makes ethylene and ripens in store. Litchi gains no sweetness after picking.
+### Why rootstocks matter
+A grafted tree has a scion (fruit) and a rootstock (root). The rootstock changes size, bearing age, resistance to soil troubles and fruit quality.
+| Crop | Rootstock | Known for |
+| Mango | Local seedlings, Kurukkan, Olour | Kurukkan stands salt |
+| Citrus | Rough lemon | Strong growth, dry soil |
+| Citrus | Rangpur lime | Drought, salt, tristeza |
+| Citrus | Trifoliate orange, Troyer | Cold, Phytophthora; Flying Dragon most dwarfing |
+| Citrus | Cleopatra mandarin | Salt |
+| Grape | Dog Ridge, Salt Creek | Salt, nematodes |
+| Grape | St. George, 1613 | Phylloxera; nematodes |
+| Guava | Psidium friedrichsthalianum, Pusa Srijan | Wilt; dwarfing |
+| Apple | M 27, M 9 | Very dwarf, dwarf |
+| Apple | M 26, M 7, MM 106 | Semi-dwarf |
+| Apple | MM 111, Merton 793 | Strong; woolly aphid resistant |
+| Pear | Quince; kainth (P. pashia) | Dwarfing; hardy |
+| Peach | Wild peach; Nemaguard | Nemaguard: root-knot |
+| Plum | Myrobalan, wild apricot | Heavy soil; hills |
+| Ber | Ziziphus nummularia, Z. rotundifolia | Dwarf; strong |
+MM stocks resist woolly aphid because of Northern Spy as a parent. Incompatibility shows as an overgrown union or a clean break.
+! M 9 dwarf, MM 106 semi-dwarf, MM 111 vigorous.
+Q: Why does M 9 need a stake?
+A: Its roots are brittle and shallow, and the small tree carries a heavy crop.
+## Tropical and subtropical fruits
+### Mango
+Best 24 to 27°C, dry weather at flowering; frost and rain at bloom harm. Deep loam, pH 5.5 to 7.5.
+| Region | Varieties |
+| North | Dashehari, Langra, Chausa, Bombay Green |
+| West | Alphonso, Kesar |
+| South | Neelum, Banganapalli, Totapuri |
+| East | Himsagar, Malda |
+Hybrids: Amrapali = Dashehari × Neelum, Mallika = Neelum × Dashehari, both regular; Pusa Arunima, Arka Puneet. Pant Sinduri and Pant Chandra come from Pantnagar.
+Propagation: veneer grafting (July to September), softwood, stone (epicotyl) grafting. Planting: monsoon, 10 × 10 m to 12 × 12 m; Amrapali 2.5 × 2.5 m = 1,600 trees/ha.
+Food for a tree of 10 years: about 1 kg N, 0.5 to 1 kg P2O5, 1 kg K2O and 50 kg FYM. Stop water 2 to 3 months before flowering.
+Harvest: shoulders outgrow the stalk end, specific gravity 1.01 to 1.02, a few fall (tapka). Leave 1 cm of stalk against sap burn. Yield 8 to 15 t/ha, more in dense planting.
+! Dashehari as mother gives Amrapali; Neelum as mother gives Mallika.
+> Mango fruit fly: hang methyl eugenol traps, 10 to 15 a hectare, from May.
+### Mango disorders: alternate bearing and others
+| Disorder | Sign | Cause | Cure |
+| Alternate bearing | Heavy, then light year | Late crop leaves no new shoots; hormones, food | Paclobutrazol in soil by September; regular varieties; pruning |
+| Malformation | Bunchy flowers and shoots | Fusarium, with cool weather | Cut 15 to 20 cm below; NAA 200 ppm in October; early buds removed |
+| Spongy tissue | Sour, soft patch near stone | Heat from soil, low calcium; Alphonso | Mulch, pick at three-quarter ripeness, calcium |
+| Black tip | Black end | Smoke of brick kilns (SO2) | Borax 0.6% sprays, kilns away 1.6 km |
+| Fruit drop | Small fruits fall | Water, no fertilisation | NAA 20 ppm |
+| Jhumka | Bunch of tiny fruits at tip | Poor pollination, cold | No spraying at bloom |
+Spongy tissue can spoil 35 to 55% of Alphonso fruits.
+! Paclobutrazol blocks gibberellin, so flowers come instead of shoots.
+Q: Why does a tree with a heavy crop flower poorly next year?
+A: Mango flowers on shoots that are 8 to 10 months old. The loaded tree makes no new shoots in time.
+### Banana
+Big herb with an underground corm. 20 to 35°C, no frost, no strong wind, rich loam, 1,800 to 2,000 mm of water.
+| Genome | Varieties |
+| AAA | Grand Naine, Robusta, Dwarf Cavendish, Red banana |
+| AAB | Poovan, Rasthali, Nendran, Virupakshi |
+| ABB | Monthan, Karpuravalli (cooking) |
+Planting material: sword suckers (narrow leaves, 1.5 to 2 kg) or tissue culture plants; not water suckers.
+Spacing 1.8 × 1.8 m = 3,086 a hectare for Cavendish; taller 2.1 × 2.1 to 3 × 1.5 m. Plant June to July, or February to March.
+Dose per plant: N 200 g, P2O5 50 to 100 g, K2O 200 to 300 g in 4 to 6 parts.
+Work: desuckering, propping, earthing up, removal of the male bud, bunch cover. After flowering keep one follower.
+Harvest 11 to 14 months, when fingers lose their angles. Ripen with ethylene gas at 100 ppm; calcium carbide is banned. Yield 40 to 60 t/ha, more from tissue culture; older plantations far less.
+Troubles: Panama wilt (now race TR4), bunchy top virus by aphid, sigatoka; choke throat in cold.
+! Sword sucker yes, water sucker no.
+Q: Why is banana seedless?
+A: Most are triploid. Fruit grows without fertilisation (vegetative parthenocarpy).
+### Citrus
+| Group | Varieties | Place |
+| Mandarin | Nagpur Santra, Kinnow, Khasi, Coorg | Vidarbha, Punjab, North-east |
+| Sweet orange | Mosambi, Malta, Jaffa, Valencia, Sathgudi | Maharashtra, Punjab |
+| Acid lime | Kagzi, Pramalini, Vikram | All |
+| Lemon | Eureka, Lisbon, Pant Lemon 1, Baramasi | North |
+Kinnow = King × Willow Leaf (Frost, California). Citrus seeds often have many embryos (nucellar), true to the mother.
+Propagation: T-budding (July to September or February); acid lime by seed. Spacing 5 × 5 to 6 × 6 m, rainy season. pH 5.5 to 7.5; no standing water, no lime.
+Bahar: withhold water to force flowering.
+| Bahar | Flowers | Fruit |
+| Ambe | January, February | July to September |
+| Mrig | June, July | November to January |
+| Hasta | September, October | February to April |
+Disorders: granulation (dry, hard juice sacs: large fruit, strong rootstock, late harvest), cracking, fruit drop (2,4-D or NAA in ppm doses, as advised).
+Diseases: tristeza (aphid), greening (psylla), canker, gummosis (Phytophthora).
+Yield: mandarin 700 to 1,000 fruits a tree, Kagzi lime 1,500 to 2,000.
+! Kinnow is a mandarin hybrid from King and Willow Leaf.
+> Malta of Uttarakhand, a sweet orange, ripens in December and January.
+Q: Why do trees decline when irrigation water stands at the trunk?
+A: Phytophthora loves wet bark. Use a double ring, so that the trunk stays dry.
+### Grape
+Hot dry summer, cool winter, no rain at ripening. Maharashtra gives most of India's crop. pH 6.5 to 8.
+Varieties: Thompson Seedless and its clones Tas-A-Ganesh, Sonaka; Perlette (north), Flame Seedless, Anab-e-Shahi, Bangalore Blue, Pusa Navrang.
+Propagation: hardwood cuttings of 4 nodes, or on Dog Ridge. Planting: January, February in the north.
+| Training | Point |
+| Bower (pergola) | Highest yield, costly, humid below |
+| Telephone (T) | Good air, cheaper |
+| Kniffin | Four arms on two wires |
+| Head | Like a small bush, cheap, low yield |
+Pruning: north once, in January. Maharashtra twice: April (foundation, for shoots) and October (forward, for fruit). Canes: Thompson 8 to 10 buds, Perlette 3 to 4.
+GA3 on Thompson makes clusters loose and berries large (dip 25 to 50 ppm at berry set). Girdling gives larger berries. Hydrogen cyanamide breaks bud dormancy.
+Disorders: pink berry, uneven ripening, shot berries (small, seedless), water berries, post-harvest berry drop.
+Yield 20 to 30 t/ha.
+! Two prunings, one crop: April for wood, October for fruit.
+Q: Why does Thompson need GA3?
+A: Its seeds die early (stenospermocarpy), so berries lack their own gibberellin.
+### Guava
+Called apple of the tropics; hardy, stands pH 4.5 to 8.5 and drought. Vitamin C 200 to 300 mg in 100 g.
+Varieties: Allahabad Safeda, Sardar (Lucknow 49), Lalit (pink), Shweta, Hisar Safeda, Pant Prabhat, Arka Kiran.
+Propagation: wedge grafting, stooling, air layering, budding. Spacing 6 × 6 m; meadow orchard 2 × 1 m = 5,000 trees/ha with repeated topping.
+Crops: rainy (watery, fruit fly) and winter (best). To get winter crop: stop water April and May, thin flowers, urea 10% spray, cut shoots back in May.
+Trouble: wilt (Fusarium, Gliocladium), bronzing (zinc and other shortage), fruit fly.
+Yield: 80 to 100 kg a tree at 8 to 10 years; 12 to 25 t/ha.
+! Skip the rainy crop, sell the winter crop.
+> Pant Prabhat was selected at Pantnagar.
+Q: Why does cutting shoots in May bring winter fruit?
+A: Guava flowers on new shoots. Shoots that come in June and July flower then and ripen in winter.
+### Litchi
+Needs moist summer without hot wind, and a cool dry winter for flowers. Acid to neutral deep soil; mycorrhiza helps its roots. Bihar (Muzaffarpur) leads; Dehradun is famous.
+Varieties: Shahi, China, Rose Scented, Calcuttia, Dehradun, Bedana (small seed).
+Propagation: air layering (gootee) in July and August, IBA 1,000 to 5,000 ppm on the ring; seedlings take 8 to 10 years. Spacing 8 to 10 m.
+Trouble: fruit cracking: above 38°C, humidity below 60%, dry soil then water. Cure: steady moisture, windbreak, borax 0.4%, NAA 20 ppm, GA3 40 ppm; Mite makes brown felt (erinose): cut and burn leaves.
+Harvest May and June, whole bunches with leaves. Red skin turns brown in 2 or 3 days (loss of water, oxidation); sulphur or acid dip and cold keep it.
+Yield 80 to 150 kg a full tree.
+! Litchi is air layered; put soil from under an old litchi tree into the pit for its mycorrhiza.
+### Papaya
+Quick: fruit in 9 to 10 months. 22 to 26°C, no frost, no standing water even for a day. Taiwan's Red Lady is a leading hybrid.
+| Type of plants | Varieties |
+| Dioecious (male and female) | Pusa Nanha, Pusa Dwarf, Pant Papaya 1, CO 5, CO 6 |
+| Gynodioecious (female and hermaphrodite) | Pusa Delicious, Pusa Majesty, CO 3, CO 7, Surya, Red Lady |
+Seed 250 to 500 g/ha (hybrids 40 to 60 g); remove the jelly (sarcotesta), it stops germination. Spacing 1.8 × 1.8 m, Pusa Nanha 1.2 × 1.2 m. Plant 2 or 3 at a place in dioecious types, keep one male to ten females.
+Dose: N 200 to 250, P2O5 200 to 250, K2O 250 to 500 g a plant a year.
+Papain: dried latex of green fruit; varieties CO 2, CO 5.
+Trouble: ring spot virus (aphid), leaf curl (whitefly), collar rot in wet land.
+Yield 75 to 100 t/ha.
+! Gynodioecious: every plant bears fruit.
+Q: Why sow many seeds a hill in dioecious types?
+A: Sex shows only at flowering. Extra males are then removed.
+## Temperate fruits
+### Chilling, and apple
+Temperate trees rest in winter and need hours below 7°C to wake evenly.
+| Fruit | Chilling hours |
+| Apple, ordinary | 1,000 to 1,500 |
+| Apple, low chill (Anna, Dorsett Golden) | 200 to 400 |
+| Pear | 600 to 1,200; low chill about 150 to 300 |
+| Peach | 400 to 900; low chill 50 to 300 |
+| Plum | 300 to 1,000 |
+Too little: late, uneven leaves and few flowers.
+Apple: 1,500 to 2,700 m, 21 to 24°C in growth, pH 5.5 to 6.5. Varieties: Royal Delicious, Red Delicious, Golden Delicious, Red Fuji, Gala, Ambri (Kashmir), Lal Ambri.
+Royal Delicious needs a pollinizer (Golden Delicious, Red Gold, Tydeman): 11 to 33% of trees, with 2 to 5 bee boxes a hectare.
+Propagation: tongue grafting, T-budding, on M or MM stocks. Spacing 8 × 8 m on strong, 5 × 5 on dwarf, 2.5 × 1 to 3 × 1.5 m on M 9. Plant in December to February. Training: modified leader or spindle bush. Yield 10 to 15 t/ha old, 40 to 60 dense.
+! Delicious apples cannot set with their own pollen.
+> Mukteshwar and Ramgarh in Nainital, Harsil in Uttarkashi are apple places of the state.
+### Apple disorders and temperate pruning
+| Disorder | Sign | Cause and cure |
+| Bitter pit | Brown sunken spots | Low calcium, much N; calcium chloride 0.5% sprays |
+| Cork spot | Cork inside | Low boron; boric acid 0.1% |
+| Water core | Glassy flesh | Late picking, heat, low calcium |
+| Scald | Brown skin in store | Early picking, poor air; antioxidant wrap |
+| Sunburn | Yellow patch | Sun; leaf cover, net |
+| June drop | Small fruits fall | Competition; NAA 10 ppm before harvest drop |
+---
+| Fruit | Bears on |
+| Apple, pear | Spurs on 2-year and older wood |
+| Peach | Shoots of last season |
+| Plum (Japanese) | Spurs and one-year shoots |
+| Grape | New shoots from last year's canes |
+! Bitter pit: calcium. Cork: boron.
+Q: Why must peach be pruned hardest?
+A: It fruits only on last year's shoots. Without cutting, fruit moves to the outer ends and the centre goes bare.
+### Pear, peach and plum
+| Point | Pear | Peach | Plum |
+| Varieties, high hills | Bartlett, Red Bartlett, Flemish Beauty | July Elberta, Alexander, J. H. Hale | Santa Rosa, Mariposa, Beauty |
+| Low chill, foothills | Patharnakh, Gola, Punjab Beauty, Pant Pear 3, 17, 18 | Shan-e-Punjab, Flordasun, Pratap, Saharanpur Prabhat, Pant Peach 1 | Satluj Purple, Kala Amritsari, Titron |
+| Rootstock | Kainth, quince | Wild peach, GF 677 on lime soil | Wild apricot, Myrobalan |
+| Propagation | Tongue graft, T-bud | Tongue graft in February, T-bud | Tongue graft, T-bud |
+| Spacing, m | 5 to 7 | 5 to 6 | 5 to 6 |
+| Training | Modified leader | Open centre | Open centre |
+| Yield, t/ha | 30 to 40 | 10 to 20 | 10 to 20 |
+| Trouble | Cork spot, black end | Split pit, leaf curl | Shoot dieback, no set without pollinizer |
+Peach is self-fertile (except J. H. Hale). Japanese plums mostly need another variety: Kala Amritsari for Satluj Purple. Thin peach to 10 to 15 cm apart at pea size.
+Pear is picked green and ripened in cold, because on the tree it turns gritty.
+! Peach: self-fertile. Most apples, pears and plums need a partner.
+> Ramgarh peaches reach Haldwani market in May and June.
+## Minor fruits
+### Ber and pomegranate
+| Point | Ber | Pomegranate |
+| Name | Ziziphus mauritiana | Punica granatum |
+| Suits | Very dry, salty land | Dry, mild salt |
+| Varieties | Gola (early), Umran (late), Kaithali, Seb | Bhagwa, Ganesh, Arakta, Mridula, Ruby |
+| Propagation | T, ring or patch budding, June and July | Hardwood cutting, IBA 1,000 ppm or more; air layer |
+| Spacing | 6 × 6 to 8 × 8 m | 5 × 5 m; dense 4.5 × 3 |
+| Training | One trunk, 3 or 4 limbs | 3 or 4 stems |
+| Pruning | Every year in May, leafless: fruit is on new shoots | Light; remove suckers |
+| Yield | 80 to 200 kg a tree | 60 to 100 fruits a plant |
+| Trouble | Fruit fly, powdery mildew | Cracking, bacterial blight, fruit borer, internal breakdown |
+Pomegranate cracks with changing soil moisture and low boron: water evenly, borax 0.2 to 0.4%. Bahar: Mrig rainfed, Ambe with water, Hasta for price.
+! Ber is pruned hard every year in summer rest.
+Q: Why does ber need no water in May?
+A: It drops its leaves and rests in the hottest time.
+### Strawberry
+Fragaria × ananassa, octoploid 2n = 56 (F. chiloensis × F. virginiana). The eaten part is the thalamus; the "seeds" are achenes: an etaerio of achenes.
+Cool: 22 to 25°C by day, 7 to 13°C by night; short days for flower buds. Sandy loam, pH 5.5 to 6.5.
+Propagation: runners; tissue culture. Plant September to October in the plains on raised beds, 30 × 30 to 60 cm, 50,000 to 70,000 plants/ha, with black mulch and drip.
+Varieties: Chandler, Sweet Charlie, Camarosa, Winter Dawn, Pusa Early Dwarf.
+Remove runners and first flowers. Harvest February to April at 3/4 colour, each second day, into small boxes; keep at 0 to 2°C for a few days.
+Trouble: albinism (pale fruit: fast growth, much N, low light), misshapen fruit (poor pollination), grey mould.
+Yield 15 to 25 t/ha.
+! Mulch keeps fruit clean; that is where the name may come from.
+> Farmers near Nainital and Dehradun sell it to tourists straight from the farm.
+Q: Why does poor pollination make crooked fruit?
+A: Only fertilised achenes send auxin that swells the flesh near them.
+## Plantation crops
+### Coconut and cashew
+| Point | Coconut | Cashew |
+| Name | Cocos nucifera, Arecaceae | Anacardium occidentale, Anacardiaceae |
+| Climate | 27°C, 1,300 to 2,300 mm, coast | 24 to 28°C, dry flowering, laterite |
+| Types | Tall (West Coast Tall): bears after 6 to 10 years. Dwarf (Chowghat Orange): after 3 to 4 | Vengurla 4, 7; Ullal 3; Bhaskara; VRI 3 |
+| Hybrids | Chandra Sankara (Dwarf × Tall), Kera Sankara (Tall × Dwarf) | H-130, Vengurla 7 |
+| Propagation | Seed nut only, seedling 9 to 12 months | Softwood (epicotyl) grafting |
+| Spacing | 7.5 × 7.5 m, about 175 palms/ha; pit 1 m³ | 7 × 7 to 8 × 8 m; dense 4 × 4 then thin |
+| Dose, adult | N 500, P2O5 320, K2O 1,200 g a palm | N 500 to 750, P2O5 and K2O 125 to 250 g |
+| Yield | 80 to 100 nuts a palm | 8 to 10 kg raw nut a tree |
+Coconut: copra has 65 to 68% oil. Button shedding: poor soil, water, pollination. Pencil point: lack of nutrients. Barren nuts: potash, boron.
+Cashew: the apple is the swollen stalk, the nut the true fruit. Shell oil (CNSL) burns skin. Tea mosquito bug is the main pest. Shelling about 30%.
+! Coconut wants potash most. Cashew came with the Portuguese from Brazil.
+Q: Why can a coconut palm not be grafted?
+A: It is a monocot with one growing point and no cambium.
+### Tea
+Camellia sinensis. China type: small leaf, cold-hardy. Assam type: big leaf, more yield.
+Warm, moist: 13 to 32°C, 1,500 mm or more, acid soil pH 4.5 to 5.5, drained slope, shade by Albizia or silver oak.
+Propagation: single leaf and node cuttings in sleeves, 9 to 12 months; seed. Spacing: single hedge 1.2 × 0.75 m = 11,111 plants/ha; double hedge about 13,000.
+Training: centring, tipping, to make a flat plucking table.
+Pruning in a cycle of 3 to 5 years, when starch in the roots is high: rejuvenation below 30 cm, hard 30 to 45, medium 45 to 60, light 60 to 65 cm, skiff only the top.
+Plucking: two leaves and a bud, each 7 to 14 days. N is the main food; calculated on made tea.
+| Tea | Made by |
+| Black (CTC, orthodox) | Wither, roll or cut, ferment, dry, sort |
+| Green | Steam or pan first, so no fermentation |
+| Oolong | Half fermented |
+Yield 2 to 3 t/ha made tea; 4.5 kg of leaf gives 1 kg. Trouble: blister blight, red spider mite, tea mosquito bug.
+> Kausani and Champawat in Kumaon grow tea again under the state's tea board.
+! Fermentation here is oxidation of polyphenols by the leaf's own enzyme, not by microbes.
+### Coffee
+| Point | Arabica | Robusta |
+| Name | Coffea arabica | C. canephora |
+| 2n | 44 (tetraploid) | 22 |
+| Pollination | Self | Cross |
+| Height above sea | 1,000 to 1,500 m | 500 to 1,000 m |
+| Temperature | 15 to 25°C | 20 to 30°C |
+| Rain | 1,600 to 2,500 mm | 1,000 to 2,000 mm |
+| Spacing | 1.8 to 2.4 m | 2.4 to 4 m |
+| Caffeine | About 1.2% | About 2.2% |
+| Taste | Mild | Strong, bitter |
+| Rust, borer | Weak | Strong |
+Karnataka gives about 70%. Grown under shade (silver oak, Erythrina, jackfruit) with pepper on the trees. Soil pH 6.0 to 6.5.
+Varieties: S.795, Sln 9, Cauvery, Chandragiri; S.274, C×R.
+Training: single stem, topped at 75 to 150 cm. Blossom showers in February to April open flowers, backing showers help fruit set; robusta is sprinkled.
+Processing: wet (parchment, washed) and dry (cherry). Berries picked red, arabica November to January, robusta December to February.
+Trouble: leaf rust (Hemileia vastatrix), white stem borer, berry borer. Peaberry: one round seed instead of two.
+! Robusta: more caffeine, more disease resistance, lower price.
+Q: Why does coffee need shade in India?
+A: It cools the leaf in the dry hot months, keeps moisture, adds leaf litter and lowers borer attack.
+## Practical
+### Seed dormancy, scarification, stratification
+| Dormancy | Cause | Break with |
+| Hard coat | Water cannot enter | Scarification: file, hot water, sulphuric acid |
+| Embryo resting | Inhibitors, needs cold | Stratification: moist sand 2 to 7°C |
+| Both | Coat and embryo | First one, then the other |
+---
+| Crop | Treatment |
+| Ber | Crack stone, or acid, or soak 48 h |
+| Guava | Hot water, or soak 12 to 24 h |
+| Apple | 60 to 90 days cold |
+| Pear | 30 to 60 days cold |
+| Peach, wild | 60 to 90 days cold |
+| Walnut | 90 days cold |
+| Mango, citrus, litchi, jackfruit | None: sow at once, they are recalcitrant or lose life when dry |
+Chemicals: GA3 200 to 500 ppm, thiourea 0.5 to 1%, potassium nitrate 0.2%.
+! Scarify the coat, stratify the embryo.
+Q: Why must the sand be moist and airy?
+A: Cold alone does not help. The embryo must breathe and take water to change its hormones.
+### Potting mixtures and polybags
+Good mix: holds water, drains, light, free from disease, pH 5.5 to 6.5.
+| Use | Soil : sand : FYM or leaf mould |
+| General | 1 : 1 : 1 |
+| Seeds | 1 : 2 : 1 |
+| Cuttings | Sand alone, or cocopeat with perlite |
+| Tea | Acid subsoil below, sand on top |
+Other parts: vermicompost, cocopeat, vermiculite, bone meal, neem cake.
+Sterilise: clear sheet in summer for 4 to 6 weeks, or steam 82°C for 30 minutes.
+Polybag 10 × 15 cm for papaya, 15 × 25 to 20 × 30 cm for grafts, 150 gauge or thicker, with 8 to 10 holes. Fill to 2 cm below the rim, tap, water once and settle.
+Number: a bag of 12 cm width when full and 20 cm height holds π × 6² × 20 = 2.26 L. For 1,000 bags 2.3 m³.
+! No hole in the bag, no root in the plant.
+### Cutting and layering
+| Method | How | Crops |
+| Hardwood cutting | 15 to 25 cm, one-year wood, winter | Grape, pomegranate, fig |
+| Semi-hardwood | With leaves, mist, July | Lemon, guava |
+| Softwood | Mist | Guava, ornamentals |
+| Leaf and node | One leaf | Tea |
+| Root cutting | Pieces of root in sand | Blackberry, some guava |
+| Air layering | Remove 2.5 cm ring of bark, IBA, moss, plastic | Litchi, guava, pomegranate |
+| Stooling | Cut to ground, ring shoots, heap soil | Guava, apple stock |
+| Tip layering | Tip in soil | Blackberry |
+| Runner, sucker | Nature does it: cut and plant | Strawberry, banana |
+Slant cut on top, straight cut just below a node at the base. Rooting: IBA 1,000 to 5,000 ppm quick dip, 5 to 10 seconds.
+! IBA is the best root hormone: stable and little moving.
+Q: Why remove a ring of bark in air layering?
+A: Sugars and auxin moving down collect above the ring and start roots, while water still comes up through the wood.
+### Budding and grafting
+| Method | How | Time | Crops |
+| T (shield) | Bud under T-cut | When bark slips | Citrus, rose, peach |
+| Patch | Square patch | Rainy season | Ber, walnut |
+| Chip | Chip with wood | Bark not slipping | Grape, apple |
+| Tongue (whip) | Two matching cuts | Dormant, February | Apple, pear, plum |
+| Veneer | Side cut, scion defoliated 7 to 10 days before | March to September | Mango |
+| Wedge (cleft) | V in a split stock | Dormant, or in polyhouse | Guava, walnut |
+| Softwood, epicotyl | On young shoot | July, August | Cashew, mango |
+| Inarching | Both on own roots | Rainy season | Mango, old method |
+Success needs: cambium to cambium, right season, sharp tools, no drying, related plants.
+Top working: old seedling tree gets a good variety. Bridge graft: repairs ringed bark. Double working: middle piece between two that do not agree.
+! Cambium must touch cambium.
+> Guava wedge grafting in a small polyhouse works in almost every month.
+Q: Why take off the leaves of a mango scion a week before?
+A: Buds swell with food and are ready to grow at once.
+### Plant bioregulators: making and use
+1 ppm = 1 mg in 1 L. 100 ppm = 100 mg in 1 L. C1V1 = C2V2.
+Case: 10 L of NAA 20 ppm = 200 mg. Dissolve in a few mL of ethanol or dilute NaOH, then add water. From a stock of 1,000 ppm: 20 × 10 ÷ 1,000 = 0.2 L.
+| Regulator | Use | Crop, dose |
+| IBA | Roots | Litchi, pomegranate 1,000 to 5,000 ppm |
+| NAA | Less drop, less malformation | Mango 20; 200 ppm |
+| GA3 | Larger berries | Grape 25 to 50 ppm |
+| Ethephon | Ripening, flowering | Mango dip 500 to 750 ppm; pineapple 100 ppm |
+| Paclobutrazol | Regular bearing | Mango about 1 g a.i. per m of canopy |
+| CCC | Less shoot growth | Grape 500 to 1,000 ppm |
+| Hydrogen cyanamide | Breaks dormancy | Grape 1.5% of active part; strong poison |
+GA3 dissolves in alcohol, cytokinin in dilute NaOH or HCl. Spray in the evening with a sticker; use the same day.
+! ppm = mg per litre.
+### Training, pruning, and planting sums
+Training gives shape in young years; pruning keeps a balance of shoots and fruit.
+| System | Good | Bad | Crop |
+| Central leader | Strong | Tall, shaded inside | Some apple, pear |
+| Open centre | Light inside | Weak crotch, sunburn | Peach, plum |
+| Modified leader | Both strong and open | Needs skill | Apple, pear, mango |
+| Espalier, cordon | Dense | Costly | Apple |
+Heading back cuts a part and gives side shoots; thinning out removes the whole shoot and lets light in.
+| Layout | Plants |
+| Square | Area ÷ (a × a) |
+| Rectangle | Area ÷ (a × b) |
+| Hexagon | 15% more than square |
+| Quincunx | Nearly double, with fillers |
+Case: 1 ha mango at 10 × 10 m: 100. Hexagonal 115. Guava 6 × 6 m: 277.
+Paint large cuts with Bordeaux paste (1 kg copper sulphate, 1 kg lime, 10 L water).
+! Heading back thickens, thinning out opens.
+%% CARDS
+Why are Mallika and Amrapali not the same? | Mother and father are exchanged. | Amrapali: Dashehari × Neelum. Mallika: Neelum × Dashehari. | Thinking they are one hybrid.
+Fruits picked ripe because they do not ripen later? | Citrus, grape, litchi, pomegranate, strawberry. | No rise of ethylene. | Putting papaya here.
+Spongy tissue occurs in which mango? | Alphonso. | Heat from soil and low calcium. | Naming Dashehari.
+Which sucker for banana? | Sword sucker. | It has a large corm and narrow leaves. | Water sucker with broad leaves.
+April pruning of grape in Maharashtra gives what? | Fruitful canes. | October pruning gives the crop. | Expecting fruit in summer.
+Peach bears on which wood? | Last season's shoots. | So it needs heavy yearly pruning. | On old spurs like apple.
+Bitter pit: which element? | Calcium. | High N and K make it worse. | Boron, which gives cork.
+Royal Delicious without a pollinizer? | Almost no fruit. | It cannot use its own pollen. | Blaming fertiliser.
+Coconut is multiplied by? | Seed nuts. | No cambium, one growing point. | Grafting.
+Green tea: which step is stopped? | Fermentation (oxidation). | Steam kills polyphenol oxidase. | Saying drying.
+Scarification or stratification for apple seed? | Stratification. | The embryo needs moist cold. | Rubbing the coat.
+50 ppm in 20 L is how many grams? | 1 g. | 50 mg × 20. | Saying 50 g.
+%% QUIZ
+=1
+Dwarfing rootstock of apple is | M 9 | MM 111 | Merton 793 | seedling | About a third of full size.
+Rootstock for grape on salty land is | Dog Ridge | M 26 | Rough lemon | Kainth | Also resists nematodes.
+Botanical fruit of apple is a | pome | drupe | berry | hesperidium | The thalamus is eaten.
+=2
+Black tip of mango comes from | smoke of brick kilns | virus | nitrogen | frost | Sulphur dioxide and other gases.
+Kinnow is a cross of | King × Willow Leaf | Dashehari × Neelum | Mosambi × Malta | Lime × Lemon | A mandarin hybrid.
+The best guava crop is the | winter crop | rainy crop | spring crop | none | Better taste, fewer fruit flies.
+Pusa Delicious papaya is | gynodioecious | dioecious | male only | seedless | All plants give fruit.
+Hotter than 38°C and dry air make litchi | crack | drop its leaves | sweeter | seedless | Skin cannot stretch.
+=3
+Chilling hours are counted below | 7°C | 0°C | 15°C | 20°C | They end winter rest.
+Best training for peach is | open centre | bower | kniffin | central leader | Light must reach the inside.
+Nemaguard is a rootstock of | peach | apple | citrus | mango | It resists root-knot nematode.
+=4
+Umran is a variety of | ber | pomegranate | strawberry | plum | A late one.
+Strawberry is multiplied by | runners | budding | stooling | seed only | Each runner tip makes a plant.
+Pomegranate cracks because of | uneven moisture and low boron | too much shade | virus | low nitrogen | The rind cannot follow sudden swelling.
+=5
+Palms in 1 ha at 7.5 × 7.5 m are about | 178 | 100 | 278 | 75 | 10,000 ÷ 56.25; books say 175.
+Standard plucking of tea is | two leaves and a bud | whole shoots | old leaves | flowers | Best quality with yield.
+Coffee that is self-pollinated and tetraploid is | arabica | robusta | liberica | none | 2n = 44.
+The true fruit of cashew is the | nut | apple | flower | shell oil | The apple is the swollen stalk.
+=6
+Air layering of litchi is done in | July and August | December | March | October | High humidity.
+Boiling water or acid on seed is | scarification | stratification | grafting | hardening | It opens a hard coat.
+200 mg NAA in 10 L gives | 20 ppm | 200 ppm | 2 ppm | 2,000 ppm | 200 ÷ 10.
+Trees at 5 × 4 m in 1 ha are | 500 | 400 | 625 | 2,000 | 10,000 ÷ 20.
+%% LINKS
+Read more | CBSE handbook on fruit growing (Pomology II) | https://www.cbse.gov.in/cbsenew/skill-education/books/Pomology-II%20XII.pdf | Simple, with rootstock tables
+Read more | Disorders of fruit crops, TNAU | https://agritech.tnau.ac.in/agriculture/pdf/Physiological%20disorders%20-%20Dr.%20P.J.pdf | With pictures
+Read more | Cashew growing, CPCRI | https://cpcri.icar.gov.in/filemgr/webfs/publication/cashew_cultivation_practices.pdf | From pits to storage
