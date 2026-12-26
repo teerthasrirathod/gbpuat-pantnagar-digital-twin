@@ -1,0 +1,456 @@
+# APVN311 | Production Technology for Vegetables and Spices
+@ From the printed course outline, Department of Vegetable Science, College of Agriculture. All lecture topics and the practicals are covered. Seed rates, spacing and doses differ by state and soil: where sources differ a range is given.
+## Importance and kitchen garden
+### Why vegetables and spices matter
+Vegetables are protective food: vitamins, minerals, fibre, little fat. ICMR and NIN (2024) advise about 400 g of vegetables a day for an adult, with leafy ones among them; older books say 300 g (125 leafy, 100 root, 75 other).
+| Nutrient | Rich vegetable |
+| Vitamin A | Carrot, palak, amaranth, coriander leaf |
+| Vitamin C | Chilli, capsicum, drumstick leaf, cabbage |
+| Protein | Pea, cowpea, French bean |
+| Energy | Potato, sweet potato |
+| Iron | Amaranth, fenugreek |
+| Calcium | Drumstick leaf, curry leaf |
+Economy: 3 to 10 times the yield of cereals from the same land, two to four crops a year, work for the family, export of onion, chilli, turmeric, cumin.
+India is second in vegetables after China, and first in okra; first in production and export of spices.
+Compounds: capsaicin (chilli), curcumin (turmeric), gingerol (ginger), allyl propyl disulphide (onion), allicin (garlic), lycopene (tomato), cucurbitacin (bitter cucumber), solanine (green potato), sinigrin (cabbage).
+> Haldwani mandi sends off-season pea, capsicum and tomato from the hills to Delhi when the plains have none.
+! Off-season hill vegetables earn because of time, not of yield.
+### Classification
+| By | Groups |
+| Family | Solanaceae, Cucurbitaceae, Brassicaceae, Fabaceae, Amaryllidaceae (onion), Apiaceae (carrot, coriander, fennel), Malvaceae, Amaranthaceae, Zingiberaceae |
+| Season | Cool: pea, cole, root, onion. Warm: okra, cucurbits, brinjal, cowpea |
+| Part eaten | Root, stem, leaf, flower, fruit, seed |
+| Growing method | Same culture together: cole, bulb, root crops |
+| Life | Annual, biennial (carrot, onion for seed), perennial (drumstick, asparagus) |
+| Transplanting | Easy: tomato, cabbage, onion. Difficult: cucurbits, okra, beans, root crops |
+| Salt | Tolerant: beet, palak, asparagus. Sensitive: beans, radish, pea |
+Classification by growing method is the most useful for a farmer; by botany for a breeder.
+Spices: rhizome (turmeric, ginger), seed (coriander, fennel, cumin), bark (cinnamon), flower bud (clove), fruit (pepper, cardamom).
+! Easy to transplant: roots form cork late and new roots quickly.
+Q: Why can cucumber not be transplanted with bare roots?
+A: Its roots get corky early and do not grow again when cut. Raise it in plugs.
+### Kitchen garden
+Fresh vegetables for a family all year on land near the house.
+Size: about 250 m² for 5 people; 25 × 10 m. Place: sunny, near water, behind the house.
+- Perennials (drumstick, curry leaf, papaya, banana, lemon) on the north side, so that they shade nothing.
+- Climbers (gourds) on the fence.
+- Roads and bunds: root crops on the bunds.
+- Compost pit in a corner in shade.
+- 6 to 8 plots, each with a crop round; sow little every 2 weeks.
+| Plot | July–October | November–February | March–June |
+| 1 | Okra | Cabbage | Cowpea |
+| 2 | Brinjal | Pea | Cucumber |
+| 3 | Chilli | Onion | Amaranth |
+| 4 | Cowpea | Potato | Bottle gourd |
+| 5 | Early cauliflower | Palak, methi | Okra |
+| 6 | Amaranth | Carrot, radish | Bitter gourd |
+Yield about 2 kg/m² a crop: 200 m² × 2 kg × 2.5 crops = 1,000 kg a year, near 2.7 kg a day.
+! No crop of one family twice in the same plot.
+Q: Why are tall perennials placed at the north?
+A: In India the sun stands to the south, so their shadow falls outside the garden.
+### Nursery and transplanting
+Good for small, costly seed: tomato, brinjal, chilli, cole crops, onion.
+Bed 3 × 1 m, 15 cm high, sandy loam with 10 kg FYM; formalin or solarisation; Trichoderma.
+1. Treat seed: thiram or captan 2 to 3 g/kg.
+2. Sow in lines 5 cm apart, 0.5 to 1 cm deep.
+3. Cover with fine compost and straw; remove straw when seeds emerge.
+4. Water with a can; fine net against whitefly.
+5. Harden for 5 to 7 days: less water.
+6. Plant out in the evening at 4 to 6 leaves, 25 to 35 days (onion 45 to 60), and water.
+Beds for 1 ha: tomato 75 to 100 m² (10 to 12 beds with seed 400 to 500 g).
+Damping off (Pythium, Rhizoctonia): thin sowing, drained bed, copper oxychloride or captan drench.
+Plug trays of 98 cells with cocopeat, vermiculite, perlite 3 : 1 : 1.
+Sum: 1 ha tomato at 60 × 45 cm = 10,000 ÷ 0.27 = 37,037 plants. 300 seeds/g, 70% useful plants: 37,037 ÷ 210 = 176 g; books give more for safety.
+! Harden before planting: slow growth stores sugar for the shock.
+## Solanaceous crops
+### Tomato
+Solanum lycopersicum, 2n = 24, home Peru, first grown in Mexico. Day 20 to 24°C, night 15 to 20°C; no fruit set above 35°C day and 25°C night.
+| Growth | Meaning | Varieties |
+| Determinate | Stops with a flower cluster | Pusa Early Dwarf, Pusa Rohini, Punjab Chhuhara |
+| Indeterminate | Grows on, needs stakes | Pusa Ruby, Pant T-3, Arka Vikas |
+Hybrids: Pusa Hybrid 4, Arka Rakshak (resists three diseases).
+Seed 400 to 500 g/ha, hybrid 125 to 200 g. Spacing 60 × 45 cm, tall 75 to 90 × 45 to 60.
+Season in the plains: June to July, October to November; hills March to May.
+FYM 20 to 25 t; N 75 to 100, P2O5 50 to 75, K2O 50 to 60 kg/ha; hybrids N 150 to 180, P2O5 100, K2O 80 to 100.
+Pick: mature green for far markets, breaker, pink for local, red ripe for paste. Yield 25 to 30 t/ha, hybrids 50 to 80.
+| Disorder | Cause | Cure |
+| Blossom end rot | Low calcium, dry spells | Calcium chloride 0.5%, even water |
+| Cracking | Boron, water after dryness | Borax 20 kg/ha |
+| Puffiness | Bad pollination, heat | Right season |
+| Cat face | Cold at flowering | Avoid cold |
+| Sunscald | Fruit in open sun | Keep leaves |
+! Blossom end rot: calcium. Cracking: water and boron.
+Q: Why is tomato for export picked green?
+A: It is climacteric: it ripens on the way, and hard fruit does not bruise.
+### Brinjal, chilli and capsicum
+| Point | Brinjal | Chilli | Capsicum |
+| Name | Solanum melongena | Capsicum annuum | C. annuum var. grossum |
+| 2n, home | 24, India | 24, Mexico | 24, Mexico |
+| Temperature | 21 to 29°C | 20 to 25°C | 16 to 21°C for set |
+| Varieties | Pusa Purple Long, Pant Samrat, Pant Rituraj | Pusa Jwala, Pant C-1, G-3, Byadgi | California Wonder, Arka Mohini, Bharat |
+| Seed, per ha | 400 to 700 g | 1 to 1.25 kg | 1 to 1.25 kg, hybrid 200 to 700 g |
+| Spacing, cm | 60 × 45 to 75 × 60 | 45 × 45 to 60 × 45 | 60 × 45 |
+| N : P : K | 100 : 60 : 60 | 75 to 100 : 60 : 50 | 100 to 120 : 75 : 60 |
+| Yield, t/ha | 30 to 50 | 8 to 15 green, 1.5 to 2.5 dry | 15 to 25, polyhouse 80 to 100 |
+Brinjal: little leaf (phytoplasma by jassid), shoot and fruit borer. Flowers: long and medium style give fruit, short ones do not.
+Chilli: colour is capsanthin, heat capsaicin in the placenta. Thrips and mites curl leaves. Fruit drop: NAA 10 to 20 ppm.
+! Heat of chilli sits in the placenta, not in the seed.
+> Pant C-1 with upright fruits and Pant Samrat brinjal were bred at Pantnagar.
+Q: Why does bell pepper fail in the plains in summer?
+A: Pollen dies above 32°C and flowers fall.
+## Cucurbits
+### Cucumber, melons, gourds, pumpkin
+Warm season vines, male and female flowers on one plant (monoecious), bee-pollinated. 25 to 30°C, no frost. Sandy loam, riverbeds in winter.
+| Crop | Botanical | Seed, kg/ha | Spacing, m | Varieties | Yield, t/ha |
+| Cucumber | Cucumis sativus | 2.5 to 3.5 | 1.5 × 0.6 to 0.9 | Pusa Uday, Pant Khira 1 | 15 to 30 |
+| Muskmelon | Cucumis melo | 1.5 to 2 | 1.5 to 2 × 0.6 to 0.9 | Pusa Madhuras, Hara Madhu | 15 to 20 |
+| Watermelon | Citrullus lanatus | 3 to 4 | 2.5 to 3.5 × 0.9 to 1.2 | Sugar Baby, Arka Manik | 30 to 50 |
+| Bottle gourd | Lagenaria siceraria | 4 to 5 | 2 to 3 × 1 to 1.5 | Pusa Naveen, Pant Lauki 3 | 30 to 40 |
+| Bitter gourd | Momordica charantia | 4 to 6 | 1.5 to 2.5 × 0.6 to 1.2 | Pusa Do Mausami, Pant Karela 1 | 15 to 20 |
+| Ridge gourd | Luffa acutangula | 3 to 4 | 2.5 to 3 × 0.6 to 1.2 | Pusa Nasdar | 15 to 20 |
+| Sponge gourd | Luffa cylindrica | 2.5 to 4 | 2.5 to 3 × 0.6 to 1.2 | Pusa Chikni | 15 to 20 |
+| Pumpkin | Cucurbita moschata | 5 to 7 | 2.5 to 3 × 0.75 to 1 | Arka Chandan, Pusa Vishwas | 25 to 40 |
+Sow February to March and June to July; hills April. 2 or 3 seeds a hill. N 60 to 100, P2O5 40 to 60, K2O 40 to 60.
+! All are cucurbits, but pumpkin has the largest pollen need: put 2 to 3 bee boxes per ha.
+### Sex flowers, picking and troubles of cucurbits
+Male flowers come first and more; long days, heat and much nitrogen give males; short days, cool and low nitrogen give females.
+Spray at 2 and 4 leaves: ethephon 150 to 250 ppm for more females. GA3 gives more males (used to keep gynoecious lines).
+| Ripeness | Sign |
+| Muskmelon | Slip: fruit leaves the vine, netting, smell |
+| Watermelon | Dull thump, yellow spot on the ground, dry tendril |
+| Cucumber, gourds | Tender, seeds soft |
+| Pumpkin | Skin hard, stalk dry |
+Bitterness: cucurbitacin from drought, heat. Hollow heart and blossom end rot in watermelon: water, calcium.
+Pests: red pumpkin beetle at seedling, fruit fly (cue-lure trap), powdery and downy mildew, mosaic. Sulphur burns many cucurbits.
+Case: a ratio of 15 males to 1 female becomes 7 to 1 with ethephon: females from 6% to 12.5% of flowers.
+! Ethephon more females, GA3 more males.
+Q: Why not spray insecticide in the morning?
+A: Flowers open and bees work then. Spray in the evening.
+## Cole crops
+### Cabbage and cauliflower
+Brassica oleracea, 2n = 18, home the Mediterranean coast. The wild form is "cole wort".
+| Point | Cabbage (capitata) | Cauliflower (botrytis) |
+| Eaten part | Head of leaves (bud) | Curd (pre-flower tissue) |
+| Best | 15 to 20°C | Depends on group |
+| Varieties | Golden Acre, Pusa Mukta, Pusa Drum Head, Pride of India | See below |
+| Seed, g/ha | Early 500 to 800, late 300 to 500 | Early 600 to 750, late 300 to 400 |
+| Spacing, cm | Early 45 × 30 to 45, late 60 × 45 | Early 45 × 30 to 45, late 60 × 45 |
+| N : P : K | 120 to 180 : 75 : 60 to 75 | The same |
+| Yield, t/ha | Early 25 to 30, late 40 to 50 | Early 10 to 15, late 15 to 30 |
+---
+| Cauliflower group | Curd at | Sow | Varieties |
+| Early | 20 to 27°C | May, June | Early Kunwari, Pusa Katki, Pant Gobhi 3 |
+| Mid | 12 to 20°C | July, August | Pusa Sharad, Pant Shubhra |
+| Late (snowball) | 10 to 16°C | September, October | Pusa Snowball K-1, K-25 |
+Blanching: leaves tied over the curd 3 or 4 days, keeps it white. Snowball types need it less (self-blanching K-1).
+! Wrong group at the wrong time gives buttons or no curd.
+> Hills at 1,500 m and more give seed of snowball types, because plants need cold to flower.
+Q: Why do early varieties sown late give buttons?
+A: They meet the cold that starts the curd while they are still small.
+### Disorders of cole crops
+| Disorder | Sign | Cause | Cure |
+| Whiptail | Leaf blade narrow | Molybdenum, acid soil | Lime; ammonium or sodium molybdate 1 to 2 kg/ha |
+| Browning, hollow stem | Brown water-soaked curd | Boron | Borax 15 to 20 kg/ha or 0.25 to 0.5% spray |
+| Hollow stem without brown | Empty stem | Too much N, wide spacing | Closer, less N |
+| Buttoning | Tiny curd | Old seedlings, low N, wrong variety | 4 to 5 week seedlings |
+| Riceyness | Velvet curd | Heat or cold swing, late picking | Right group |
+| Leafiness, bracting | Leaves in curd | Heat | Right group |
+| Blindness | No growing point | Cold, insect | Sound seedlings |
+| Cabbage splitting | Head cracks | Water after dry spell, late picking | Even water |
+| Tip burn | Brown leaf edges inside | Calcium | Even water |
+! Whiptail: Mo. Browning: B. Buttoning: N and age.
+Q: Why does lime alone often cure whiptail?
+A: In acid soil molybdenum is bound. A higher pH sets it free.
+### Sprouting broccoli and knol-khol
+| Point | Broccoli (italica) | Knol-khol (gongylodes) |
+| Eaten part | Green flower buds with stalk | Swollen stem above ground |
+| Best | 12 to 20°C | 15 to 25°C |
+| Varieties | Pusa KTS-1, Palam Samridhi, Green Head | White Vienna, Purple Vienna, Palam Tender Knob |
+| Seed, g/ha | 400 to 500 | 800 to 1,250 |
+| Spacing, cm | 45 to 60 × 45 | 30 × 20 to 25 |
+| Sow in the plains | September, October | August to October |
+| Pick | Buds closed, head 10 to 15 cm; side shoots later | Knob 5 to 7 cm, before it turns woody |
+| Yield, t/ha | 10 to 20 | 15 to 25 |
+Broccoli: sulforaphane, more vitamin A and C than cauliflower. Yellow buds: too late. N 100 to 150 for broccoli, 75 to 100 for knol-khol.
+! Cauliflower: curd without buds. Broccoli: real flower buds.
+> Pusa KTS-1 comes from the IARI station at Katrain in Kullu.
+## Peas and beans
+### Pea, cowpea and French bean
+| Point | Garden pea | Cowpea | French bean |
+| Name | Pisum sativum | Vigna unguiculata | Phaseolus vulgaris |
+| 2n | 14 | 22 | 22 |
+| Home | Central Asia, Mediterranean | Africa, India | Mexico, Central America |
+| Best | 10 to 18°C | 25 to 35°C | 15 to 25°C |
+| Varieties | Arkel, Pant Sabji Matar 3, Bonneville, Azad P-1 | Pusa Komal, Pant Lobia 1, Kashi Kanchan | Contender, Pant Anupama, Kentucky Wonder (pole) |
+| Seed, kg/ha | Early 100 to 130, main 75 to 100 | 12 to 20 | Bush 70 to 90, pole 25 to 40 |
+| Spacing, cm | Early 30 × 5 to 10, main 45 × 10 | 45 to 60 × 10 to 15 | Bush 45 × 10 to 15, pole 90 × 10 to 15 |
+| Plains | October to mid-November | March; June and July | January, February; July to September |
+| N : P : K | 20 to 50 : 50 to 60 : 40 to 60 | 20 to 25 : 50 to 60 : 50 | 40 to 100 : 60 : 50 |
+| Yield, t/ha | Early 4 to 6, main 8 to 10 | 6 to 10 | Bush 8 to 10, pole 12 to 15 |
+Wrinkled pea is sweet: sugar turns slowly to starch. Tenderometer shows ripeness; shelling 35 to 50%.
+French bean makes few nodules: give it more N. Transverse cotyledon cracking: dry seed in wet soil.
+! Frost at flowering kills pea pods; the plant itself stands it.
+> Hill pea from Bhimtal and Mukteshwar reaches the plains in May, when no other fresh pea is there.
+Q: Why does pea sown in September fail in the plains?
+A: Heat gives short plants, wilt and stem fly.
+## Bulb and root crops
+### Onion
+Allium cepa, 2n = 16, home Central Asia. Bulb = swollen leaf bases on a disc stem. Long-day kinds for hills (13 to 14 h or more), short-day kinds for plains (10 to 12 h). First cool for leaves (13 to 23°C), then 20 to 25°C and long day for bulbs.
+| Crop | Sow | Plant | Harvest |
+| Kharif | May, June | July, August | November, December |
+| Late kharif | August | September, October | January to March |
+| Rabi (60%) | October, November | December, January | April, May |
+Varieties: Pusa Red, Pusa Madhvi, Agrifound Light Red, Bhima Shakti (rabi); N-53, Agrifound Dark Red, Bhima Super (kharif); Pusa White Round.
+Seed 8 to 10 kg/ha; seedlings 6 to 8 weeks; 15 × 10 cm. N 100 to 150, P2O5 50 to 60, K2O 50 to 60, S 30 to 45.
+Stop water 10 to 15 days before harvest. Harvest at 50% neck fall. Cure in field 3 to 5 days, cut the neck 2.5 cm, shade 7 to 10 days. Do not store kharif onion long. Yield 25 to 35 t/ha.
+Bolting: cold below 10 to 12°C on large seedlings. Thick neck: late N. Sprouting: maleic hydrazide was used, now banned in India; use good curing and right variety.
+! Day length decides if a bulb forms. A long-day onion in Pantnagar gives only leaves.
+Q: Why does curing give longer storage?
+A: The neck closes and outer scales dry, so water stays in and rot stays out.
+### Garlic
+Allium sativum, 2n = 16, no true seed: planted by cloves. Bulb of 10 to 40 cloves.
+Cool and moist first, dry at the end; long day (about 12 h or more) for bulbs. pH 6 to 7.
+Cloves 500 to 700 kg/ha of 8 to 10 mm or more; 15 × 7.5 to 10 cm, 3 to 5 cm deep, tip up. Plains September to November, hills March and April.
+Varieties: Yamuna Safed (G-1), Yamuna Safed 3 (G-282), Agrifound White (G-41), Pant Lohit; Agrifound Parvati (G-313) for hills, large cloves.
+N 100, P2O5 50, K2O 50, S 30 to 50. N not after 60 days.
+Harvest: tops yellow and bend, 130 to 180 days. Cure and hang in bunches. Yield 10 to 15 t/ha.
+Rubberisation (secondary sprouting): much N, wide space, much water.
+Sum: 15 × 10 cm = 66.7 plants/m²; clove 1 g: 667 kg/ha at full stand.
+! Agrifound Parvati only in long-day hills.
+### Carrot, radish and beetroot
+| Point | Carrot | Radish | Beet |
+| Name | Daucus carota | Raphanus sativus | Beta vulgaris |
+| 2n | 18 | 18 | 18 |
+| Eaten root | Conical taproot, phloem best | Hypocotyl and root | Hypocotyl and root, rings |
+| Best | 18 to 22°C root, colour 15 to 21 | 10 to 20°C | 18 to 21°C |
+| Tropical kinds | Pusa Kesar, Pusa Meghali, Pusa Rudhira, Pant Gajar | Pusa Chetki (summer), Japanese White, Pusa Desi | No split |
+| Temperate kinds | Nantes, Chantenay, Pusa Yamdagni | White Icicle, Scarlet Globe, Pusa Himani | Detroit Dark Red, Crimson Globe |
+| Seed, kg/ha | 5 to 10 | 8 to 12 | 8 to 10 |
+| Spacing, cm | 30 × 8 to 10 | 30 to 45 × 6 to 10 | 30 to 45 × 8 to 10 |
+| Sow | August to November | August to January; Chetki in summer | September to November |
+| Yield, t/ha | 20 to 30, temperate 10 to 15 | 20 to 30, small kinds 7 to 10 | 25 to 30 or more |
+N 50 to 120, P2O5 50 to 80, K2O 50 to 80; no fresh FYM: it makes roots fork.
+| Disorder | Cause |
+| Forking | Stones, hard soil, fresh manure |
+| Splitting | Dry then wet; wide space |
+| Cavity spot (carrot) | Calcium |
+| Pithiness (radish) | Late harvest, heat |
+| Akashin, brown heart (radish, beet) | Boron |
+| Zoning (beet) | Heat |
+Beet "seed" is a fruit ball (glomerule) with 2 to 6 seeds: thin the plants.
+! Asiatic kinds seed in the plains; temperate kinds need cold below 10°C, so their seed is made in the hills.
+Q: Why does a root crop never get transplanted?
+A: The taproot is the harvest. If it breaks, it forks.
+## Potato and okra
+### Potato
+Solanum tuberosum, 2n = 48, home Andes (Peru, Bolivia). The tuber is a stem at the end of a stolon; eyes are buds.
+Tubers form best at 17 to 20°C night; stop near 29 to 30°C. pH 5.2 to 6.5.
+Varieties: early Kufri Chandramukhi, Kufri Pukhraj, Kufri Khyati; main Kufri Jyoti, Kufri Bahar, Kufri Mohan; chips Kufri Chipsona 1, 3, Kufri Frysona; heat-standing Kufri Surya.
+Plant mid-October in the plains, hills March and April. Seed 25 to 35 q/ha of 40 to 50 g tubers, 60 × 20 cm. Break rest: 1% thiourea + 1 to 2 ppm GA3.
+N 120 to 180, P2O5 80, K2O 100. Earth up at 25 to 30 days. Water at stolon and tuber growth, 7 to 10 days.
+Dehaulming: cut the tops 10 to 15 days before harvest, skin sets, aphids carry no virus to seed tubers. Seed plot technique (Pushkarnath): clean seed, plant early, cut tops by early January before aphids increase.
+Yield 25 to 35 t/ha. Store at 2 to 4°C (table 10 to 12°C with sprout control, so that sugar does not rise).
+| Disorder | Cause |
+| Greening | Light: solanine, bitter and harmful |
+| Black heart | No air in store, heat |
+| Hollow heart | Too quick growth |
+| Sweetening | Cold store |
+Late blight (Phytophthora infestans): cool, wet nights; mancozeb before, systemic after.
+! Seed must be free of virus: aphids and dates decide.
+Q: Why are chips from cold-stored potato brown?
+A: Starch turned into sugar, which browns with amino acids in hot oil.
+### Okra
+Abelmoschus esculentus, 2n about 130, Malvaceae, home Africa or India. 25 to 35°C; no germination below 16 to 17°C.
+Varieties: Parbhani Kranti, Arka Anamika, Pusa Sawani (now weak to virus), Pusa A-4, Pant Bhindi 1, Kashi Kranti.
+| Season | Sow | Seed, kg/ha | Spacing, cm |
+| Summer | February, March | 15 to 22 | 30 to 45 × 15 to 20 |
+| Rainy | June, July | 8 to 12 | 60 × 30 |
+Soak seed 24 h. N 100, P2O5 50 to 60, K2O 50. Pick each second day, 6 to 8 cm, 5 to 7 days after flower. Yield 7 to 10 t/ha summer, 10 to 15 rainy.
+Yellow vein mosaic by whitefly: resistant kinds, remove sick plants. Fruit borer.
+! Summer plants are small, so sow thicker and closer.
+> Pick in the morning with gloves; hairs itch.
+Q: Why does skipping one picking lower the whole yield?
+A: Old pods draw food and signal the plant to stop flowering.
+## Leafy and perennial vegetables
+### Amaranth, palak and fenugreek
+| Point | Amaranth | Palak (beet leaf) | Fenugreek (methi) |
+| Name | Amaranthus tricolor, blitum | Beta vulgaris var. bengalensis | Trigonella foenum-graecum |
+| Family | Amaranthaceae | Amaranthaceae | Fabaceae |
+| Season | Warm | Cool | Cool |
+| Varieties | Pusa Kirti, Pusa Kiran, Pusa Lal Chaulai, CO 1 | All Green, Pusa Jyoti, Pant Composite 1 | Pusa Early Bunching, Kasuri, Pant Ragini |
+| Seed, kg/ha | 1.5 to 3 | 25 to 30 (10 to 15 in rows in winter) | 25 to 30, Kasuri 20 |
+| Spacing, cm | 20 to 30 × 5 to 10 | 20 × 5 | 20 to 30 × 5 to 10 |
+| Sow | February to July | September to November | September to November |
+| First cut, days | 25 to 30 | 30 to 40 | 25 to 30 |
+| Cuts | 3 to 6 | 4 to 8 | 2 to 5 |
+| Yield, t/ha | 20 to 40 | 10 to 25, more with many cuts | 7 to 10 leaf |
+Nitrogen makes leaves: 25 kg N after each cut. Palak and true spinach (Spinacia oleracea, vilayati palak) are different plants.
+Oxalate in amaranth and palak binds calcium; nitrate rises with much N and low sun: cook, and harvest in the afternoon.
+! Kasuri methi (T. corniculata) is a separate species, slow, with strong smell.
+Q: Why does palak bolt in March?
+A: Long days and warmth turn it to flower.
+### Drumstick and asparagus
+| Point | Drumstick (sahjan) | Asparagus (shatwar relative) |
+| Name | Moringa oleifera | Asparagus officinalis |
+| Family | Moringaceae | Asparagaceae |
+| Eaten | Pods, leaves, flowers | Young shoots (spears) |
+| Best | 25 to 35°C, no frost | 16 to 24°C, winter rest |
+| Varieties | PKM-1, PKM-2, Jaffna, Dhanraj | Perfection, Selection 841, Mary Washington |
+| Propagation | Seed (annual kinds), limb cuttings 1 to 1.5 m | Seed 2 to 3 kg/ha, one-year crowns |
+| Spacing | 2.5 × 2.5 m annual, 5 × 5 perennial | 150 to 180 × 30 to 45 cm, in trenches |
+| Harvest | 6 to 8 months; 200 plus pods a tree | From third year, 15 to 20 cm spears, 6 to 10 weeks |
+| Yield | 50 t/ha pods for PKM-1 | 2.5 to 4 t/ha |
+| Life | Annual kinds are cut back for 2 or 3 years | 10 to 15 years |
+PKM-1: from Periyakulam, Tamil Nadu. Pinch the top at 75 cm for side branches.
+Asparagus is dioecious: males give more but thinner spears. White spears come from earthing up. Stop cutting in time, so that ferns refill the roots.
+! Never cut asparagus in the first two years.
+> Drumstick at a hostel mess: leaves for dal carry iron, calcium and vitamin A at almost no cost.
+## Spices
+### Turmeric and ginger
+| Point | Turmeric | Ginger |
+| Name | Curcuma longa | Zingiber officinale |
+| 2n | 63, a sterile triploid | 22 |
+| Eaten | Rhizome | Rhizome |
+| Climate | 20 to 35°C, 1,500 mm | Warm, moist, part shade |
+| Varieties | IISR Pragati, Prathibha, Pant Peetabh, Lakadong, Rajendra Sonia | Suprabha, IISR Varada, Mahima, Rio de Janeiro, Nadia |
+| Plant | April to June | April, May (hills March, April) |
+| Seed rhizome, t/ha | 2.0 to 2.5 | 1.5 to 1.8, hills 2.0 to 2.5 |
+| Spacing, cm | 30 to 45 × 20 to 25 | 20 to 25 × 20 to 25 |
+| N : P : K | 60 to 150 : 50 : 100 to 120 | 75 to 100 : 50 : 50 |
+| Days | 7 to 9 months, Pragati 6 | 8 to 9; green ginger 5 to 6 |
+| Fresh yield, t/ha | 20 to 38 | 15 to 25 |
+| Quality | Curcumin 3 to 7% | Gingerol, oil 1 to 2.5%, fibre |
+Mulch with green leaves 10 to 12 t/ha at planting and 5 t at 45 and 90 days. Seed piece 20 to 30 g with a bud. Treat with mancozeb 0.3% for 30 minutes.
+Turmeric curing: boil 45 to 60 minutes till froth and smell come and a stick goes in, dry in sun 10 to 15 days, polish. Dry recovery 15 to 25%.
+Ginger: peel, dry (sonth) 16 to 25%. Soft rot (Pythium): drained beds, clean seed, rotation.
+Case: 30 t/ha fresh turmeric at 20% = 6 t dry. Curcumin 5%: 300 kg.
+! Mulch at once after planting: it saves water, stops weeds and feeds.
+Q: Why no seed setting in turmeric?
+A: It is triploid, so gametes fail. It is planted by rhizome and all plants are clones.
+### Fennel and coriander
+| Point | Fennel (saunf) | Coriander (dhania) |
+| Name | Foeniculum vulgare | Coriandrum sativum |
+| Family, 2n | Apiaceae, 22 | Apiaceae, 22 |
+| Fruit | Schizocarp, green, sweet | Schizocarp, round |
+| Best | 15 to 25°C, dry at ripening | 20 to 25°C, no frost at flowering |
+| Varieties | RF-101, RF-205, GF-1, Pant Madhurika | Pant Haritima, ACr-1, ACr-2, CO 4, Rajendra Swathi |
+| Sow | October (direct), or nursery in June and July | October, November |
+| Seed, kg/ha | 8 to 12 direct; 2.5 to 4 nursery | 10 to 20 for seed, 20 to 30 rainfed |
+| Spacing, cm | 45 to 60 × 20 to 25 | 30 × 10 |
+| N : P : K | 90 : 40 : 0 to 20 | 60 : 30 to 40 : 20 |
+| Harvest | Umbels in turns, still green, dry in shade | 90 to 120 days, half the fruits yellow; leaf from 30 to 40 days |
+| Yield, t/ha | 1.5 to 2.5 | 1.0 to 2.0 seed |
+| Oil | Anethole | Linalool |
+Coriander: rub the fruit into two halves before sowing; each half is a seed. Stem gall (Protomyces) and powdery mildew are the main diseases.
+Rajasthan and Gujarat lead in seed spices; the research centre (NRCSS) is at Ajmer.
+! Split coriander, do not crush. Whole fruits come up in pairs and late.
+> Pant Haritima gives both leaf and seed and comes from Pantnagar.
+Q: Why is fennel for chewing picked early?
+A: Half-grown fruits are green, sweet and low in fibre (Lucknow saunf).
+## Practical
+### Know the seeds, and test them
+| Crop | Seed | Seeds in 1 g (about) |
+| Tomato | Flat, grey, hairy | 300 |
+| Brinjal | Flat, smooth, yellow-brown | 200 to 250 |
+| Chilli | Flat, pale, like a disc | 150 to 200 |
+| Cabbage, cauliflower | Round, brown to black | 300 |
+| Onion | Black, angular | 250 to 300 |
+| Carrot | Small, ribbed, bristles | 800 |
+| Radish | Round, red-brown | 100 |
+| Okra | Round, grey-green | 15 to 20 |
+| Pea | Round or wrinkled | 3 to 5 |
+| Amaranth | Tiny, black, shiny | 1,500 to 2,000 |
+| Coriander | Round, ribbed | 80 to 100 |
+Cabbage and cauliflower seeds look the same: only the label tells.
+Least germination by seed standard: onion, okra, tomato about 65 to 70%, carrot 60%, pea 75%.
+Seed life at home: onion 1 year; carrot, okra 2; tomato, cole 3 to 4; cucurbits 4 to 5.
+! Onion seed is good for one year only.
+### Direct sowing, fertiliser and irrigation
+| Method | Crop |
+| Broadcast | Amaranth, methi |
+| Line | Root crops, pea |
+| Dibble on ridges | Okra, cowpea |
+| Pits or channels | Cucurbits |
+| Ridge planting | Potato, ginger |
+Depth: 2 to 3 times the seed's thickness.
+| Way of feeding | When |
+| Broadcast, last ploughing | FYM, P, K |
+| Band, 5 cm beside and below seed | P |
+| Top dressing | N, 30 and 45 days |
+| Foliar | Urea 1 to 2%, boron 0.1 to 0.2% |
+| Fertigation | Drip, soluble kinds |
+Case for tomato 100 : 60 : 60 on 500 m² with urea, single super, MOP: N 5 kg = 10.9 kg urea; P2O5 3 kg = 18.75 kg super; K2O 3 kg = 5 kg MOP.
+! Phosphorus near the root, nitrogen in parts.
+### Harvest, preparation for market, economics
+Pick early in the morning, use a knife, keep in shade, do not wash onion or garlic.
+1. Pre-cool in shade or cold air.
+2. Trim and sort.
+3. Wash root crops.
+4. Grade by size.
+5. Pack in crates, not sacks.
+6. Move at night or in the cold.
+| Store | At |
+| Leafy, pea, cole, carrot | 0°C, 95% moist air |
+| Beans, okra, cucumber | 7 to 10°C |
+| Tomato green | 12 to 13°C |
+| Onion, garlic | 0°C, 65 to 70%, or airy shed at 25 to 30 |
+| Potato seed | 2 to 4°C |
+Below their limit warm crops get chilling injury: pits, no ripening.
+Economics for 1 ha tomato, an example to learn from: cost ₹1,50,000, yield 40 t, 10% lost, price ₹8 per kg. Income 36,000 × 8 = ₹2,88,000. Net ₹1,38,000. Benefit : cost = 1.92. Break-even price = 1,50,000 ÷ 36,000 = ₹4.17.
+! The crate pays for itself: sacks bruise a fifth of tomatoes.
+%% CARDS
+Which vegetables cannot be moved with bare roots? | Cucurbits, okra, beans, root crops. | Roots do not grow again. | Naming cabbage.
+Blossom end rot of tomato: which element? | Calcium. | Often there is enough in soil, but water is uneven. | Boron, which gives cracks.
+What raises female flowers in cucumber? | Ethephon at 2 and 4 leaves. | Ethylene favours females. | GA3, which gives males.
+Whiptail and browning of cauliflower? | Molybdenum; boron. | Acid soil binds Mo. | Swapping the two.
+Cause of buttoning? | Old seedlings, low nitrogen, wrong variety. | The plant is small when the curd starts. | Calling it a disease.
+Why do long-day onions fail in the plains? | Days are too short for a bulb. | Bulbing waits for a day length. | Blaming fertiliser.
+When is onion ready? | Half of the necks have fallen. | Leaves stop feeding the bulb. | Waiting till all are dry.
+Tuber of potato: root or stem? | Stem. | It has eyes, which are buds. | Root, as in sweet potato.
+Why cut potato tops before harvest? | Skin sets, virus stays out. | Aphids come in January. | Saying to save water.
+Okra seed rate summer against rainy? | About double in summer. | Plants stay small. | The same.
+Why is turmeric planted by rhizome? | It is a sterile triploid. | No seed for the farmer. | Saying seeds are too small.
+What must be done to coriander before sowing? | Split the fruit in two. | It holds two seeds. | Sowing it whole.
+%% QUIZ
+=1
+India ranks in vegetable production | second | first | fifth | tenth | After China.
+Most useful grouping for a grower is by | growing method | flower | origin | alphabet | One group needs the same care.
+Damping off is favoured by | wet, thick nursery | dry soil | wide sowing | sun | Pythium loves standing water.
+=2
+Pusa Ruby is a | tomato | brinjal | chilli | okra | Indeterminate kind.
+Heat of chilli is due to | capsaicin | capsanthin | solanine | lycopene | Capsanthin gives colour.
+Little leaf of brinjal is spread by | jassids | aphids | mites | nematodes | A phytoplasma.
+Plants in 1 ha at 75 × 60 cm are about | 22,222 | 13,333 | 45,000 | 37,037 | 10,000 ÷ 0.45.
+=3
+Citrullus lanatus is | watermelon | muskmelon | pumpkin | cucumber | From Africa.
+Full slip shows ripeness in | muskmelon | watermelon | cucumber | bitter gourd | The fruit leaves the stalk.
+=4
+The eaten part of knol-khol is | swollen stem | root | flower buds | leaf head | It is above ground.
+Pusa Snowball K-1 is sown in | September, October | May | February | July | A late, cold-loving group.
+Cabbage chromosome number 2n is | 18 | 24 | 14 | 48 | All Brassica oleracea.
+=5
+Early pea variety is | Arkel | Bonneville | Contender | Pusa Komal | Wrinkled, dwarf.
+Bean that needs most nitrogen is | French bean | pea | cowpea | cluster bean | Weak nodules.
+=6
+Agrifound Dark Red onion suits | kharif | rabi | hills in summer | no season | N-53 is another.
+Garlic is planted by | cloves | true seed | stem cuttings | bulbils only | It sets no useful seed.
+Forked carrots come from | fresh manure or stones | boron | short days | virus | The tip meets a block.
+=7
+Greening of potato is due to | light | cold | boron | nematodes | Solanine forms with chlorophyll.
+Yellow vein mosaic of okra is carried by | whitefly | aphid | thrips | beetle | Use resistant kinds.
+Best sowing of seed potato in the plains is | October | June | March | January | Harvest before aphids increase.
+=8
+PKM-1 is a variety of | drumstick | asparagus | palak | fennel | From Periyakulam.
+Asparagus is first cut in the | third year | first month | first year | tenth year | Roots need time.
+Leafy crop that is a legume is | methi | palak | amaranth | lettuce | Family Fabaceae.
+=9
+Fresh ginger 20 t/ha with 20% dry recovery gives | 4 t | 2 t | 16 t | 0.4 t | 20 × 0.2.
+Main oil of coriander is | linalool | anethole | curcumin | eugenol | Anethole is in fennel.
+Research centre for seed spices is at | Ajmer | Kozhikode | Shimla | Lucknow | Kozhikode has the institute for all spices.
+=10
+Crop damaged by storing at 2°C is | okra | carrot | cabbage | pea | It gets chilling injury.
+Seed that lives only about one year is | onion | cucumber | tomato | cabbage | Buy fresh every year.
+%% LINKS
+Read more | Vegetable growing, Banda university notes | https://buat.edu.in/wp-content/uploads/2023/05/e-content-HVS-212-1.pdf | Every crop, with doses
+Read more | Turmeric, good practices | https://indianspices.com/sites/default/files/cultivation_practices-TURMERIC-1.pdf | From the spice research institute
+Go further | ICAR e-books | https://ebook.icar.org.in/index.php/bookprocess/ugbscagri_list | Undergraduate textbooks, listed by subject
