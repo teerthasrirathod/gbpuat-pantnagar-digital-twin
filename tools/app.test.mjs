@@ -245,7 +245,7 @@ test("surveys: bad ones are refused in words, answers are counted, odd answers d
   assert.match(A.cleanSurvey({ ...d, qs: [{ t: "One?", k: "one", o: "only" }] }).error, /two answers/); assert.ok(A.cleanSurvey({ ...d, title: "" }).error); assert.ok(A.cleanSurvey({ ...d, qs: [] }).error);
   const rows = [{ name: "X", answers: ["4", ["A", "A", "B"], "good"] }, { name: "Y", answers: ["2", ["Z"], ""] }, { name: "Z", answers: { a: 1 } }];
   assert.equal(A.tally(v.questions[0], 0, rows).avg, "3.0"); assert.deepEqual(plain(A.tally(v.questions[1], 1, rows).bars), [{ o: "A", n: 1 }, { o: "B", n: 1 }]); assert.equal(A.tally(v.questions[2], 2, rows).texts.length, 1);
-  assert.equal(A.audienceText({}), "everybody"); assert.equal(A.audienceText({ roles: ["alumni"], college: "Technology" }), "alumni in Technology");
+  assert.equal(A.audienceText({}), "everybody"); assert.equal(A.audienceText({ roles: ["alumni"], college: "Technology" }), "alumni in Technology"); assert.equal(A.audienceText({ market: true }), "people who use Campus Market");
 });
 test("hostels: every one has a warden who can be called and a chief warden", () => {
   assert.equal(new Set(A.HOSTELS.map((h) => h.id)).size, 25);

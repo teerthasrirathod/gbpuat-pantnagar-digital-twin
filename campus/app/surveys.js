@@ -24,7 +24,7 @@
     const names = q.k === "stars" ? ["5", "4", "3", "2", "1"] : q.o || [], n = got.length, flat = got.flatMap((x) => (Array.isArray(x) ? [...new Set(x)] : [x])).map(String);
     return { n, bars: names.map((o) => ({ o, n: flat.filter((x) => x === o).length })), avg: q.k === "stars" && n ? (flat.reduce((s, x) => s + (Number(x) || 0), 0) / n).toFixed(1) : "" };
   };
-  A.audienceText = (a) => { const r = ((a && a.roles) || []).map((k) => ({ student: "students", alumni: "alumni", teacher: "teachers", retired: "retired teachers", staff: "staff", driver: "tuk-tuk drivers" })[k]).filter(Boolean); return (r.length ? r.join(", ") : "everybody") + (a && a.college ? " in " + a.college : ""); };
+  A.audienceText = (a) => { if (a && a.market) return "people who use Campus Market"; const r = ((a && a.roles) || []).map((k) => ({ student: "students", alumni: "alumni", teacher: "teachers", retired: "retired teachers", staff: "staff", driver: "tuk-tuk drivers" })[k]).filter(Boolean); return (r.length ? r.join(", ") : "everybody") + (a && a.college ? " in " + a.college : ""); };
 
   A.surveyScreens = ({ S, app, $, page, esc, ul, icon, toast, onForm }) => {
     const live = () => C.on && C.session && C.profile && C.profile.ready, here = () => location.hash, boss = () => live() && C.profile.admin;
