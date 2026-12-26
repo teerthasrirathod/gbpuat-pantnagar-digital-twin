@@ -22,7 +22,7 @@
     const twice = (b, sure, fn) => { const was = b.textContent; b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = sure; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = was; } }, 3500); return; } b.disabled = true; try { await fn(); } catch (e) { b.disabled = false; delete b.dataset.sure; b.textContent = was; toast(C.say(e)); } }; };
     const facts = (o) => [A.priceText(o), o.need_by ? "by " + A.day(o.need_by) : "", o.mine ? "" : esc(o.by)].filter(Boolean).join(", ");
     const row = (o, bid) => `<li><a class="hit" href="#wanted/${o.id}">${o.photo ? `<img class="want-pic" src="${esc(o.photo)}" alt="" loading="lazy">` : `<span class="found t-p">${icon("ask")}</span>`}<span><b>${esc(o.title)}</b><small>${facts(o)}</small></span><span class="tag${o.open && (bid || o.bids) ? " g" : ""}">${!o.open ? "Closed" : bid ? "You offered" : A.offersN(o.bids)}</span></a></li>`;
-    A.marketTabs = (on) => `<div class="tabs" role="tablist">${[["market", "For sale"], ["wanted", "Wanted"]].map(([k, t]) => `<button type="button" role="tab" data-go="${k}" aria-selected="${k === on}">${t}</button>`).join("")}</div>`;
+    A.marketTabs = (on) => `<div class="tabs" role="tablist">${[["market", "For sale"], ["wanted", "Wanted"], ["shops", "Shops"]].map(([k, t]) => `<button type="button" role="tab" data-go="${k}" aria-selected="${k === on}">${t}</button>`).join("")}</div>`;
     A.bindMarketTabs = () => { for (const b of app.querySelectorAll("[data-go]")) b.onclick = () => { location.hash = "#" + b.dataset.go; }; };
 
     S.wanted = async () => {

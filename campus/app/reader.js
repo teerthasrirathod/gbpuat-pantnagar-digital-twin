@@ -54,6 +54,19 @@
     state.say = say;
     return A.photoText((await state.worker.recognize(canvas, { rotateAuto: true })).data.text);
   }
+  // A student card: read here, on the phone, in up to three ways until number, name and university are found. Gives back what was found, never the picture.
+  A.readCard = async (file, num, name, say) => {
+    const img = await loadImage(file), w = img.width || img.naturalWidth, h = img.height || img.naturalHeight, state = {}; let text = "";
+    const plain = () => { const k = Math.min(3, 1800 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height); return c; };
+    try {
+      for (const [i, [make, mode]] of [[plain, "11"], [() => flatten(img, w, h), "6"], [() => flatten(img, w, h), "11"]].entries()) {
+        const c = make(); if (!state.worker) await ocr(state, Object.assign(document.createElement("canvas"), { width: 40, height: 40 }), () => {}).catch(() => {});
+        state.say = (p) => say((i + p) / 3); await state.worker.setParameters({ tessedit_pageseg_mode: mode });
+        text += "\n" + (await state.worker.recognize(c, { rotateAuto: true })).data.text; const r = A.cardFits(text, num, name); if (r.ok) return r;
+      }
+      return A.cardFits(text, num, name);
+    } finally { if (state.worker) await state.worker.terminate(); }
+  };
   const loadImage = async (f) => { try { return await createImageBitmap(f, { imageOrientation: "from-image" }); } catch { const i = new Image(); i.src = URL.createObjectURL(f); await i.decode(); return i; } };
 
   A.readFiles = async (files, say) => {

@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const box = { crypto: globalThis.crypto, URLSearchParams };
 box.window = box;
 vm.createContext(box);
-for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "chat.js", "safety.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
+for (const f of ["logic.js", "groups.js", "ask.js", "who.js", "heritage.js", "sky.js", "weather.js", "find.js", "market.js", "wanted.js", "people.js", "talk.js", "cases.js", "gym.js", "hub.js", "chat.js", "safety.js", "shops.js", "ids.js", "team.js", "watch.js", "outlines.js", "study.js", "guides.js", "studio.js", "learn.js", "quiz.js", "syllabus.js", "mindmap.js", "exams.js", "services.js", "surveys.js"]) vm.runInContext(fs.readFileSync(path.join(root, "campus/app", f), "utf8"), box);
 const A = box.CampusApp;
 const memory = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -459,4 +459,16 @@ test("safety: a pause before private things, and no photo button outside the mar
   assert.equal(r("call 98765 43210", true), "phone"); assert.equal(r("call 98765 43210"), ""); assert.equal(r("+91 98765 43210"), ""); assert.equal(r("bring a pin and 2 chairs"), ""); assert.equal(r("meet at 5:30 near block 4", true), ""); assert.equal(r("exam is on 2026"), "");
   const read = (f) => fs.readFileSync(new URL("../campus/app/" + f, import.meta.url), "utf8"); assert.equal(/type="file"/.test(read("talk.js")), false); assert.equal((read("chat.js").match(/type="file"/g) || []).length, 1); // the wallpaper, which never leaves the phone
   for (const [f, k] of [["cloudui.js", "sell"], ["quiz.js", "paper"], ["app.js", "paper"], ["people.js", "me"], ["ids.js", "card"]]) assert.ok(read(f).includes("A.WARN." + k), f);
+});
+test("shops: a menu as people write it, the list, what a shop is told", () => {
+  const m = plain(A.readMenu("Snacks:\nSamosa 10\nTea - Rs. 10/-\nMaggi 30/50\n\nCopies:\nClassmate 200 pages 45\nA4 paper 70 gsm\n• Chart paper\nPen....₹5\nSamosa 10"));
+  assert.deepEqual(m.map((x) => [x.g, x.n, x.p]), [["Snacks", "Samosa", 10], ["Snacks", "Tea", 10], ["Snacks", "Maggi, half", 30], ["Snacks", "Maggi, full", 50], ["Copies", "Classmate 200 pages", 45], ["Copies", "A4 paper 70 gsm", null], ["Copies", "Chart paper", null], ["Copies", "Pen", 5], ["Copies", "Samosa", 10]]);
+  assert.deepEqual(plain(A.readMenu(A.writeMenu(m))), m);
+  const r = A.listSum(m, { Tea: 2, "Chart paper": 1 }); assert.equal(r.sum, 20); assert.equal(r.n, 3); assert.equal(r.open, true);
+  const s = { name: "Test", place: "", kind: "food", note: "", menu: m }; assert.equal(A.findShops([s], "", "maggi half")[0].hits.length, 1); assert.equal(A.findShops([s], "print", "").length, 0); assert.match(A.waList(s, r, "Sam"), /2 x Tea/);
+  const w = A.shopWords(s, { calls: 4, chats: 1, callers: 3, seen: 9, listed: 0, buys: 0, spent: 0 }, [], "a", "b"); assert.doesNotMatch(w, /₹|bought/); assert.match(w, /4 calls/);
+});
+test("a student card: what the phone reads against what was typed", () => {
+  const t = "G.B. Pant University of Agriculture\n& Technology, Pantnagar\nName: AMIT KUMAR VERNA\nID No. 5O123";
+  assert.equal(A.cardFits(t, "50123", "Amit Verma").ok, true); assert.equal(A.cardFits(t, "50124", "Amit Verma").num, false); assert.equal(A.cardFits(t, "50123", "Rahul Joshi").name, false); assert.equal(A.cardFits(t, "50123", "Sunil Kumar").name, false); assert.equal(A.cardFits("Name Amit 50123", "50123", "Amit").uni, false);
 });

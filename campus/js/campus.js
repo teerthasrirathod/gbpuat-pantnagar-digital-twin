@@ -1543,8 +1543,39 @@
     }
     const pb = pickBuilding(e.clientX, e.clientY);
     const gh = groundHit(e.clientX, e.clientY);
+    const near = pb || gh ? shopsNear(pb ? pb.point : gh, pb ? pb.b : null) : [];
+    if (near.length) { showShops(near); return; }
     if (pb && (!gh || pb.dist <= camera.position.distanceTo(gh) + 1)) { showBuilding(pb.b); return; }
     if (gh) { const b = blockAt(gh.x, gh.z); if (b) showBlock(b, gh); else $("info").hidden = true; }
+  }
+  // Shops, written down by the campus app's team (campus/app/shops.js). Without internet, or opened from a file, the map is as before.
+  const SHOPS = [], SHOP_KIND = { food: "Food", stationery: "Stationery", grocery: "Grocery", print: "Print and photocopy", repair: "Repair", medical: "Medical", clothes: "Clothes", other: "Shop" };
+  const shopsNear = (p, b) => { const l = SHOPS.map((s) => ({ s, d: Math.hypot(s.x - p.x, s.z - p.z) })).filter((o) => o.d < 7 || (b && buildingAt(o.s.x, o.s.z) === b && o.d < 14)).sort((q, r) => q.d - r.d); return l.slice(0, 8).map((o) => o.s); };
+  function showShops(list) {
+    if (list.length === 1) { showShop(list[0]); return; }
+    infoBody.innerHTML = `<h2>Shops here</h2><div class="actions">${list.map((s, i) => `<button data-shop="${i}">${esc(s.name)}</button>`).join("")}</div>`;
+    infoBody.querySelectorAll("[data-shop]").forEach((x) => x.addEventListener("click", () => showShop(list[+x.dataset.shop])));
+    info.hidden = false; selection(null); dirty = true;
+  }
+  function showShop(s) {
+    const parts = [...new Set(s.menu.map((x) => x.g))];
+    infoBody.innerHTML = `<h2>${esc(s.name)}</h2><div class="sub">${esc([SHOP_KIND[s.kind] || "Shop", s.place, s.hours].filter(Boolean).join(", "))}</div>
+      <div class="actions"><a class="shop-go" href="app/#shop/${+s.id}">Make a list and call</a><button data-act="walk">Walk here</button></div>
+      ${s.note ? `<p>${esc(s.note)}</p>` : ""}${parts.map((g) => `${g ? `<h3 class="shop-part">${esc(g)}</h3>` : ""}<table class="kv">${s.menu.filter((x) => x.g === g).map((x) => `<tr><td>${esc(x.n)}</td><td>${x.p == null ? "ask" : "₹" + Number(x.p).toLocaleString("en-IN")}</td></tr>`).join("")}</table>`).join("") || "<p>Its menu is not written down yet.</p>"}`;
+    info.hidden = false; info.scrollTop = 0; selection(buildingAt(s.x, s.z) || null); wireInfo(s.x, s.z); dirty = true;
+  }
+  async function loadShops() {
+    if (!/^http/.test(location.protocol)) return;
+    try {
+      const c = await (await fetch("tuktuk/config.json")).json(); if (!c.supabaseUrl || !c.supabaseAnonKey) return;
+      const r = await fetch(c.supabaseUrl + "/rest/v1/rpc/shops_list", { method: "POST", headers: { apikey: c.supabaseAnonKey, Authorization: "Bearer " + c.supabaseAnonKey, "Content-Type": "application/json" }, body: "{}" }); if (!r.ok) return;
+      for (const s of await r.json()) {
+        if (s.lat == null || s.lng == null) continue; const x = (s.lng - LON0) * M_LON, z = (LAT0 - s.lat) * M_LAT, o = { ...s, x, z, menu: Array.isArray(s.menu) ? s.menu : [] }; SHOPS.push(o);
+        const b = buildingAt(x, z); addLabel(s.name, "shop", x, z, b ? b.top + 2 : null, 1500, 0); const el = labels[labels.length - 1].el; el.setAttribute("role", "button"); el.addEventListener("click", () => showShop(o));
+      }
+      dirty = true; const m = /shop=(\d+)/.exec(location.hash), o = m && SHOPS.find((s) => s.id === +m[1]);
+      if (o) { flyTo({ tx: o.x, tz: o.z, dist: 160 }); showShop(o); }
+    } catch { /* the map works without shops */ }
   }
   function hoverReadout(e) {
     const hit = groundHit(e.clientX, e.clientY);
@@ -2082,6 +2113,7 @@
   $("loading").classList.add("done");
   if (!/street=|plan=/.test(location.hash)) setTimeout(() => { if (mode === "aerial" && !hinted.air) { hinted.air = true; toast("Tip: fly around with W A S D or the arrow keys · Q and E turn · Shift for speed"); } }, 1800);
   const m = location.hash.match(/street=(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?/);
+  loadShops();
   if (m) enterStreet(+m[1], +m[2], m[3] !== undefined ? +m[3] : undefined);
   // #view=x,z,distance,heading,tilt opens the aerial view there (shareable links).
   const mv = location.hash.match(/view=(-?[\d.]+),(-?[\d.]+),([\d.]+)(?:,(-?[\d.]+))?(?:,([\d.]+))?/);

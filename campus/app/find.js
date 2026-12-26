@@ -22,6 +22,7 @@
     ["Messages", "About market offers", "#chats", "market", "chat inbox message reply"],
     ["Fees and receipts", "Pay on the university site", "#fees", "fees", "fee pay payment receipt फीस rasid hostel mess money"],
     ["No dues", "Demo of applying once", "#dues", "dues", "clearance no dues नो ड्यूज़ pgs-13 leaving"],
+    ["Shops", "Menus, prices, make a list and call", "#shops", "market", "shop shops dukan dukaan दुकान menu food canteen stationery notebook pen grocery chhoti choti badi market vendor print photocopy xerox medical call"],
     ["Ask Pantnagar", "Ask anything, small or big", "#asks", "asks", "question help पूछिए lost found"],
     ["Hostels and wardens", "Who to call", "#hostels", "hostels", "hostel bhawan warden chief warden छात्रावास हॉस्टल"],
     ["Colleges and departments", "Deans, people, projects", "#colleges", "colleges", "college department dean faculty branch research कॉलेज विभाग"],

@@ -20,7 +20,7 @@
   const toast = (s) => { const t = document.getElementById("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500); };
   const save = (list, r) => { const ok = db.put(list, r); toast(ok ? "Saved on this phone" : "Could not save. This browser is blocking storage or it is full."); return ok; };
   // The colour and icon of each section. `page` opens every screen with them.
-  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], wanted: ["m", "ask"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], gym: ["k", "gym"], id: ["o", "house"], ids: ["o", "house"], team: ["g", "group"], keepers: ["o", "house"], keeper: ["o", "house"], campus: ["k", "cube"], hostels: ["o", "house"], old: ["r", "cube"], next: ["g", "tree"], colleges: ["g", "board"], person: ["k", "user"], feedback: ["p", "ask"], dashboard: ["k", "exam"], circles: ["t", "group"], survey: ["y", "exam"], surveys: ["y", "exam"],people: ["t", "group"], talk: ["b", "ask"], photos: ["r", "leaf"], videos: ["r", "leaf"], club: ["r", "leaf"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
+  const SEC = { exams: ["y", "exam"], learn: ["g", "study"], market: ["m", "market"], wanted: ["m", "ask"], shops: ["m", "market"], shop: ["m", "market"], shopedit: ["m", "market"], shopnums: ["m", "exam"], chats: ["m", "ask"], tuk: ["b", "tuk"], fees: ["o", "fee"], dues: ["c", "dues"], asks: ["p", "ask"], groups: ["t", "group"], signin: ["t", "group"], help: ["r", "phone"], papers: ["c", "dues"], study: ["p", "exam"], library: ["g", "study"], gym: ["k", "gym"], id: ["o", "house"], ids: ["o", "house"], team: ["g", "group"], keepers: ["o", "house"], keeper: ["o", "house"], campus: ["k", "cube"], hostels: ["o", "house"], old: ["r", "cube"], next: ["g", "tree"], colleges: ["g", "board"], person: ["k", "user"], feedback: ["p", "ask"], dashboard: ["k", "exam"], circles: ["t", "group"], survey: ["y", "exam"], surveys: ["y", "exam"],people: ["t", "group"], talk: ["b", "ask"], photos: ["r", "leaf"], videos: ["r", "leaf"], club: ["r", "leaf"], waiting: ["t", "group"], join: ["y", "user"], report: ["r", "flag"], trees: ["g", "tree"], tag: ["g", "tree"], food: ["o", "bowl"], water: ["t", "drop"], bikes: ["b", "bike"], news: ["y", "bell"], me: ["k", "user"] };
   const sec = (k) => SEC[k] || ["k", "more"];
   let where = ["home", ""]; const ROOTS = ["learn", "market", "wanted", "chats", "groups", "people", "videos", "photos", "talk"];   // the tabs of the dock and their parts: no way back needed
   const page = (title, html, back = "#home") => { const [c, ic] = sec(where[0]), main = !where[1] && back === "#home"; const tree = where[0] === "cases" && A.barkOf(where[1]); app.innerHTML = `<header class="head t-${c}${main ? "" : " slim"}${tree ? " bark b-" + tree : ""}">${back && !(main && ROOTS.includes(where[0])) ? `<a class="back noprint" href="${back}" aria-label="Back">${BACK}</a>` : ""}<h1 tabindex="-1">${esc(title)}</h1>${tree ? "" : icon(ic) + `<i class="band b-${A.bandOf(where[0])}"></i>`}</header>${html}`; };
@@ -54,10 +54,10 @@
     const before = document.activeElement;
     const set = (x, z, name) => { const [lat, lng] = geo.toLL(x, z); cur = { x, z, lat, lng, name: name || geo.placeName(x, z) }; T.textContent = cur.name; ok.disabled = false; };
     $(".top", box).hidden = !choose; ok.hidden = !choose; input.value = ""; list.hidden = true; ok.disabled = true;
-    T.textContent = choose ? "Tap the map where it is" : `${pins.length} on the map`;
-    const show = pins.filter((p) => p.place).map((p) => { const [x, z] = geo.toXZ(p.place.lat, p.place.lng); return { x, z, old: p.old }; });
+    T.textContent = choose ? "Tap the map where it is" : pins.some((p) => p.go) ? "Tap a shop to open it" : `${pins.length} on the map`;
+    const show = pins.filter((p) => p.place).map((p) => { const [x, z] = geo.toXZ(p.place.lat, p.place.lng); return { x, z, old: p.old, go: p.go, name: p.name }; });
     layer.replaceChildren();
-    const els = show.map((p) => { const d = document.createElement("div"); d.className = "pin" + (p.old ? " old" : ""); layer.append(d); return d; }), mine = document.createElement("div");
+    const els = show.map((p) => { let d = document.createElement("div"); d.className = "pin" + (p.old ? " old" : ""); if (p.name) { d = document.createElement(p.go ? "button" : "div"); d.className = "pin named"; d.innerHTML = `<span>${esc(p.name)}</span>`; if (p.go) d.onclick = () => { $("[data-c]", box).click(); location.hash = p.go; }; } layer.append(d); return d; }), mine = document.createElement("div");
     mine.className = "pin"; mine.hidden = true; layer.append(mine);
     const put = (el, p) => { const s = p && map.project(p.x, p.z); el.hidden = !s; if (s) el.style.transform = `translate(${s[0]}px,${s[1]}px) rotate(-45deg)`; };
     (function loop() { if (!on) return; els.forEach((el, i) => put(el, show[i])); put(mine, cur); requestAnimationFrame(loop); })();
@@ -131,7 +131,7 @@
       <div class="acts"><button class="btn" data-invite>Invite friends</button>${A.cloud.session ? '<a class="btn" href="#feedback">Feedback</a>' : ""}<a class="btn" href="#more">Everything else</a></div>
       <p class="foot">Made by students. Not an official university service. The sun is drawn from the campus roads, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. <a href="mailto:teerthasrirathodbanoth@gmail.com?subject=Pantnagar%20Campus%20app%3A%20my%20idea">Suggest an idea</a></p>`;
     A.badge($("[data-unread2]")); if (inn) A.cloud.cardSweep(); if (inn) A.groupAsks($("[data-asks]")).then(() => A.teamHome($("[data-asks]")));
-    A.homeWeather(); A.shutters(); setTimeout(() => { if (location.hash === "#home" || !location.hash) { A.whatsNew(); A.askId(); } }, 1400);
+    A.homeWeather(); A.shutters(); setTimeout(() => { if (location.hash === "#home" || !location.hash) { A.whatsNew(); A.askBought(); A.askId(); } }, 1400);
     A.surveyCard($("[data-survey]")); A.homeGroups($("[data-people]")); A.talkCard($("[data-talk]")); A.countLine($("[data-count]")); A.pushCard($("[data-push]")); A.fresh($("[data-fresh]")); A.wantRows($("[data-wants]")); putCard($("[data-put]")); $("[data-invite]").onclick = invite;
   };
   // One box that looks through screens, official links, phone numbers, courses and the market.
@@ -799,6 +799,7 @@
   A.caseScreens({ S, page, esc });
   A.gymScreens({ S, app, page, esc, toast });
   A.chatScreens({ S, app, $, page, esc, ul, icon, toast });
+  A.shopScreens({ S, app, $, page, esc, ul, icon, toast, onForm, share, openMap });
   A.safetyScreens({ S, app, $, page, esc, ul, toast });
   A.hubScreens({ S, app, $, page, esc, ul, icon, toast, onForm, share });
   A.idScreens({ S, app, $, page, esc, ul, icon, toast, onForm });
