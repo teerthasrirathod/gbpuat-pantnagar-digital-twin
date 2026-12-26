@@ -144,5 +144,8 @@
   // Google Chrome itself, from what the browser calls itself. Many others say "Chrome" too.
   A.isChrome = (ua) => /Chrome\/\d/.test(ua) && !/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|SamsungBrowser|EdgA?\/|OPR\/|OPX\/|OPT\/|UCBrowser|UBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|OppoBrowser|RealmeBrowser|HuaweiBrowser|DuckDuckGo|YaBrowser|Vivaldi|Kiwi|PHX\/|Puffin|Brave|Whale|Silk\//i.test(ua);
   // A screen of this app, as written after the # of its address.
+  // Only these groups are shown: hostels, classes (for alumni the class of their year) and one for the gym. The others are kept in the database, hidden.
+  A.GYM_GROUP = "6e7a0000-0000-4000-8000-000000000001";
+  A.keepGroup = (g) => ["hostel", "class", "batch"].includes(g.space_kind || g.kind) || String(g.id || g.key || "").replace(/^g\./, "") === A.GYM_GROUP;
   A.goodScreen = (s) => /^[\w/.-]{1,90}$/.test(String(s || ""));
 })();

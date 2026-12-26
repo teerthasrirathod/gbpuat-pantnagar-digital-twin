@@ -57,7 +57,7 @@
       if (!live() || !C.profile.admin) { location.replace("#home"); return; }
       load("Group admins", "#dashboard", C.keepers, (l) => {
         const row = (g) => `<li><a class="hit" href="#keeper/${g.id}"><span class="found t-${g.admins ? "g" : "o"}">${icon(g.kind === "hostel" ? "house" : "group")}</span><span class="mid"><b>${esc(g.name)}</b><small class="one">${g.admins ? esc(g.admins) : "No admin yet"}, ${A.peopleN(g.people)}${Number(g.waiting) ? `, ${g.waiting} waiting` : ""}</small></span><span class="go" aria-hidden="true">›</span></a></li>`, part = (t, r, n) => (r.length ? `<h2>${t}</h2>${n ? `<p class="dim">${n}</p>` : ""}${ul(r.map(row).join(""))}` : "");
-        page("Group admins", `<p>One person for each group: lets people in, takes out bad messages, and in a hostel checks the ID cards.</p>${part("Women's hostels", l.filter((g) => g.kind === "hostel" && g.sex !== "m"), "Choose a woman you have met, who lives there. Only she sees the cards of that hostel.")}${part("Men's hostels", l.filter((g) => g.sex === "m"))}${part("Societies and other groups", l.filter((g) => g.kind !== "hostel").slice(0, 60))}`, "#dashboard");
+        page("Group admins", `<p>One person for each group: lets people in, takes out bad messages, and in a hostel checks the ID cards.</p>${part("Women's hostels", l.filter((g) => g.kind === "hostel" && g.sex !== "m"), "Choose a woman you have met, who lives there. Only she sees the cards of that hostel.")}${part("Men's hostels", l.filter((g) => g.sex === "m"))}${part("Classes and gym", l.filter((g) => g.kind !== "hostel").slice(0, 60))}`, "#dashboard");
       }, S.keepers);
     };
     S["keeper/id"] = (id) => {

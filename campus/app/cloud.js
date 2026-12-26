@@ -126,7 +126,7 @@
   // Every conversation goes through the same functions (supabase/migrations/20261226_chat.sql). `k` names it: p.<person>, <offer>.<buyer> or g.<group>.
   C.config = config;
   const chat = (name, body = {}) => call("/rest/v1/rpc/chat_" + name, { method: "POST", body });
-  C.chatList = () => chat("list"); C.chatOpen = (k, looking = true, before = null, old = "") => chat("open", { k, looking, before, old }); C.chatSend = (k, words, reply_to, pic, once) => chat("send", { k, words, reply_to: reply_to || null, pic: pic || "", once });
+  C.chatList = async () => ((await chat("list")) || []).filter((x) => x.kind !== "g" || A.keepGroup({ space_kind: x.space_kind, key: x.key })); C.chatOpen = (k, looking = true, before = null, old = "") => chat("open", { k, looking, before, old }); C.chatSend = (k, words, reply_to, pic, once) => chat("send", { k, words, reply_to: reply_to || null, pic: pic || "", once });
   C.chatEdit = (k, msg, words) => chat("edit", { k, msg, words }); C.chatUndo = (k, msg) => chat("undo", { k, msg }); C.chatReact = (k, msg, face) => chat("react", { k, msg, face }); C.chatInfo = (k, msg) => chat("info", { k, msg });
   C.chatMuted = (k) => chat("muted", { k }); C.chatMute = (k, yes) => chat("mute", { k, yes }); C.chatPrefs = (show_ticks = null, show_here = null) => chat("prefs", { show_ticks, show_here });
   C.reportPerson = (other, reason, words, block) => rpcs("person_report", { other, reason, words, block }); C.reportsList = () => rpcs("reports_list"); C.reportClose = (report, block) => rpcs("report_close", { report, block });
@@ -135,7 +135,7 @@
 
   // --- Groups: who is in them is worked out in the database from what a person said about themselves ---
   C.rooms = () => !!(C.profile && "role" in C.profile);   // false until the database has groups
-  C.spaces = () => call("/rest/v1/rpc/my_spaces", { method: "POST", body: {} });
+  C.spaces = async () => ((await call("/rest/v1/rpc/my_spaces", { method: "POST", body: {} })) || []).filter(A.keepGroup);
   C.dropPost = (id) => call("/rest/v1/posts?id=eq." + id, { method: "DELETE" });
   C.reportPost = async (id) => { try { await call("/rest/v1/post_reports", { method: "POST", body: { post: id } }); } catch (e) { if (e.code !== "23505") throw e; } };
   C.people = (id) => call("/rest/v1/rpc/space_people", { method: "POST", body: { s: id } });
@@ -149,7 +149,7 @@
   C.findPeople = (q) => rpcs("find_people", { q });
   C.madeGroups = () => rpcs("made_groups");
   C.startGroup = (title, why, about, closed = false) => rpcs("start_group", { title: A.text(title, 60), why, about_it: A.text(about, 240), closed });
-  C.openGroups = () => rpcs("open_groups"); C.groupAsks = () => rpcs("group_asks"); C.groupLet = (s, who, yes) => rpcs("group_let", { s, who, yes }); C.faces = (who) => rpcs("faces", { who }); C.mailNames = (who) => rpcs("mail_names", { who });
+  C.openGroups = async () => ((await rpcs("open_groups")) || []).filter(A.keepGroup); C.groupAsks = () => rpcs("group_asks"); C.groupLet = (s, who, yes) => rpcs("group_let", { s, who, yes }); C.faces = (who) => rpcs("faces", { who }); C.mailNames = (who) => rpcs("mail_names", { who });
   C.joinGroup = (s) => rpcs("join_group", { s });
   C.leaveGroup = (s) => rpcs("leave_group", { s });
   C.closeGroup = (s) => rpcs("close_group", { s });
@@ -217,7 +217,7 @@
   // The team and the admins of groups.
   C.teamMe = () => rpcs("team_me"); C.teamTold = () => rpcs("team_told"); C.teamList = () => rpcs("team_list"); C.teamLog = () => rpcs("team_history"); C.teamFind = (q) => rpcs("team_find", { q }); C.teamWaiting = () => rpcs("team_waiting");
   C.teamSet = (who, new_title, new_powers) => rpcs("team_set", { who, new_title, new_powers }); C.teamDrop = (who) => rpcs("team_drop", { who }); C.teamInvite = (mail, new_title, new_powers) => rpcs("team_invite", { mail, new_title, new_powers }); C.teamUninvite = (mail) => rpcs("team_uninvite", { mail });
-  C.keepers = () => rpcs("keepers"); C.keeperPeople = (s) => rpcs("keeper_people", { s }); C.groupAdmins = (s) => rpcs("group_admins", { s }); C.groupRemove = (s, who) => rpcs("group_remove", { s, who });
+  C.keepers = async () => ((await rpcs("keepers")) || []).filter(A.keepGroup); C.keeperPeople = (s) => rpcs("keeper_people", { s }); C.groupAdmins = (s) => rpcs("group_admins", { s }); C.groupRemove = (s, who) => rpcs("group_remove", { s, who });
   C.keeperSet = async (s, who, yes) => { const card = await rpcs("keeper_set", { s, who, yes }); if (card) await call("/storage/v1/object/cards", { method: "DELETE", body: { prefixes: [card] } }).catch(() => {}); };
   C.cardFile = (path) => C.privateFile("cards", path);
   C.studyFile = (path) => C.privateFile("study", path);

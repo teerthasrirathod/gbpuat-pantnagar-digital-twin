@@ -244,9 +244,9 @@
     A.homeGroups = async (el) => {
       if (!el || !live() || !C.rooms() || C.profile.year === DRIVER) return;
       const card = (t, s, to = "#me") => `<a class="next join" href="${to}"><span class="num">?</span><span><b>${t}</b><small>${s}</small></span></a>`;
-      if (!known()) { el.innerHTML = card("Which degree are you doing?", "Four quick picks, and you are in your class and department groups."); return; }
+      if (!known()) { el.innerHTML = card("Which degree are you doing?", "Four quick picks, and you are in your class group."); return; }
       const open = C.profile.seen_as === "" ? card("Can others find you?", "Choose public or private.", "#me/seen") : ""; el.innerHTML = open;
-      try { const l = order(await C.spaces()).slice(0, 3); if (el.isConnected && l.length) el.innerHTML = `${open}<div class="h-row"><h2>Your people</h2><a href="#groups">All groups</a></div>${ul(l.map(groupRow).join(""))}`; } catch { /* shown next time */ }
+      try { const l = order(await C.spaces()).slice(0, 3); if (el.isConnected && l.length) el.innerHTML = `${open}<div class="h-row"><h2>Your groups</h2><a href="#groups">See all</a></div>${ul(l.map(groupRow).join(""))}`; } catch { /* shown next time */ }
     };
     S["groups/old"] = () => oldGroups();
     S["people/id"] = async (id) => {

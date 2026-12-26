@@ -36,7 +36,7 @@
   A.OTHER = "__other";
   // The questions for each kind of person: [field, label, how it is answered, may stay empty]. "dept" also brings the college with it.
   const Q = {
-    student: [["degree", "Which degree?", "degree"], ["department", "Branch or department", "dept"], ["year", "Year", A.STUDY_YEARS], ["lab", "Your lab or guide", "text", true]],
+    student: [["degree", "Which degree?", "degree"], ["department", "Branch or department", "dept"], ["year", "Year", A.STUDY_YEARS]],
     alumni: [["degree", "Which degree did you do?", "degree"], ["department", "Branch or department", "dept", true], ["to_year", "Which year did you finish?", "year"], ["lab", "Your lab or professor", "text", true], ["work", "What do you do now?", "text", true]],
     teacher: [["department", "Department", "dept"], ["work", "Your post", "text", true], ["lab", "Your lab", "text", true]],
     retired: [["department", "Department", "dept"], ["from_year", "Taught from (year)", "year", true], ["to_year", "Until (year)", "year", true], ["lab", "Your lab", "text", true]],
