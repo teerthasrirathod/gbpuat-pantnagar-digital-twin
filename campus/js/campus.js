@@ -1560,7 +1560,7 @@
   function showShop(s) {
     const parts = [...new Set(s.menu.map((x) => x.g))];
     infoBody.innerHTML = `<h2>${esc(s.name)}</h2><div class="sub">${esc([SHOP_KIND[s.kind] || "Shop", s.place, s.hours].filter(Boolean).join(", "))}</div>
-      <div class="actions"><a class="shop-go" href="app/#shop/${+s.id}">Make a list and call</a><button data-act="walk">Walk here</button></div>
+      <div class="actions"><a class="shop-go" href="app/#shop/${+s.id}">Make an order</a><button data-act="walk">Walk here</button></div>
       ${s.note ? `<p>${esc(s.note)}</p>` : ""}${parts.map((g) => `${g ? `<h3 class="shop-part">${esc(g)}</h3>` : ""}<table class="kv">${s.menu.filter((x) => x.g === g).map((x) => `<tr><td>${esc(x.n)}</td><td>${x.p == null ? "ask" : "₹" + Number(x.p).toLocaleString("en-IN")}</td></tr>`).join("")}</table>`).join("") || "<p>Its menu is not written down yet.</p>"}`;
     info.hidden = false; info.scrollTop = 0; selection(buildingAt(s.x, s.z) || null); wireInfo(s.x, s.z); dirty = true;
   }

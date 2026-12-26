@@ -465,8 +465,8 @@ test("shops: a menu as people write it, the list, what a shop is told", () => {
   assert.deepEqual(m.map((x) => [x.g, x.n, x.p]), [["Snacks", "Samosa", 10], ["Snacks", "Tea", 10], ["Snacks", "Maggi, half", 30], ["Snacks", "Maggi, full", 50], ["Copies", "Classmate 200 pages", 45], ["Copies", "A4 paper 70 gsm", null], ["Copies", "Chart paper", null], ["Copies", "Pen", 5], ["Copies", "Samosa", 10]]);
   assert.deepEqual(plain(A.readMenu(A.writeMenu(m))), m);
   const r = A.listSum(m, { Tea: 2, "Chart paper": 1 }); assert.equal(r.sum, 20); assert.equal(r.n, 3); assert.equal(r.open, true);
-  const s = { name: "Test", place: "", kind: "food", note: "", menu: m }; assert.equal(A.findShops([s], "", "maggi half")[0].hits.length, 1); assert.equal(A.findShops([s], "print", "").length, 0); assert.match(A.waList(s, r, "Sam"), /2 x Tea/);
-  const w = A.shopWords(s, { calls: 4, chats: 1, callers: 3, seen: 9, listed: 0, buys: 0, spent: 0 }, [], "a", "b"); assert.doesNotMatch(w, /₹|bought/); assert.match(w, /4 calls/);
+  const s = { name: "Test", place: "", kind: "food", note: "", menu: m }; assert.equal(A.findShops([s], "", "maggi half")[0].hits.length, 1); assert.equal(A.findShops([s], "print", "").length, 0); const o = A.orderText({ id: "4f7a1b2c-0000", name: "Test", ...r }, "Sam"); assert.match(o, /^Order PC-4F7A1 for Test\n2 x Tea = ₹20\n1 x Chart paper\nTotal: about ₹20 and more\nName: Sam/);
+  const w = A.shopWords(s, { calls: 4, orders: 1, callers: 3, seen: 9, listed: 0, buys: 0, spent: 0 }, [], "a", "b"); assert.doesNotMatch(w, /₹|bought/); assert.match(w, /4 calls/);
 });
 test("a student card: what the phone reads against what was typed", () => {
   const t = "G.B. Pant University of Agriculture\n& Technology, Pantnagar\nName: AMIT KUMAR VERNA\nID No. 5O123";

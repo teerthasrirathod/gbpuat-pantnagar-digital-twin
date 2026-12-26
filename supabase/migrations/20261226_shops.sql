@@ -12,7 +12,7 @@ create table public.shops (
   added_by uuid references public.profiles(id) on delete set null, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 create index shops_added_by on public.shops (added_by);
 create table public.shop_taps (
-  id uuid primary key, shop bigint not null references public.shops(id) on delete cascade, person uuid references public.profiles(id) on delete set null, how text not null check (how in ('open', 'call', 'whatsapp')),
+  id uuid primary key, shop bigint not null references public.shops(id) on delete cascade, person uuid references public.profiles(id) on delete set null, how text not null check (how in ('open', 'order', 'call')),
   items jsonb not null default '[]', total numeric not null default 0, spent numeric check (spent between 0 and 50000), answered boolean not null default false, team boolean not null default false, created_at timestamptz not null default now());
 create unique index shop_taps_open_once on public.shop_taps (shop, person, ((created_at at time zone 'Asia/Kolkata')::date)) where how = 'open';
 create index shop_taps_shop on public.shop_taps (shop, created_at); create index shop_taps_person on public.shop_taps (person, created_at);
@@ -43,37 +43,42 @@ begin
   delete from public.shops s where s.id = shop returning s.name, s.photo into n, f; if n is not null then perform private.note('removed the shop', n); end if; return coalesce(f, '');
 end $$;
 
--- A page opened (once a day for each person) or a tap on Call or WhatsApp. What the list is worth comes from the shop's own prices.
+-- A page opened (once a day for each person), an order made in the app, or a tap on Call. The app does not send the order: the student calls and passes it on. What the list is worth comes from the shop's own prices.
 create function public.shop_tap(n uuid, shop bigint, how text, items jsonb) returns void language plpgsql security definer set search_path = '' as $$
-declare me uuid := (select auth.uid()); l jsonb; t numeric; old uuid;
+declare me uuid := (select auth.uid()); l jsonb; t numeric;
 begin
   if not private.may_post() then raise exception 'not allowed' using errcode = '42501'; end if;
-  if not exists (select 1 from public.shops s where s.id = shop and s.live) or how not in ('open', 'call', 'whatsapp') then return; end if;
+  if not exists (select 1 from public.shops s where s.id = shop and s.live) or how not in ('open', 'order', 'call') then return; end if;
   if (select count(*) from public.shop_taps x where x.person = me and x.created_at > now() - interval '1 day') >= 300 then return; end if;
   if how = 'open' then insert into public.shop_taps (id, shop, person, how, team) values (n, shop, me, 'open', private.is_admin()) on conflict do nothing; return; end if;
   select coalesce(jsonb_agg(jsonb_build_object('n', x.n, 'q', x.q)), '[]'::jsonb), coalesce(sum(x.q * m.p), 0) into l, t
     from (select left(v ->> 'n', 60) as n, max(least(greatest(case when jsonb_typeof(v -> 'q') = 'number' then (v ->> 'q')::numeric else 1 end, 1), 99)) as q from jsonb_array_elements(case when jsonb_typeof(items) = 'array' then items else '[]'::jsonb end) e(v) group by 1 limit 60) x
     join lateral (select (y ->> 'p')::numeric as p from public.shops s, jsonb_array_elements(s.menu) y where s.id = shop and y ->> 'n' = x.n limit 1) m on true;
-  -- Calling again within a quarter of an hour (the line was busy) is the same call.
-  select x.id into old from public.shop_taps x where x.shop = shop_tap.shop and x.person = me and x.how = shop_tap.how and x.created_at > now() - interval '15 minutes' order by x.created_at desc limit 1;
-  if old is not null then update public.shop_taps x set items = l, total = t where x.id = old and l <> '[]'::jsonb; return; end if;
+  if how = 'order' then
+    if l = '[]'::jsonb then return; end if;
+    -- The same order, changed before it was passed on, keeps its number.
+    update public.shop_taps x set items = l, total = t where x.id = n and x.person = me and x.how = 'order' and not x.answered; if found then return; end if;
+  else
+    -- Calling again within a quarter of an hour (the line was busy) is the same call. What a call is worth is counted with its order.
+    if exists (select 1 from public.shop_taps x where x.shop = shop_tap.shop and x.person = me and x.how = 'call' and x.created_at > now() - interval '15 minutes') then return; end if; l := '[]'; t := 0;
+  end if;
   insert into public.shop_taps (id, shop, person, how, items, total, team) values (n, shop, me, how, l, t, private.is_admin()) on conflict do nothing;
 end $$;
 -- "Did you buy?" is asked once, later. Nothing is guessed: money is counted only when the student says so.
 create function public.shop_bought(shop bigint, amount numeric) returns void language plpgsql security definer set search_path = '' as $$
 begin
   update public.shop_taps x set answered = true, spent = case when amount > 0 then least(amount, 50000) else 0 end
-  where x.id = (select y.id from public.shop_taps y where y.shop = shop_bought.shop and y.person = (select auth.uid()) and y.how <> 'open' and not y.answered and y.created_at > now() - interval '7 days' order by y.created_at desc limit 1);
+  where x.id = (select y.id from public.shop_taps y where y.shop = shop_bought.shop and y.person = (select auth.uid()) and y.how <> 'open' and not y.answered and y.created_at > now() - interval '7 days' order by y.how = 'order' desc, y.created_at desc limit 1);
 end $$;
 
 -- The numbers, for the team. Taps by the team itself are left out.
-create function public.shop_numbers(days integer) returns table (id bigint, name text, kind text, place text, live boolean, seen bigint, calls bigint, chats bigint, callers bigint, listed numeric, buys bigint, spent numeric) language sql stable security definer set search_path = '' as $$
-  select s.id, s.name, s.kind, s.place, s.live, count(distinct t.person) filter (where t.how = 'open'), count(*) filter (where t.how = 'call'), count(*) filter (where t.how = 'whatsapp'), count(distinct t.person) filter (where t.how in ('call', 'whatsapp')),
+create function public.shop_numbers(days integer) returns table (id bigint, name text, kind text, place text, live boolean, seen bigint, orders bigint, calls bigint, callers bigint, listed numeric, buys bigint, spent numeric) language sql stable security definer set search_path = '' as $$
+  select s.id, s.name, s.kind, s.place, s.live, count(distinct t.person) filter (where t.how = 'open'), count(*) filter (where t.how = 'order'), count(*) filter (where t.how = 'call'), count(distinct t.person) filter (where t.how <> 'open'),
     coalesce(sum(t.total), 0), count(*) filter (where t.spent > 0), coalesce(sum(t.spent), 0)
   from public.shops s left join public.shop_taps t on t.shop = s.id and not t.team and (t.created_at at time zone 'Asia/Kolkata')::date > (now() at time zone 'Asia/Kolkata')::date - least(greatest(days, 1), 366)
-  where private.is_admin() group by s.id order by count(*) filter (where t.how in ('call', 'whatsapp')) desc, s.name $$;
-create function public.shop_days(shop bigint, days integer) returns table (d date, seen bigint, calls bigint) language sql stable security definer set search_path = '' as $$
-  select g.d::date, count(t.id) filter (where t.how = 'open'), count(t.id) filter (where t.how <> 'open')
+  where private.is_admin() group by s.id order by count(*) filter (where t.how = 'order') desc, count(*) filter (where t.how = 'call') desc, s.name $$;
+create function public.shop_days(shop bigint, days integer) returns table (d date, orders bigint, calls bigint) language sql stable security definer set search_path = '' as $$
+  select g.d::date, count(t.id) filter (where t.how = 'order'), count(t.id) filter (where t.how = 'call')
   from generate_series((now() at time zone 'Asia/Kolkata')::date - (least(greatest(days, 1), 90) - 1), (now() at time zone 'Asia/Kolkata')::date, interval '1 day') g(d)
   left join public.shop_taps t on (t.created_at at time zone 'Asia/Kolkata')::date = g.d::date and not t.team and (shop_days.shop is null or t.shop = shop_days.shop) where private.is_admin() group by 1 order by 1 $$;
 create function public.shop_wanted(shop bigint, days integer) returns table (name text, times numeric) language sql stable security definer set search_path = '' as $$
