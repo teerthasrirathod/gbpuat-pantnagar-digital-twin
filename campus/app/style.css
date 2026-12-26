@@ -504,3 +504,5 @@ dialog.player { width: 100vw; height: 100dvh; max-height: none; padding: 0; bord
 .readbar { height: 6px; margin: 12px 0; border-radius: 3px; background: var(--soft); overflow: hidden; } .readbar i { display: block; height: 100%; width: 6%; border-radius: 3px; background: var(--accent); transition: width .3s; } .fits { list-style: none; margin: 8px 0; padding: 0; }
 .slist.all { max-height: none; margin-top: 0; }
 main .btn.wide + .btn.wide { margin-top: 10px; }
+/* The name in the email, under the name */
+.mailn { display: block; color: var(--dim); font-size: 13px !important; line-height: 1.25; font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mailn:empty { display: none !important; } .person .mailn { font-size: 15px !important; margin-top: 2px; } .b .mailn { margin: -1px 0 3px; }

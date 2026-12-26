@@ -29,6 +29,16 @@
     try { for (let i = 0; i < ids.length; i += 100) { const part = ids.slice(i, i + 100), r = await C.faces(part); for (const p of part) known.set(p, ""); for (const p of r) known.set(p.id, p.icon); } } catch { return; }
     for (const e of document.querySelectorAll("[data-face]")) { const ic = known.get(e.dataset.face); if (ic) e.outerHTML = A.face(e.dataset.n, "t", ic); else e.removeAttribute("data-face"); }
   }, 30); };
+  // Under a name, in small letters: the name in that person's email (only after a Google login, never the address). The person cannot change it.
+  A.mail = (id) => (C.isId(id) ? `<small class="mailn" data-mail="${id}"></small>` : "");
+  const mails = new Map(); let mailSoon = 0, mailOff = false;
+  A.putMails = async () => {
+    if (mailOff || !C.on || !C.session) return; const els = [...document.querySelectorAll("[data-mail]")].filter((e) => !e.dataset.done), ids = [...new Set(els.map((e) => e.dataset.mail))].filter((i) => !mails.has(i));
+    try { for (let i = 0; i < ids.length; i += 100) { const part = ids.slice(i, i + 100), r = await C.mailNames(part); for (const p of part) mails.set(p, ""); for (const p of r) mails.set(p.id, p.mail); } } catch (e) { if (e.status === 404) mailOff = true; return; }
+    for (const e of els) { const m = mails.get(e.dataset.mail); e.dataset.done = 1; if (m) e.textContent = m; }
+  };
+  if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.getElementById && document.getElementById("app")) new MutationObserver(() => { clearTimeout(mailSoon); mailSoon = setTimeout(A.putMails, 60); }).observe(document.getElementById("app"), { childList: true, subtree: true });
+
   A.myFace = () => { if (C.on && C.session) known.delete(C.uid()); };
 
   A.hub = (on) => `<nav class="segs" aria-label="People">${[["chats", "Messages"], ["groups", "Groups"], ["people", "People"]].map(([k, t]) => `<a href="#${k}"${k === on ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
@@ -48,7 +58,7 @@
     const bindJoin = (box) => { for (const b of box.querySelectorAll("[data-join]")) b.onclick = async () => { b.disabled = true; try { const r = await C.joinGroup(b.dataset.join); if (r === "asked") { b.textContent = "Asked"; toast("Sent. Somebody inside lets you in."); } else if (here().split("?")[0] === "#groups/" + b.dataset.join) S["groups/id"](b.dataset.join); else location.hash = "#groups/" + b.dataset.join; } catch (e) { b.disabled = false; toast(C.say(e)); if (/id first/.test(e && e.message)) location.hash = "#id"; } }; };
     // People waiting to be let in, for those who may decide.
     const asks = async (box, only) => { let l; try { l = (await C.groupAsks()).filter((a) => !only || a.space === only); } catch { return; } if (!box.isConnected) return;
-      box.innerHTML = l.length ? `<h2>Waiting for you</h2>${ul(l.map((a) => `<li><div class="row">${A.face(a.name, "t", a.icon)}<span class="mid"><b>${esc(a.name)}</b><small>${esc(a.line)}${only ? "" : "<br>wants to join " + esc(a.group_name)}</small></span><button class="btn sm main" data-yes>Let in</button><button class="btn sm" data-no aria-label="Do not let ${esc(a.name)} in">No</button></div></li>`).join(""))}` : "";
+      box.innerHTML = l.length ? `<h2>Waiting for you</h2>${ul(l.map((a) => `<li><div class="row">${A.face(a.name, "t", a.icon)}<span class="mid"><b>${esc(a.name)}</b>${A.mail(a.person)}<small>${esc(a.line)}${only ? "" : "<br>wants to join " + esc(a.group_name)}</small></span><button class="btn sm main" data-yes>Let in</button><button class="btn sm" data-no aria-label="Do not let ${esc(a.name)} in">No</button></div></li>`).join(""))}` : "";
       [...box.querySelectorAll("li")].forEach((li, i) => { const act = (yes) => async () => { for (const b of li.querySelectorAll("button")) b.disabled = true; try { await C.groupLet(l[i].space, l[i].person, yes); li.remove(); if (!box.querySelector("li")) box.innerHTML = ""; } catch (e) { toast(C.say(e)); } }; li.querySelector("[data-yes]").onclick = act(true); li.querySelector("[data-no]").onclick = act(false); }); };
     A.groupAsks = asks;
 

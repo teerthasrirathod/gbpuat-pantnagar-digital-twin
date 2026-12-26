@@ -149,7 +149,7 @@
   C.findPeople = (q) => rpcs("find_people", { q });
   C.madeGroups = () => rpcs("made_groups");
   C.startGroup = (title, why, about, closed = false) => rpcs("start_group", { title: A.text(title, 60), why, about_it: A.text(about, 240), closed });
-  C.openGroups = () => rpcs("open_groups"); C.groupAsks = () => rpcs("group_asks"); C.groupLet = (s, who, yes) => rpcs("group_let", { s, who, yes }); C.faces = (who) => rpcs("faces", { who });
+  C.openGroups = () => rpcs("open_groups"); C.groupAsks = () => rpcs("group_asks"); C.groupLet = (s, who, yes) => rpcs("group_let", { s, who, yes }); C.faces = (who) => rpcs("faces", { who }); C.mailNames = (who) => rpcs("mail_names", { who });
   C.joinGroup = (s) => rpcs("join_group", { s });
   C.leaveGroup = (s) => rpcs("leave_group", { s });
   C.closeGroup = (s) => rpcs("close_group", { s });
