@@ -206,11 +206,11 @@ test("becoming a driver: asked, looked at by the owner, yes", () => campus(async
   await no(go("owner", "decide", { who: WHO.asha, what: "ok", words: "" }), "gone"); await no(go("owner", "decide", { who: WHO.dev, what: "king", words: "" }), "failed");
 }, { near: { dev: 0.001 } }));
 
-test("nobody drives without three papers, and only the driver and the owner can open them", () => campus(async ({ go, as, sql, papers, give, ask, state }) => {
+test("nobody drives without three papers, and only the driver and who looks after drivers can open them", () => campus(async ({ go, as, sql, papers, give, ask, state }) => {
   const three = Object.fromEntries(papers("teacher")), a = { called: "Imran", number: "UK06 TA 3" }; await no(go("teacher", "apply", { ...a, ...three }), "papers"); await give("teacher", papers("teacher").slice(1)); await no(go("teacher", "apply", { ...a, ...three }), "papers");
   await give("dev", papers("dev")); await no(go("teacher", "apply", { ...a, ...Object.fromEntries(papers("dev")) }), "papers"); await no(go("teacher", "apply", { ...a, licence: three.insurance, registration: three.insurance, insurance: three.insurance }), "papers");
   await give("teacher", papers("teacher")); assert.equal((await go("teacher", "apply", { ...a, ...three })).state, "waiting"); const see = (who) => as(who).rows("select name from storage.objects where bucket_id = 'driver_papers' and name like $1", [WHO.teacher + "/%"]);
-  for (const who of ["teacher", "owner", "people"]) assert.equal((await see(who)).length, 3); for (const who of ["asha", "dev", "ids"]) assert.equal((await see(who)).length, 0, who);
+  for (const who of ["teacher", "owner", "people"]) assert.equal((await see(who)).length, 3); for (const who of ["asha", "dev", "ids", "news", "posts"]) assert.equal((await see(who)).length, 0, who);
   await go("owner", "decide", { who: WHO.teacher, what: "ok", words: "" }); await sql("delete from storage.objects where name = $1", [three.licence]); await no(go("teacher", "duty", { yes: true, device: "" }), "papers"); assert.equal((await go("teacher", "driver_me")).state, "papers"); await no(go("owner", "decide", { who: WHO.teacher, what: "ok", words: "" }), "papers");
   assert.equal((await go("owner", "remind")).missing, 1); await refused(go("asha", "remind"), /not_allowed/); await ask(); assert.equal((await state("teacher")).offer, null);
 }, { near: {} }));
